@@ -103,6 +103,7 @@ Commands:
   overview-composition            The overview composition operations.
   node-assignment                 The node assignment operations.
   node                            The node operations.
+  bridge-state                    The bridge state operations.
   measuring-point-series          The measuring point series operations.
   log-level                       The log level operations.
   logic-configuration-template    The logic configuration template operations.
@@ -111,9 +112,11 @@ Commands:
   logic-block-translation-bundle  The logic block translation bundle operations.
   logic-block-library-version     The logic block library version operations.
   logic-block-definition          The logic block definition operations.
+  edge-gateway-follow             The edge gateway follow operations.
   dashboard-template              The dashboard template operations.
   dashboard                       The dashboard operations.
   alert-rule                      The alert rule operations.
+  alert-rule-follow               The alert rule follow operations.
   rule                            The rule operations.
   schedule                        The schedule operations.
   scope-access                    The scope access operations.
@@ -409,13 +412,13 @@ Options:
                             then exits 3.
 
 Commands:
-  list   Retrieves the latest system health for all edge gateways in a tenant.
+  list   Retrieves the latest system health of the edge gateways of a tenant the caller reads.
   watch  The health of a gateway and its components, published each time the gateway reports it.
 
 ---
 ## vion tenant system-health list
 Description:
-  Retrieves the latest system health for all edge gateways in a tenant.
+  Retrieves the latest system health of the edge gateways of a tenant the caller reads.
 
 Usage:
   vion tenant system-health list [options]
@@ -508,14 +511,15 @@ Options:
 
 Commands:
   list   Lists the system events of a tenant the caller reads, newest first. An event is in the project its 
-         gateway was in when it occurred, and on that gateway. The list ends where `nextCursor` is null.
+         gateway was in when the event arrived, and on that gateway. The list ends where `nextCursor` is 
+         null.
   watch  A system event of the gateway, published as the gateway reports it.
 
 ---
 ## vion tenant system-event list
 Description:
   Lists the system events of a tenant the caller reads, newest first. An event is in the project its gateway 
-  was in when it occurred, and on that gateway. The list ends where `nextCursor` is null.
+  was in when the event arrived, and on that gateway. The list ends where `nextCursor` is null.
 
 Usage:
   vion tenant system-event list [options]
@@ -617,25 +621,31 @@ Options:
                             then exits 3.
 
 Commands:
-  list     The grants the caller may see — the consent inbox (the `Requested` ones) and the audit trail of 
-           the tenant's consent in one list. A holder of `EdgeGateway.ManageSupportAccess` at the root sees 
-           every grant. Anyone else sees the grants covering a gateway they read, and the grants at a scope 
-           where they hold it.
-  create   "Invite support": create consent directly, with no pending request behind it. Sessions of the 
-           granted kinds then start without entering the inbox at all.
-  approve  Approve a pending request on the terms the tenant chooses. One grant per checked grantee kind, 
-           each independently listed and revocable; the grantee then opens its own sessions under it.
-  deny     Deny a pending request. Nothing was admitted under it, so the refusal is the whole effect.
-  revoke   Withdraw consent. New sessions of that kind stop immediately and the reaper terminates the ones 
-           already riding this grant.
+  list     Lists the support-access grants of a tenant the caller may see, newest first. A holder of 
+           `EdgeGateway.ManageSupportAccess` at the tenant sees every grant, and anyone else the grants whose 
+           scope covers an edge gateway it reads and those at a project or edge gateway where it holds that 
+           permission. A `Requested` grant awaits the tenant's answer.
+  create   Creates an active support-access grant of a tenant for each grantee kind the body names. Each 
+           grant is created and approved by the caller, and is listed and revoked on its own.
+  approve  Approves a requested support-access grant of a tenant. The grant becomes `Active` on the body's 
+           scope, profiles, elevation and duration, each left out kept as requested, and each further grantee 
+           kind the body names gets an `Active` grant on the same terms. An approval that leaves out the 
+           requester's own grantee kind answers 400, and a request created longer ago than the approval 
+           timeout answers 409.
+  deny     Denies a requested support-access grant of a tenant. The grant is stored `Denied`. A grant that is 
+           not `Requested`, or a request created longer ago than the approval timeout, answers 409.
+  revoke   Revokes an active support-access grant of a tenant. The grant is stored `Revoked`, and the sweep 
+           then terminates the sessions started under it. A grant already revoked answers the empty object 
+           and is left as it is, and a grant that is neither `Active` nor `Revoked` answers 409.
   watch    A support access grant of the gateway, published each time its status changes.
 
 ---
 ## vion tenant support-grant list
 Description:
-  The grants the caller may see — the consent inbox (the `Requested` ones) and the audit trail of the 
-  tenant's consent in one list. A holder of `EdgeGateway.ManageSupportAccess` at the root sees every grant. 
-  Anyone else sees the grants covering a gateway they read, and the grants at a scope where they hold it.
+  Lists the support-access grants of a tenant the caller may see, newest first. A holder of 
+  `EdgeGateway.ManageSupportAccess` at the tenant sees every grant, and anyone else the grants whose scope 
+  covers an edge gateway it reads and those at a project or edge gateway where it holds that permission. A 
+  `Requested` grant awaits the tenant's answer.
 
 Usage:
   vion tenant support-grant list [options]
@@ -665,8 +675,8 @@ Options:
 ---
 ## vion tenant support-grant create
 Description:
-  "Invite support": create consent directly, with no pending request behind it. Sessions of the granted kinds 
-  then start without entering the inbox at all.
+  Creates an active support-access grant of a tenant for each grantee kind the body names. Each grant is 
+  created and approved by the caller, and is listed and revoked on its own.
 
 Usage:
   vion tenant support-grant create [options]
@@ -700,14 +710,16 @@ Options:
 ---
 ## vion tenant support-grant approve
 Description:
-  Approve a pending request on the terms the tenant chooses. One grant per checked grantee kind, each 
-  independently listed and revocable; the grantee then opens its own sessions under it.
+  Approves a requested support-access grant of a tenant. The grant becomes `Active` on the body's scope, 
+  profiles, elevation and duration, each left out kept as requested, and each further grantee kind the body 
+  names gets an `Active` grant on the same terms. An approval that leaves out the requester's own grantee 
+  kind answers 400, and a request created longer ago than the approval timeout answers 409.
 
 Usage:
   vion tenant support-grant approve [options]
 
 Options:
-  --id <uuid>                  The support grant's id.
+  --id <uuid>                  The requested grant.
   --input <file|->             The JSON body from a file, or `-` for standard input.
   -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
@@ -736,13 +748,14 @@ Options:
 ---
 ## vion tenant support-grant deny
 Description:
-  Deny a pending request. Nothing was admitted under it, so the refusal is the whole effect.
+  Denies a requested support-access grant of a tenant. The grant is stored `Denied`. A grant that is not 
+  `Requested`, or a request created longer ago than the approval timeout, answers 409.
 
 Usage:
   vion tenant support-grant deny [options]
 
 Options:
-  --id <uuid>               The support grant's id.
+  --id <uuid>               The requested grant.
   -?, -h, --help            Show help and usage information
   --env <name>              The environment: production, test, or one defined with `context use`.
   --integrator <id>         The integrator id, filling {integratorId} for this call.
@@ -767,14 +780,15 @@ Options:
 ---
 ## vion tenant support-grant revoke
 Description:
-  Withdraw consent. New sessions of that kind stop immediately and the reaper terminates the ones already 
-  riding this grant.
+  Revokes an active support-access grant of a tenant. The grant is stored `Revoked`, and the sweep then 
+  terminates the sessions started under it. A grant already revoked answers the empty object and is left as 
+  it is, and a grant that is neither `Active` nor `Revoked` answers 409.
 
 Usage:
   vion tenant support-grant revoke [options]
 
 Options:
-  --id <uuid>               The support grant's id.
+  --id <uuid>               The active grant.
   -?, -h, --help            Show help and usage information
   --env <name>              The environment: production, test, or one defined with `context use`.
   --integrator <id>         The integrator id, filling {integratorId} for this call.
@@ -858,17 +872,15 @@ Options:
                             then exits 3.
 
 Commands:
-  list   What support is doing now, or did: the sessions a tenant user did not open, on gateways the caller 
-         reads. Each one rides a grant this tenant gave — none of them is waiting for an answer here. A 
-         caller sees the sessions whose anchor gateway they read.
+  list   Lists the support sessions of a tenant whose anchor gateway the caller reads, newest first. A 
+         support session is one that VION's or an integrator's support staff opened.
   watch  A support session on the gateway, published each time its status changes.
 
 ---
 ## vion tenant support-session list
 Description:
-  What support is doing now, or did: the sessions a tenant user did not open, on gateways the caller reads. 
-  Each one rides a grant this tenant gave — none of them is waiting for an answer here. A caller sees the 
-  sessions whose anchor gateway they read.
+  Lists the support sessions of a tenant whose anchor gateway the caller reads, newest first. A support 
+  session is one that VION's or an integrator's support staff opened.
 
 Usage:
   vion tenant support-session list [options]
@@ -1695,7 +1707,8 @@ Options:
 
 Commands:
   restart  Restarts a single component on one of the tenant's edge gateways.
-  list     Returns all edge gateways for a tenant
+  list     Lists the edge gateways of a tenant the caller reads. A platform-managed gateway's software is 
+           read from Mender, and any other gateway's is empty.
   update   Renames an edge gateway and rewrites its description. A project given in the body moves the 
            gateway to that project of the tenant; none leaves it where it is.
 
@@ -1734,7 +1747,8 @@ Options:
 ---
 ## vion tenant edge-gateway list
 Description:
-  Returns all edge gateways for a tenant
+  Lists the edge gateways of a tenant the caller reads. A platform-managed gateway's software is read from 
+  Mender, and any other gateway's is empty.
 
 Usage:
   vion tenant edge-gateway list [options]
@@ -1831,13 +1845,15 @@ Options:
                             then exits 3.
 
 Commands:
-  list       List the remote-access sessions on gateways the caller can read within the tenant.
-  terminate  Terminate a session: stops the gateway unit and tears the session's data plane down.
+  list       Lists the remote-access sessions of a tenant whose anchor gateway the caller reads, newest first.
+  terminate  Terminates a tenant user's VPN or console session of a tenant. The session ends `Terminated`, 
+             its gateway is sent the stop where its unit was started, and its data plane is torn down. A 
+             session already ended answers the empty object and is left as it is.
 
 ---
 ## vion tenant remote-access-session list
 Description:
-  List the remote-access sessions on gateways the caller can read within the tenant.
+  Lists the remote-access sessions of a tenant whose anchor gateway the caller reads, newest first.
 
 Usage:
   vion tenant remote-access-session list [options]
@@ -1870,13 +1886,15 @@ Options:
 ---
 ## vion tenant remote-access-session terminate
 Description:
-  Terminate a session: stops the gateway unit and tears the session's data plane down.
+  Terminates a tenant user's VPN or console session of a tenant. The session ends `Terminated`, its gateway 
+  is sent the stop where its unit was started, and its data plane is torn down. A session already ended 
+  answers the empty object and is left as it is.
 
 Usage:
   vion tenant remote-access-session terminate [options]
 
 Options:
-  --id <uuid>               The remote access session's id.
+  --id <uuid>               The session to terminate.
   -?, -h, --help            Show help and usage information
   --env <name>              The environment: production, test, or one defined with `context use`.
   --integrator <id>         The integrator id, filling {integratorId} for this call.
@@ -1929,13 +1947,17 @@ Options:
                             then exits 3.
 
 Commands:
-  request  Request a new VPN session on a gateway; provisioning proceeds asynchronously.
+  request  Requests a VPN session on an edge gateway of a tenant for the caller. The session is answered 
+           `Requested` and provisioned in the background, and its status moves on the session list and its 
+           push. A gateway already at its cap of open sessions answers 409.
   watch    A VPN remote access session on the gateway, published each time its status changes.
 
 ---
 ## vion tenant vpn-session request
 Description:
-  Request a new VPN session on a gateway; provisioning proceeds asynchronously.
+  Requests a VPN session on an edge gateway of a tenant for the caller. The session is answered `Requested` 
+  and provisioned in the background, and its status moves on the session list and its push. A gateway already 
+  at its cap of open sessions answers 409.
 
 Usage:
   vion tenant vpn-session request [options]
@@ -2028,13 +2050,17 @@ Options:
                             then exits 3.
 
 Commands:
-  request  Request a new console session on a gateway; provisioning proceeds asynchronously.
+  request  Requests a console session on an edge gateway of a tenant for the caller. The session is answered 
+           `Requested` and provisioned in the background, and its status moves on the session list and its 
+           push. A gateway already at its cap of open sessions answers 409.
   watch    A console remote access session on the gateway, published each time its status changes.
 
 ---
 ## vion tenant console-session request
 Description:
-  Request a new console session on a gateway; provisioning proceeds asynchronously.
+  Requests a console session on an edge gateway of a tenant for the caller. The session is answered 
+  `Requested` and provisioned in the background, and its status moves on the session list and its push. A 
+  gateway already at its cap of open sessions answers 409.
 
 Usage:
   vion tenant console-session request [options]
@@ -2127,22 +2153,22 @@ Options:
                             then exits 3.
 
 Commands:
-  get  VPN join info for an active session: the Headscale login-server URL and the technician's single-use 
-       ephemeral key (reused while un-consumed, so repeat calls return the same key). Serves the tenant user 
-       who opened the session; refused with 409 once the session's node cap is reached; never persisted.
+  get  Retrieves what the caller's VPN client needs to join a VPN session the caller opened. The key is 
+       single-use and stored nowhere, and a key not yet used and not expired is answered again. A session 
+       that is not `Active`, or whose network already holds its cap of nodes, answers 409.
 
 ---
 ## vion tenant vpn-connection get
 Description:
-  VPN join info for an active session: the Headscale login-server URL and the technician's single-use 
-  ephemeral key (reused while un-consumed, so repeat calls return the same key). Serves the tenant user who 
-  opened the session; refused with 409 once the session's node cap is reached; never persisted.
+  Retrieves what the caller's VPN client needs to join a VPN session the caller opened. The key is single-use 
+  and stored nowhere, and a key not yet used and not expired is answered again. A session that is not 
+  `Active`, or whose network already holds its cap of nodes, answers 409.
 
 Usage:
   vion tenant vpn-connection get [options]
 
 Options:
-  --remote-access-session-id <uuid>  The remote access session's id.
+  --remote-access-session-id <uuid>  The VPN session.
   -?, -h, --help                     Show help and usage information
   --env <name>                       The environment: production, test, or one defined with `context use`.
   --integrator <id>                  The integrator id, filling {integratorId} for this call.
@@ -2195,24 +2221,22 @@ Options:
                             then exits 3.
 
 Commands:
-  get  Console connection info: the per-session WSS endpoint the dashboard's `xterm.js` terminal opens 
-       against the web-SSH bridge, for the tenant user who opened the session. Carries NO credential — the 
-       short-lived SSH certificate is minted and held by the bridge; the user authenticates over WSS with 
-       their own VION identity, and acknowledges the recording banner to the bridge before it opens the PTY.
+  get  Retrieves the WebSocket address of a console session the caller opened. The answer carries no 
+       credential, since the caller signs in to the console bridge with its own token. A session that is not 
+       `AwaitingGateway` or `Active` answers 409.
 
 ---
 ## vion tenant console-connection get
 Description:
-  Console connection info: the per-session WSS endpoint the dashboard's `xterm.js` terminal opens against the 
-  web-SSH bridge, for the tenant user who opened the session. Carries NO credential — the short-lived SSH 
-  certificate is minted and held by the bridge; the user authenticates over WSS with their own VION identity, 
-  and acknowledges the recording banner to the bridge before it opens the PTY.
+  Retrieves the WebSocket address of a console session the caller opened. The answer carries no credential, 
+  since the caller signs in to the console bridge with its own token. A session that is not `AwaitingGateway` 
+  or `Active` answers 409.
 
 Usage:
   vion tenant console-connection get [options]
 
 Options:
-  --remote-access-session-id <uuid>  The remote access session's id.
+  --remote-access-session-id <uuid>  The console session.
   -?, -h, --help                     Show help and usage information
   --env <name>                       The environment: production, test, or one defined with `context use`.
   --integrator <id>                  The integrator id, filling {integratorId} for this call.
@@ -2970,6 +2994,109 @@ Options:
                             then exits 3.
 
 ---
+## vion tenant bridge-state
+Description:
+  The bridge state operations.
+
+Usage:
+  vion tenant bridge-state [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  list   Lists the bridges configured on each edge gateway, and whether each is connected. A bridge leads 
+         from the gateway to the broker of another gateway, which the gateway names by its id. A gateway that 
+         has reported no bridge is listed with none.
+  watch  Every bridge the gateway reports configured, with its state, published each time the gateway reports 
+         them.
+
+---
+## vion tenant bridge-state list
+Description:
+  Lists the bridges configured on each edge gateway, and whether each is connected. A bridge leads from the 
+  gateway to the broker of another gateway, which the gateway names by its id. A gateway that has reported no 
+  bridge is listed with none.
+
+Usage:
+  vion tenant bridge-state list [options]
+
+Options:
+  --edge-gateway-id <uuid>  Lists only the rows of this edge gateway of the tenant. It narrows the rows the 
+                            caller may read and never adds one, and an id that is no edge gateway of the 
+                            tenant is a 400.
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+---
+## vion tenant bridge-state watch
+Description:
+  Every bridge the gateway reports configured, with its state, published each time the gateway reports them.
+
+Usage:
+  vion tenant bridge-state watch [options]
+
+Options:
+  --edge-gateway-id <value> (REQUIRED)  The edge gateway's id.
+  -?, -h, --help                        Show help and usage information
+  --env <name>                          The environment: production, test, or one defined with `context use`.
+  --integrator <id>                     The integrator id, filling {integratorId} for this call.
+  --tenant <id>                         The tenant id, filling {tenantId} for this call.
+  --project <id>                        The project id, filling projectId for this call.
+  --platform <id>                       The platform id, filling {platformId} for this call.
+  --json                                Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>                      Keep only these members, comma-separated, dotted for a nested one.
+  --yes                                 Confirm an irreversible operation without asking.
+  --dry-run                             Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>               The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>                  The version to send as If-Match on a versioned update.
+  --token <->                           Read the bearer token from standard input: `--token -`.
+  --client-id <id>                      A service account's client id, with --client-secret.
+  --client-secret <secret>              A service account's client secret, with --client-id.
+  --verbose                             Show the request and the response headers on standard error.
+  --wait                                Wait for a long-running operation to end and exit by its outcome; a 
+                                        command whose answer is already the outcome ignores it.
+  --timeout <duration>                  How long to watch once subscribed: 90s, 15m, 1h or seconds; until 
+                                        interrupted when absent. Exits 0 then, 1 if never subscribed.
+
+---
 ## vion tenant measuring-point-series
 Description:
   The measuring point series operations.
@@ -3093,18 +3220,17 @@ Options:
                             then exits 3.
 
 Commands:
-  list   Returns the latest log level per component for every edge gateway in the tenant the caller is 
-         authorized to read. Gateways with no reported state yet are returned with an empty `Components` 
-         list.
-  set    Set the log level for a specific component (`"mesh"` or a service provider identifier) on an edge 
-         gateway.
+  list   Lists the latest log level of each component of the edge gateways of a tenant the caller reads. A 
+         gateway that has not reported a log level is listed with no components.
+  set    Sets the log level of a component on one of the tenant's edge gateways. A component name holding 
+         anything other than ASCII letters, digits, `_` and `-` answers 400.
   watch  The log level of a component of the gateway, published each time the gateway reports it.
 
 ---
 ## vion tenant log-level list
 Description:
-  Returns the latest log level per component for every edge gateway in the tenant the caller is authorized to 
-  read. Gateways with no reported state yet are returned with an empty `Components` list.
+  Lists the latest log level of each component of the edge gateways of a tenant the caller reads. A gateway 
+  that has not reported a log level is listed with no components.
 
 Usage:
   vion tenant log-level list [options]
@@ -3137,14 +3263,15 @@ Options:
 ---
 ## vion tenant log-level set
 Description:
-  Set the log level for a specific component (`"mesh"` or a service provider identifier) on an edge gateway.
+  Sets the log level of a component on one of the tenant's edge gateways. A component name holding anything 
+  other than ASCII letters, digits, `_` and `-` answers 400.
 
 Usage:
   vion tenant log-level set [options]
 
 Options:
-  --edge-gateway-id <uuid>     The edge gateway's id.
-  --component <value>          The component.
+  --edge-gateway-id <uuid>     The edge gateway whose component's log level is set.
+  --component <value>          The component to set the log level of.
   --input <file|->             The JSON body from a file, or `-` for standard input.
   -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
@@ -3924,6 +4051,79 @@ Options:
                             then exits 3.
 
 ---
+## vion tenant edge-gateway-follow
+Description:
+  The edge gateway follow operations.
+
+Usage:
+  vion tenant edge-gateway-follow [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  set  Sets which notifications the caller follows an edge gateway of a tenant for, replacing what the caller 
+       followed it for so far. The caller follows the gateway in this tenant and is notified while the 
+       gateway is in the tenant and the caller may read it there. The caller's follows are listed by `GET 
+       /me/follows`.
+
+---
+## vion tenant edge-gateway-follow set
+Description:
+  Sets which notifications the caller follows an edge gateway of a tenant for, replacing what the caller 
+  followed it for so far. The caller follows the gateway in this tenant and is notified while the gateway is 
+  in the tenant and the caller may read it there. The caller's follows are listed by `GET /me/follows`.
+
+Usage:
+  vion tenant edge-gateway-follow set [options]
+
+Options:
+  --edge-gateway-id <uuid>     The edge gateway to follow.
+  --input <file|->             The JSON body from a file, or `-` for standard input.
+  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
+                               content, else a string.
+  -?, -h, --help               Show help and usage information
+  --env <name>                 The environment: production, test, or one defined with `context use`.
+  --integrator <id>            The integrator id, filling {integratorId} for this call.
+  --tenant <id>                The tenant id, filling {tenantId} for this call.
+  --project <id>               The project id, filling projectId for this call.
+  --platform <id>              The platform id, filling {platformId} for this call.
+  --json                       Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
+  --yes                        Confirm an irreversible operation without asking.
+  --dry-run                    Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>         The version to send as If-Match on a versioned update.
+  --token <->                  Read the bearer token from standard input: `--token -`.
+  --client-id <id>             A service account's client id, with --client-secret.
+  --client-secret <secret>     A service account's client secret, with --client-id.
+  --verbose                    Show the request and the response headers on standard error.
+  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
+                               whose answer is already the outcome ignores it.
+  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                               then exits 3.
+
+---
 ## vion tenant dashboard-template
 Description:
   The dashboard template operations.
@@ -4328,6 +4528,78 @@ Options:
                             answer is already the outcome ignores it.
   --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
                             then exits 3.
+
+---
+## vion tenant alert-rule-follow
+Description:
+  The alert rule follow operations.
+
+Usage:
+  vion tenant alert-rule-follow [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  set  Sets which notifications the caller follows an alert rule of a tenant for, replacing what the caller 
+       followed it for so far. The caller follows the rule in this tenant and is notified while they may read 
+       the rule. The caller's follows are listed by `GET /me/follows`.
+
+---
+## vion tenant alert-rule-follow set
+Description:
+  Sets which notifications the caller follows an alert rule of a tenant for, replacing what the caller 
+  followed it for so far. The caller follows the rule in this tenant and is notified while they may read the 
+  rule. The caller's follows are listed by `GET /me/follows`.
+
+Usage:
+  vion tenant alert-rule-follow set [options]
+
+Options:
+  --alert-rule-id <uuid>       The alert rule to follow.
+  --input <file|->             The JSON body from a file, or `-` for standard input.
+  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
+                               content, else a string.
+  -?, -h, --help               Show help and usage information
+  --env <name>                 The environment: production, test, or one defined with `context use`.
+  --integrator <id>            The integrator id, filling {integratorId} for this call.
+  --tenant <id>                The tenant id, filling {tenantId} for this call.
+  --project <id>               The project id, filling projectId for this call.
+  --platform <id>              The platform id, filling {platformId} for this call.
+  --json                       Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
+  --yes                        Confirm an irreversible operation without asking.
+  --dry-run                    Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>         The version to send as If-Match on a versioned update.
+  --token <->                  Read the bearer token from standard input: `--token -`.
+  --client-id <id>             A service account's client id, with --client-secret.
+  --client-secret <secret>     A service account's client secret, with --client-id.
+  --verbose                    Show the request and the response headers on standard error.
+  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
+                               whose answer is already the outcome ignores it.
+  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                               then exits 3.
 
 ---
 ## vion tenant rule
@@ -6634,6 +6906,7 @@ Commands:
   logic-block-definition             The logic block definition operations.
   certificate-request                The certificate request operations.
   edge-gateway-simulation            The edge gateway simulation operations.
+  edge-gateway-follow                The edge gateway follow operations.
   scope-access                       The scope access operations.
   principal-access                   The principal access operations.
   my-access                          The my access operations.
@@ -8009,17 +8282,13 @@ Options:
                             then exits 3.
 
 Commands:
-  list   Retrieves the latest system health for every edge gateway under an integrator, spanning all its 
-         tenants. Mirrors the tenant `GET /tenant/{tenantId}/systemHealth`; a gateway with no snapshot is 
-         absent from the list (→ frontend Unknown badge).
+  list   Retrieves the latest system health of the edge gateways of an integrator, across its tenants.
   watch  The health of a gateway and its components, published each time the gateway reports it.
 
 ---
 ## vion integrator system-health list
 Description:
-  Retrieves the latest system health for every edge gateway under an integrator, spanning all its tenants. 
-  Mirrors the tenant `GET /tenant/{tenantId}/systemHealth`; a gateway with no snapshot is absent from the 
-  list (→ frontend Unknown badge).
+  Retrieves the latest system health of the edge gateways of an integrator, across its tenants.
 
 Usage:
   vion integrator system-health list [options]
@@ -8108,18 +8377,19 @@ Options:
                             then exits 3.
 
 Commands:
-  list     Every integrator-kind grant on the integrator's own tenants, in every state — the requests its 
-           staff asked for and the invites its customers gave.
-  request  Ask one of the integrator's own tenants for standing consent over a scope of theirs. It lands in 
-           that tenant's consent inbox and admits nothing until a `ManageSupportAccess` holder at its scope 
-           answers it.
+  list     Lists the integrator support-access grants of an integrator's tenants, newest first. The list 
+           holds every status, the requests of the integrator's staff and the grants its tenants gave 
+           unasked.
+  request  Requests a support-access grant from one of an integrator's tenants for the integrator's support 
+           staff. The grant is stored `Requested` and admits no session until the tenant approves it. A 
+           `scopeId` of no scope, or of a tenant that is not the integrator's, answers 400.
   watch    A support access grant the integrator requested, published each time its status changes.
 
 ---
 ## vion integrator support-grant list
 Description:
-  Every integrator-kind grant on the integrator's own tenants, in every state — the requests its staff asked 
-  for and the invites its customers gave.
+  Lists the integrator support-access grants of an integrator's tenants, newest first. The list holds every 
+  status, the requests of the integrator's staff and the grants its tenants gave unasked.
 
 Usage:
   vion integrator support-grant list [options]
@@ -8149,8 +8419,9 @@ Options:
 ---
 ## vion integrator support-grant request
 Description:
-  Ask one of the integrator's own tenants for standing consent over a scope of theirs. It lands in that 
-  tenant's consent inbox and admits nothing until a `ManageSupportAccess` holder at its scope answers it.
+  Requests a support-access grant from one of an integrator's tenants for the integrator's support staff. The 
+  grant is stored `Requested` and admits no session until the tenant approves it. A `scopeId` of no scope, or 
+  of a tenant that is not the integrator's, answers 400.
 
 Usage:
   vion integrator support-grant request [options]
@@ -8243,17 +8514,16 @@ Options:
                             then exits 3.
 
 Commands:
-  list  The scopes of one of the integrator's own tenants a grant can be asked for: its gateways, its 
-        projects and its root, with the ancestors that say how they nest. The same tree the tenant itself 
-        reads when it answers, so requester and approver name one structure. It carries scope ids, names and 
-        types only, and no principal.
+  list  Lists the scopes of one of an integrator's tenants that a support-access grant can be requested at. 
+        The tenant comes first, then its projects and then its edge gateways, each by name and with its 
+        ancestors. A tenant that is not the integrator's answers 404.
 
 ---
 ## vion integrator support-tenant-scope list
 Description:
-  The scopes of one of the integrator's own tenants a grant can be asked for: its gateways, its projects and 
-  its root, with the ancestors that say how they nest. The same tree the tenant itself reads when it answers, 
-  so requester and approver name one structure. It carries scope ids, names and types only, and no principal.
+  Lists the scopes of one of an integrator's tenants that a support-access grant can be requested at. The 
+  tenant comes first, then its projects and then its edge gateways, each by name and with its ancestors. A 
+  tenant that is not the integrator's answers 404.
 
 Usage:
   vion integrator support-tenant-scope list [options]
@@ -8311,18 +8581,24 @@ Options:
                             then exits 3.
 
 Commands:
-  list       Every integrator-requested support session on the integrator's gateways, whoever of its staff 
-             opened it.
-  start      Start a support session on a gateway this integrator owns, under a grant that already covers it. 
-             Without one the session is refused and the caller asks for consent at the sibling 
-             `SupportAccess` controller.
-  terminate  End one's own support session early.
+  list       Lists the integrator support sessions of an integrator's tenants, newest first. Every session 
+             the integrator's staff opened is listed, a deleted gateway's included.
+  start      Starts a support session on an edge gateway of one of an integrator's tenants for the caller. 
+             The session is answered `Requested` and provisioned in the background, under the longest-lived 
+             live grant of the tenant that covers its edge gateways, profile and elevation, and its time to 
+             live is capped by what is left of that grant. An unknown edge gateway, or one in no tenant of 
+             the integrator, answers 400, and no covering grant answers 403.
+  terminate  Terminates a support session the caller opened. The session ends `Terminated`, its gateway is 
+             sent the stop where its unit was started, and its data plane is torn down. A session already 
+             ended answers the empty object, and one the caller did not open, or one of a tenant that is not 
+             the integrator's, answers 404.
   watch      A support session of the integrator, published each time its status changes.
 
 ---
 ## vion integrator support-session list
 Description:
-  Every integrator-requested support session on the integrator's gateways, whoever of its staff opened it.
+  Lists the integrator support sessions of an integrator's tenants, newest first. Every session the 
+  integrator's staff opened is listed, a deleted gateway's included.
 
 Usage:
   vion integrator support-session list [options]
@@ -8352,8 +8628,11 @@ Options:
 ---
 ## vion integrator support-session start
 Description:
-  Start a support session on a gateway this integrator owns, under a grant that already covers it. Without 
-  one the session is refused and the caller asks for consent at the sibling `SupportAccess` controller.
+  Starts a support session on an edge gateway of one of an integrator's tenants for the caller. The session 
+  is answered `Requested` and provisioned in the background, under the longest-lived live grant of the tenant 
+  that covers its edge gateways, profile and elevation, and its time to live is capped by what is left of 
+  that grant. An unknown edge gateway, or one in no tenant of the integrator, answers 400, and no covering 
+  grant answers 403.
 
 Usage:
   vion integrator support-session start [options]
@@ -8387,13 +8666,15 @@ Options:
 ---
 ## vion integrator support-session terminate
 Description:
-  End one's own support session early.
+  Terminates a support session the caller opened. The session ends `Terminated`, its gateway is sent the stop 
+  where its unit was started, and its data plane is torn down. A session already ended answers the empty 
+  object, and one the caller did not open, or one of a tenant that is not the integrator's, answers 404.
 
 Usage:
   vion integrator support-session terminate [options]
 
 Options:
-  --id <uuid>               The support session's id.
+  --id <uuid>               The session to terminate.
   -?, -h, --help            Show help and usage information
   --env <name>              The environment: production, test, or one defined with `context use`.
   --integrator <id>         The integrator id, filling {integratorId} for this call.
@@ -8477,18 +8758,22 @@ Options:
                             then exits 3.
 
 Commands:
-  get  Console connection info for one's own support session.
+  get  Retrieves the WebSocket address of a console session the caller opened. The answer carries no 
+       credential, since the caller signs in to the console bridge with its own token. A session no live 
+       grant covers any longer answers 403, and one that is not `AwaitingGateway` or `Active` answers 409.
 
 ---
 ## vion integrator console-connection get
 Description:
-  Console connection info for one's own support session.
+  Retrieves the WebSocket address of a console session the caller opened. The answer carries no credential, 
+  since the caller signs in to the console bridge with its own token. A session no live grant covers any 
+  longer answers 403, and one that is not `AwaitingGateway` or `Active` answers 409.
 
 Usage:
   vion integrator console-connection get [options]
 
 Options:
-  --support-session-id <uuid>  The support session's id.
+  --support-session-id <uuid>  The console session.
   -?, -h, --help               Show help and usage information
   --env <name>                 The environment: production, test, or one defined with `context use`.
   --integrator <id>            The integrator id, filling {integratorId} for this call.
@@ -8541,18 +8826,24 @@ Options:
                             then exits 3.
 
 Commands:
-  get  VPN join material for one's own support session.
+  get  Retrieves what the caller's VPN client needs to join a VPN session the caller opened. The key is 
+       single-use and stored nowhere, and a key not yet used and not expired is answered again. A session no 
+       live grant covers any longer answers 403, and one that is not `Active`, or whose network already holds 
+       its cap of nodes, answers 409.
 
 ---
 ## vion integrator vpn-connection get
 Description:
-  VPN join material for one's own support session.
+  Retrieves what the caller's VPN client needs to join a VPN session the caller opened. The key is single-use 
+  and stored nowhere, and a key not yet used and not expired is answered again. A session no live grant 
+  covers any longer answers 403, and one that is not `Active`, or whose network already holds its cap of 
+  nodes, answers 409.
 
 Usage:
   vion integrator vpn-connection get [options]
 
 Options:
-  --support-session-id <uuid>  The support session's id.
+  --support-session-id <uuid>  The VPN session.
   -?, -h, --help               Show help and usage information
   --env <name>                 The environment: production, test, or one defined with `context use`.
   --integrator <id>            The integrator id, filling {integratorId} for this call.
@@ -8605,18 +8896,26 @@ Options:
                             then exits 3.
 
 Commands:
-  get  The one-time TwinCAT bundle for one's own session; minted per call and never stored.
+  get  Retrieves the connection bundle of a TwinCAT session the caller opened. The bundle holds a route file 
+       for each edge gateway of the session, a client certificate issued for this read, its key and the CA 
+       root, and is stored nowhere. The certificate is valid for the shorter of the session's remaining time 
+       and the configured certificate lifetime. A session no live grant covers any longer answers 403, and 
+       one that is not `Active` answers 409.
 
 ---
 ## vion integrator twincat-connection get
 Description:
-  The one-time TwinCAT bundle for one's own session; minted per call and never stored.
+  Retrieves the connection bundle of a TwinCAT session the caller opened. The bundle holds a route file for 
+  each edge gateway of the session, a client certificate issued for this read, its key and the CA root, and 
+  is stored nowhere. The certificate is valid for the shorter of the session's remaining time and the 
+  configured certificate lifetime. A session no live grant covers any longer answers 403, and one that is not 
+  `Active` answers 409.
 
 Usage:
   vion integrator twincat-connection get [options]
 
 Options:
-  --support-session-id <uuid>  The support session's id.
+  --support-session-id <uuid>  The TwinCAT session.
   -?, -h, --help               Show help and usage information
   --env <name>                 The environment: production, test, or one defined with `context use`.
   --integrator <id>            The integrator id, filling {integratorId} for this call.
@@ -9038,30 +9337,33 @@ Options:
                             then exits 3.
 
 Commands:
-  restart       Restarts a single component on one of the integrator's edge gateways. Mirrors the tenant 
-                `POST /Tenant/{tenantId}/Restarts/{id}/{component}`, but is authorized at the integrator root 
-                instead of at the gateway's project.
-  list          Returns all edge gateways for an integrator
-  create        Creates an edge gateway for an integrator and answers the long-running operation that 
-                provisions a simulated gateway's namespace, already succeeded for any other; the long-running 
-                operation's result is the gateway's row.
-  update        Allows to assign an edge gateway to a tenant
-  delete        Deletes an edge gateway
-  recommission  Re-commissions an existing edge gateway (preserves the gateway id).
+  restart       Restarts a single component on one of the integrator's edge gateways. A gateway in no tenant 
+                cannot be sent the restart and answers 409.
+  list          Lists the edge gateways of an integrator, in a tenant or in none.
+  create        Creates an edge gateway for an integrator. The long-running operation the create answers 
+                provisions a simulated gateway's namespace, and has already succeeded for any other gateway.
+  update        Writes the integrator's name, description and tags for an edge gateway, and assigns a gateway 
+                in no tenant to a tenant. A member left null keeps its value. A gateway in a tenant stays 
+                there, and a body naming another tenant for it answers 409.
+  delete        Deletes an edge gateway of an integrator. A simulated gateway's namespace is deprovisioned 
+                and a platform-managed device decommissioned, and the gateway is deleted even where that 
+                fails.
+  recommission  Recommissions an edge gateway of an integrator under its id. A blank `newIdentifier` or the 
+                gateway's own keeps its identifier. A platform-managed gateway gets a new commissioning 
+                request.
 
 ---
 ## vion integrator edge-gateway restart
 Description:
-  Restarts a single component on one of the integrator's edge gateways. Mirrors the tenant `POST 
-  /Tenant/{tenantId}/Restarts/{id}/{component}`, but is authorized at the integrator root instead of at the 
-  gateway's project.
+  Restarts a single component on one of the integrator's edge gateways. A gateway in no tenant cannot be sent 
+  the restart and answers 409.
 
 Usage:
   vion integrator edge-gateway restart [options]
 
 Options:
-  --id <uuid>               The edge gateway's id.
-  --component <value>       The component.
+  --id <uuid>               The edge gateway whose component is restarted.
+  --component <value>       The component to restart.
   -?, -h, --help            Show help and usage information
   --env <name>              The environment: production, test, or one defined with `context use`.
   --integrator <id>         The integrator id, filling {integratorId} for this call.
@@ -9086,7 +9388,7 @@ Options:
 ---
 ## vion integrator edge-gateway list
 Description:
-  Returns all edge gateways for an integrator
+  Lists the edge gateways of an integrator, in a tenant or in none.
 
 Usage:
   vion integrator edge-gateway list [options]
@@ -9116,9 +9418,8 @@ Options:
 ---
 ## vion integrator edge-gateway create
 Description:
-  Creates an edge gateway for an integrator and answers the long-running operation that provisions a 
-  simulated gateway's namespace, already succeeded for any other; the long-running operation's result is the 
-  gateway's row.
+  Creates an edge gateway for an integrator. The long-running operation the create answers provisions a 
+  simulated gateway's namespace, and has already succeeded for any other gateway.
 
 Usage:
   vion integrator edge-gateway create [options]
@@ -9152,13 +9453,15 @@ Options:
 ---
 ## vion integrator edge-gateway update
 Description:
-  Allows to assign an edge gateway to a tenant
+  Writes the integrator's name, description and tags for an edge gateway, and assigns a gateway in no tenant 
+  to a tenant. A member left null keeps its value. A gateway in a tenant stays there, and a body naming 
+  another tenant for it answers 409.
 
 Usage:
   vion integrator edge-gateway update [options]
 
 Options:
-  --id <uuid>                  The edge gateway's id.
+  --id <uuid>                  The edge gateway to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
   -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
@@ -9187,13 +9490,14 @@ Options:
 ---
 ## vion integrator edge-gateway delete
 Description:
-  Deletes an edge gateway
+  Deletes an edge gateway of an integrator. A simulated gateway's namespace is deprovisioned and a 
+  platform-managed device decommissioned, and the gateway is deleted even where that fails.
 
 Usage:
   vion integrator edge-gateway delete [options]
 
 Options:
-  --id <uuid>               The edge gateway's id.
+  --id <uuid>               The edge gateway to delete.
   -?, -h, --help            Show help and usage information
   --env <name>              The environment: production, test, or one defined with `context use`.
   --integrator <id>         The integrator id, filling {integratorId} for this call.
@@ -9218,13 +9522,14 @@ Options:
 ---
 ## vion integrator edge-gateway recommission
 Description:
-  Re-commissions an existing edge gateway (preserves the gateway id).
+  Recommissions an edge gateway of an integrator under its id. A blank `newIdentifier` or the gateway's own 
+  keeps its identifier. A platform-managed gateway gets a new commissioning request.
 
 Usage:
   vion integrator edge-gateway recommission [options]
 
 Options:
-  --id <uuid>                  The edge gateway's id.
+  --id <uuid>                  The edge gateway to recommission.
   --input <file|->             The JSON body from a file, or `-` for standard input.
   -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
@@ -10430,22 +10735,21 @@ Options:
                             then exits 3.
 
 Commands:
-  update  Queues the update of a simulated edge gateway's namespace to the current templates and image 
-          versions, and answers the long-running operation to poll; the long-running operation's result is 
-          the gateway's row. Persistent volume claims are preserved.
+  update  Queues the rebuild of a simulated edge gateway's namespace from the current templates and image 
+          versions. The namespace's persistent volume claims are kept. A gateway that is not simulated 
+          answers 409.
 
 ---
 ## vion integrator edge-gateway-simulation update
 Description:
-  Queues the update of a simulated edge gateway's namespace to the current templates and image versions, and 
-  answers the long-running operation to poll; the long-running operation's result is the gateway's row. 
-  Persistent volume claims are preserved.
+  Queues the rebuild of a simulated edge gateway's namespace from the current templates and image versions. 
+  The namespace's persistent volume claims are kept. A gateway that is not simulated answers 409.
 
 Usage:
   vion integrator edge-gateway-simulation update [options]
 
 Options:
-  --edge-gateway-id <uuid>  The edge gateway's id.
+  --edge-gateway-id <uuid>  The simulated edge gateway.
   -?, -h, --help            Show help and usage information
   --env <name>              The environment: production, test, or one defined with `context use`.
   --integrator <id>         The integrator id, filling {integratorId} for this call.
@@ -10466,6 +10770,80 @@ Options:
                             answer is already the outcome ignores it.
   --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
                             then exits 3.
+
+---
+## vion integrator edge-gateway-follow
+Description:
+  The edge gateway follow operations.
+
+Usage:
+  vion integrator edge-gateway-follow [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  set  Sets which notifications the caller follows an edge gateway of an integrator for, replacing what the 
+       caller followed it for so far. The caller follows the gateway in this integrator and is notified while 
+       the gateway is the integrator's and the caller may read the integrator. The caller's follows are 
+       listed by `GET /me/follows`.
+
+---
+## vion integrator edge-gateway-follow set
+Description:
+  Sets which notifications the caller follows an edge gateway of an integrator for, replacing what the caller 
+  followed it for so far. The caller follows the gateway in this integrator and is notified while the gateway 
+  is the integrator's and the caller may read the integrator. The caller's follows are listed by `GET 
+  /me/follows`.
+
+Usage:
+  vion integrator edge-gateway-follow set [options]
+
+Options:
+  --edge-gateway-id <uuid>     The edge gateway to follow.
+  --input <file|->             The JSON body from a file, or `-` for standard input.
+  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
+                               content, else a string.
+  -?, -h, --help               Show help and usage information
+  --env <name>                 The environment: production, test, or one defined with `context use`.
+  --integrator <id>            The integrator id, filling {integratorId} for this call.
+  --tenant <id>                The tenant id, filling {tenantId} for this call.
+  --project <id>               The project id, filling projectId for this call.
+  --platform <id>              The platform id, filling {platformId} for this call.
+  --json                       Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
+  --yes                        Confirm an irreversible operation without asking.
+  --dry-run                    Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>         The version to send as If-Match on a versioned update.
+  --token <->                  Read the bearer token from standard input: `--token -`.
+  --client-id <id>             A service account's client id, with --client-secret.
+  --client-secret <secret>     A service account's client secret, with --client-id.
+  --verbose                    Show the request and the response headers on standard error.
+  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
+                               whose answer is already the outcome ignores it.
+  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                               then exits 3.
 
 ---
 ## vion integrator scope-access
@@ -11738,14 +12116,17 @@ Options:
                             then exits 3.
 
 Commands:
-  list     Every grant given to or asked for by VION support, in every state — pending, answered, run out.
-  request  Ask a customer for standing consent over a scope of theirs. It lands in that tenant's consent 
-           inbox and admits nothing until a `ManageSupportAccess` holder at its scope answers it.
+  list     Lists the VION support-access grants of every tenant, newest first. The list holds every status, 
+           the requests of VION's support staff and the grants tenants gave unasked.
+  request  Requests a support-access grant from a tenant for VION's support staff. The grant is stored 
+           `Requested` and admits no session until the tenant approves it. A `scopeId` of no scope answers 
+           400.
 
 ---
 ## vion platform support-grant list
 Description:
-  Every grant given to or asked for by VION support, in every state — pending, answered, run out.
+  Lists the VION support-access grants of every tenant, newest first. The list holds every status, the 
+  requests of VION's support staff and the grants tenants gave unasked.
 
 Usage:
   vion platform support-grant list [options]
@@ -11775,8 +12156,8 @@ Options:
 ---
 ## vion platform support-grant request
 Description:
-  Ask a customer for standing consent over a scope of theirs. It lands in that tenant's consent inbox and 
-  admits nothing until a `ManageSupportAccess` holder at its scope answers it.
+  Requests a support-access grant from a tenant for VION's support staff. The grant is stored `Requested` and 
+  admits no session until the tenant approves it. A `scopeId` of no scope answers 400.
 
 Usage:
   vion platform support-grant request [options]
@@ -11838,14 +12219,12 @@ Options:
                             then exits 3.
 
 Commands:
-  list  Every tenant on the platform, named well enough to choose which of them to ask for consent. VION 
-        support is bound to no integrator, so a tenant it may ask for consent is named from nowhere else.
+  list  Lists every tenant of the platform, ordered by name.
 
 ---
 ## vion platform support-tenant list
 Description:
-  Every tenant on the platform, named well enough to choose which of them to ask for consent. VION support is 
-  bound to no integrator, so a tenant it may ask for consent is named from nowhere else.
+  Lists every tenant of the platform, ordered by name.
 
 Usage:
   vion platform support-tenant list [options]
@@ -11903,16 +12282,16 @@ Options:
                             then exits 3.
 
 Commands:
-  list  The scopes of one tenant a grant can be asked for: its gateways, its projects and its root, with the 
-        ancestors that say how they nest. The same tree the tenant itself reads when it answers, so requester 
-        and approver name one structure. It carries scope ids, names and types only, and no principal.
+  list  Lists the scopes of a tenant that a support-access grant can be requested at. The tenant comes first, 
+        then its projects and then its edge gateways, each by name and with its ancestors. An unknown tenant 
+        answers 404.
 
 ---
 ## vion platform support-tenant-scope list
 Description:
-  The scopes of one tenant a grant can be asked for: its gateways, its projects and its root, with the 
-  ancestors that say how they nest. The same tree the tenant itself reads when it answers, so requester and 
-  approver name one structure. It carries scope ids, names and types only, and no principal.
+  Lists the scopes of a tenant that a support-access grant can be requested at. The tenant comes first, then 
+  its projects and then its edge gateways, each by name and with its ancestors. An unknown tenant answers 
+  404.
 
 Usage:
   vion platform support-tenant-scope list [options]
@@ -11970,18 +12349,20 @@ Options:
                             then exits 3.
 
 Commands:
-  list       Every VION support session across every tenant, whoever of the support staff opened it. Platform 
-             principals have no push channel, so this is polled.
-  start      Start a support session on a gateway, under a grant that already covers it. The session names 
-             its own duration, capped by the support maximum and by what is left of the grant — the grant is 
-             not one session's budget.
-  terminate  End one's own support session early.
+  list       Lists the VION support sessions of every tenant, newest first.
+  start      Starts a VION support session on an edge gateway of a tenant for the caller. The session is 
+             answered `Requested` and provisioned in the background, under the longest-lived live grant of 
+             the tenant that covers its edge gateways, profile and elevation, and its time to live is capped 
+             by what is left of that grant. An unknown edge gateway, or one in no tenant, answers 400, and no 
+             covering grant answers 403.
+  terminate  Terminates a support session the caller opened. The session ends `Terminated`, its gateway is 
+             sent the stop where its unit was started, and its data plane is torn down. A session already 
+             ended answers the empty object, and one the caller did not open answers 404.
 
 ---
 ## vion platform support-session list
 Description:
-  Every VION support session across every tenant, whoever of the support staff opened it. Platform principals 
-  have no push channel, so this is polled.
+  Lists the VION support sessions of every tenant, newest first.
 
 Usage:
   vion platform support-session list [options]
@@ -12011,9 +12392,10 @@ Options:
 ---
 ## vion platform support-session start
 Description:
-  Start a support session on a gateway, under a grant that already covers it. The session names its own 
-  duration, capped by the support maximum and by what is left of the grant — the grant is not one session's 
-  budget.
+  Starts a VION support session on an edge gateway of a tenant for the caller. The session is answered 
+  `Requested` and provisioned in the background, under the longest-lived live grant of the tenant that covers 
+  its edge gateways, profile and elevation, and its time to live is capped by what is left of that grant. An 
+  unknown edge gateway, or one in no tenant, answers 400, and no covering grant answers 403.
 
 Usage:
   vion platform support-session start [options]
@@ -12047,13 +12429,15 @@ Options:
 ---
 ## vion platform support-session terminate
 Description:
-  End one's own support session early.
+  Terminates a support session the caller opened. The session ends `Terminated`, its gateway is sent the stop 
+  where its unit was started, and its data plane is torn down. A session already ended answers the empty 
+  object, and one the caller did not open answers 404.
 
 Usage:
   vion platform support-session terminate [options]
 
 Options:
-  --id <uuid>               The support session's id.
+  --id <uuid>               The session to terminate.
   -?, -h, --help            Show help and usage information
   --env <name>              The environment: production, test, or one defined with `context use`.
   --integrator <id>         The integrator id, filling {integratorId} for this call.
@@ -12106,18 +12490,22 @@ Options:
                             then exits 3.
 
 Commands:
-  get  Console connection info for one's own support session (see the tenant endpoint for the semantics).
+  get  Retrieves the WebSocket address of a console session the caller opened. The answer carries no 
+       credential, since the caller signs in to the console bridge with its own token. A session no live 
+       grant covers any longer answers 403, and one that is not `AwaitingGateway` or `Active` answers 409.
 
 ---
 ## vion platform console-connection get
 Description:
-  Console connection info for one's own support session (see the tenant endpoint for the semantics).
+  Retrieves the WebSocket address of a console session the caller opened. The answer carries no credential, 
+  since the caller signs in to the console bridge with its own token. A session no live grant covers any 
+  longer answers 403, and one that is not `AwaitingGateway` or `Active` answers 409.
 
 Usage:
   vion platform console-connection get [options]
 
 Options:
-  --support-session-id <uuid>  The support session's id.
+  --support-session-id <uuid>  The console session.
   -?, -h, --help               Show help and usage information
   --env <name>                 The environment: production, test, or one defined with `context use`.
   --integrator <id>            The integrator id, filling {integratorId} for this call.
@@ -12170,18 +12558,24 @@ Options:
                             then exits 3.
 
 Commands:
-  get  VPN join material for one's own support session.
+  get  Retrieves what the caller's VPN client needs to join a VPN session the caller opened. The key is 
+       single-use and stored nowhere, and a key not yet used and not expired is answered again. A session no 
+       live grant covers any longer answers 403, and one that is not `Active`, or whose network already holds 
+       its cap of nodes, answers 409.
 
 ---
 ## vion platform vpn-connection get
 Description:
-  VPN join material for one's own support session.
+  Retrieves what the caller's VPN client needs to join a VPN session the caller opened. The key is single-use 
+  and stored nowhere, and a key not yet used and not expired is answered again. A session no live grant 
+  covers any longer answers 403, and one that is not `Active`, or whose network already holds its cap of 
+  nodes, answers 409.
 
 Usage:
   vion platform vpn-connection get [options]
 
 Options:
-  --support-session-id <uuid>  The support session's id.
+  --support-session-id <uuid>  The VPN session.
   -?, -h, --help               Show help and usage information
   --env <name>                 The environment: production, test, or one defined with `context use`.
   --integrator <id>            The integrator id, filling {integratorId} for this call.
@@ -12234,21 +12628,26 @@ Options:
                             then exits 3.
 
 Commands:
-  get  The one-time TwinCAT bundle: a freshly minted client certificate, its key, the CA root and a route 
-       file already wired to them. Minted per call and never stored — there is no path that returns the same 
-       key twice.
+  get  Retrieves the connection bundle of a TwinCAT session the caller opened. The bundle holds a route file 
+       for each edge gateway of the session, a client certificate issued for this read, its key and the CA 
+       root, and is stored nowhere. The certificate is valid for the shorter of the session's remaining time 
+       and the configured certificate lifetime. A session no live grant covers any longer answers 403, and 
+       one that is not `Active` answers 409.
 
 ---
 ## vion platform twincat-connection get
 Description:
-  The one-time TwinCAT bundle: a freshly minted client certificate, its key, the CA root and a route file 
-  already wired to them. Minted per call and never stored — there is no path that returns the same key twice.
+  Retrieves the connection bundle of a TwinCAT session the caller opened. The bundle holds a route file for 
+  each edge gateway of the session, a client certificate issued for this read, its key and the CA root, and 
+  is stored nowhere. The certificate is valid for the shorter of the session's remaining time and the 
+  configured certificate lifetime. A session no live grant covers any longer answers 403, and one that is not 
+  `Active` answers 409.
 
 Usage:
   vion platform twincat-connection get [options]
 
 Options:
-  --support-session-id <uuid>  The support session's id.
+  --support-session-id <uuid>  The TwinCAT session.
   -?, -h, --help               Show help and usage information
   --env <name>                 The environment: production, test, or one defined with `context use`.
   --integrator <id>            The integrator id, filling {integratorId} for this call.
@@ -14278,6 +14677,7 @@ Options:
 
 Commands:
   onboarding                The onboarding operations.
+  follow                    The follow operations.
   notification-preferences  The notification preferences operations.
   notification              The notification operations.
   long-running-operation    The long running operation operations.
@@ -14358,6 +14758,80 @@ Options:
                                whose answer is already the outcome ignores it.
   --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
                                then exits 3.
+
+---
+## vion me follow
+Description:
+  The follow operations.
+
+Usage:
+  vion me follow [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  list  Lists what the caller follows to be notified of, across every membership, the newest follow first. A 
+        follow is written through the followed resource's own route. A follow of a membership the caller no 
+        longer holds is not listed. A followed resource the caller can no longer read is listed with no 
+        label. The list ends where `nextCursor` is null.
+
+---
+## vion me follow list
+Description:
+  Lists what the caller follows to be notified of, across every membership, the newest follow first. A follow 
+  is written through the followed resource's own route. A follow of a membership the caller no longer holds 
+  is not listed. A followed resource the caller can no longer read is listed with no label. The list ends 
+  where `nextCursor` is null.
+
+Usage:
+  vion me follow list [options]
+
+Options:
+  --kind <value>            Lists only the follows of one kind of resource, such as `alertRule` or 
+                            `edgeGateway`.
+  --limit <n>               The largest number of follows on the page, 30 when omitted. A value above the 
+                            maximum of 100 returns 100 follows and is not an error, and a value below 1 is.
+  --cursor <value>          The `nextCursor` of the previous page, or none for the first page.
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
 
 ---
 ## vion me notification-preferences
@@ -14503,7 +14977,8 @@ Options:
 Commands:
   list       Lists the caller's notifications, newest first, with the unread counts of the whole inbox. A 
              notification of a context the caller is no longer a member of is not listed or counted. A 
-             service account has an empty inbox. A page can hold fewer notifications than the limit while 
+             service account has an empty inbox. A notification whose subject the caller can no longer read 
+             is listed with no label on its subject. A page can hold fewer notifications than the limit while 
              more follow; the list ends where `nextCursor` is null.
   get        Reads one of the caller's notifications.
   mark-read  Marks the caller's notifications read: the ones named, or every one, optionally of one context 
@@ -14517,8 +14992,9 @@ Commands:
 Description:
   Lists the caller's notifications, newest first, with the unread counts of the whole inbox. A notification 
   of a context the caller is no longer a member of is not listed or counted. A service account has an empty 
-  inbox. A page can hold fewer notifications than the limit while more follow; the list ends where 
-  `nextCursor` is null.
+  inbox. A notification whose subject the caller can no longer read is listed with no label on its subject. A 
+  page can hold fewer notifications than the limit while more follow; the list ends where `nextCursor` is 
+  null.
 
 Usage:
   vion me notification list [options]

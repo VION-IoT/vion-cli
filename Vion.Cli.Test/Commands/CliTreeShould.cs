@@ -149,7 +149,7 @@ namespace Vion.Cli.Test.Commands
             var run = await Tool.RunAsync(handler, ["tenant", "edge-gateway", "list", "--help"]);
 
             // Assert
-            StringAssert.Contains(run.Out, "Returns all edge gateways for a tenant");
+            StringAssert.Contains(run.Out, "Lists the edge gateways of a tenant the caller reads.");
             StringAssert.Contains(run.Out, "--edge-gateway-id <uuid>  Lists only the rows of this edge gateway of the tenant.");
         }
 

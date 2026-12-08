@@ -476,6 +476,41 @@
         }
       ]
     },
+    "tenant.bridgeState.state": {
+      "address": "v1/test/tenant/{tenantId}/{edgeGatewayId}/system/bridging/state",
+      "description": "Every bridge the gateway reports configured, with its state, published each time the gateway reports them.",
+      "parameters": {
+        "tenantId": {
+          "description": "The tenant's id."
+        },
+        "edgeGatewayId": {
+          "description": "The edge gateway's id."
+        }
+      },
+      "messages": {
+        "EdgeGatewayBridgeStatesUpdate": {
+          "$ref": "#/components/messages/EdgeGatewayBridgeStatesUpdate"
+        }
+      },
+      "x-vion-handedOutBy": [
+        {
+          "schema": "TenantEdgeGatewayOutput",
+          "key": "tenant.bridgeState.state",
+          "operation": "tenant.edgeGateway.list",
+          "row": "items[]",
+          "join": [
+            {
+              "channelParameter": "tenantId",
+              "operationParameter": "tenantId"
+            },
+            {
+              "channelParameter": "edgeGatewayId",
+              "member": "items[].id"
+            }
+          ]
+        }
+      ]
+    },
     "tenant.consoleSession.state": {
       "address": "v1/test/tenant/{tenantId}/{edgeGatewayId}/remoteAccess/console/session/state",
       "description": "A console remote access session on the gateway, published each time its status changes.",
@@ -943,6 +978,17 @@
         }
       ]
     },
+    "tenant.bridgeState.state": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/tenant.bridgeState.state"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/tenant.bridgeState.state/messages/EdgeGatewayBridgeStatesUpdate"
+        }
+      ]
+    },
     "tenant.consoleSession.state": {
       "action": "send",
       "channel": {
@@ -1114,6 +1160,29 @@
           "severity",
           "expression",
           "expressionParameters"
+        ]
+      },
+      "BridgeConnectionStatus": {
+        "enum": [
+          "Unknown",
+          "Disconnected",
+          "Connected"
+        ]
+      },
+      "BridgeStateOutput": {
+        "type": "object",
+        "properties": {
+          "targetEdgeGatewayId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BridgeConnectionStatus"
+          }
+        },
+        "required": [
+          "targetEdgeGatewayId",
+          "status"
         ]
       },
       "CertificateRenewalRequestStatus": {
@@ -1328,12 +1397,39 @@
           "occurredAt"
         ]
       },
+      "EdgeGatewayBridgeStatesUpdate": {
+        "type": "object",
+        "properties": {
+          "edgeGatewayId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bridges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BridgeStateOutput"
+            }
+          }
+        },
+        "required": [
+          "edgeGatewayId",
+          "bridges"
+        ]
+      },
       "EventsSyncStatus": {
         "enum": [
           "Pending",
           "InProgress",
           "Completed",
           "Failed"
+        ]
+      },
+      "GatewayConnectivity": {
+        "enum": [
+          "Unknown",
+          "Online",
+          "Offline",
+          "Limited"
         ]
       },
       "HealthStatus": {
@@ -2029,6 +2125,23 @@
             "items": {
               "$ref": "#/components/schemas/SystemHealthEntityComponent"
             }
+          },
+          "connectivity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GatewayConnectivity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "offlineSince": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           }
         },
         "required": [
@@ -2036,7 +2149,9 @@
           "tenantId",
           "projectId",
           "edgeGatewayId",
-          "components"
+          "components",
+          "connectivity",
+          "offlineSince"
         ]
       }
     },
@@ -2139,6 +2254,26 @@
         },
         "payload": {
           "$ref": "#/components/schemas/DeploymentStatusUpdate"
+        }
+      },
+      "EdgeGatewayBridgeStatesUpdate": {
+        "name": "EdgeGatewayBridgeStatesUpdate",
+        "contentType": "application/json",
+        "headers": {
+          "type": "object",
+          "required": [
+            "schema"
+          ],
+          "properties": {
+            "schema": {
+              "type": "string",
+              "const": "EdgeGatewayBridgeStatesUpdate",
+              "description": "The MQTT user property naming the payload's schema."
+            }
+          }
+        },
+        "payload": {
+          "$ref": "#/components/schemas/EdgeGatewayBridgeStatesUpdate"
         }
       },
       "LastWill": {

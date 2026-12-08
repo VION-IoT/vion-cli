@@ -627,7 +627,7 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Retrieves the latest system health for all edge gateways in a tenant.",
+        "description": "Retrieves the latest system health of the edge gateways of a tenant the caller reads.",
         "operationId": "tenant.systemHealth.list",
         "parameters": [
           {
@@ -735,7 +735,7 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Lists the system events of a tenant the caller reads, newest first.\n\nAn event is in the project its gateway was in when it occurred, and on that gateway. The list ends where\n`nextCursor` is null.",
+        "description": "Lists the system events of a tenant the caller reads, newest first.\n\nAn event is in the project its gateway was in when the event arrived, and on that gateway. The list ends where\n`nextCursor` is null.",
         "operationId": "tenant.systemEvent.list",
         "parameters": [
           {
@@ -882,13 +882,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "The grants the caller may see — the consent inbox (the `Requested` ones) and the audit trail of the\ntenant's consent in one list.\n\nA holder of `EdgeGateway.ManageSupportAccess` at the root sees every grant. Anyone else sees the grants\ncovering a gateway they read, and the grants at a scope where they hold it.",
+        "description": "Lists the support-access grants of a tenant the caller may see, newest first.\n\nA holder of `EdgeGateway.ManageSupportAccess` at the tenant sees every grant, and anyone else the grants\nwhose scope covers an edge gateway it reads and those at a project or edge gateway where it holds that\npermission. A `Requested` grant awaits the tenant's answer.",
         "operationId": "tenant.supportGrant.list",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant.",
+            "description": "The tenant whose grants are listed.",
             "required": true,
             "schema": {
               "type": "string",
@@ -898,7 +898,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The visible grants, newest first.",
+            "description": "The grants the caller may see, of every status.",
             "content": {
               "application/json": {
                 "schema": {
@@ -968,13 +968,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "\"Invite support\": create consent directly, with no pending request behind it. Sessions of the granted\nkinds then start without entering the inbox at all.",
+        "description": "Creates an active support-access grant of a tenant for each grantee kind the body names.\n\nEach grant is created and approved by the caller, and is listed and revoked on its own.",
         "operationId": "tenant.supportGrant.create",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant's id.",
+            "description": "The tenant that gives the grants.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1005,7 +1005,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The grants created, one per grantee kind.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -1097,13 +1097,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Approve a pending request on the terms the tenant chooses. One grant per checked grantee kind, each\nindependently listed and revocable; the grantee then opens its own sessions under it.",
+        "description": "Approves a requested support-access grant of a tenant.\n\nThe grant becomes `Active` on the body's scope, profiles, elevation and duration, each left out kept as\nrequested, and each further grantee kind the body names gets an `Active` grant on the same terms. An\napproval that leaves out the requester's own grantee kind answers 400, and a request created longer ago\nthan the approval timeout answers 409.",
         "operationId": "tenant.supportGrant.approve",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant's id.",
+            "description": "The tenant the grant is in.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1113,7 +1113,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The support grant's id.",
+            "description": "The requested grant.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1144,7 +1144,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The approved grant and the grants created for the further grantee kinds.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -1246,13 +1246,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Deny a pending request. Nothing was admitted under it, so the refusal is the whole effect.",
+        "description": "Denies a requested support-access grant of a tenant.\n\nThe grant is stored `Denied`. A grant that is not `Requested`, or a request created longer ago than\nthe approval timeout, answers 409.",
         "operationId": "tenant.supportGrant.deny",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant's id.",
+            "description": "The tenant the grant is in.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1262,7 +1262,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The support grant's id.",
+            "description": "The requested grant.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1282,7 +1282,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "An empty output.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -1384,13 +1384,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Withdraw consent. New sessions of that kind stop immediately and the reaper terminates the ones already\nriding this grant.",
+        "description": "Revokes an active support-access grant of a tenant.\n\nThe grant is stored `Revoked`, and the sweep then terminates the sessions started under it. A grant\nalready revoked answers the empty object and is left as it is, and a grant that is neither `Active` nor\n`Revoked` answers 409.",
         "operationId": "tenant.supportGrant.revoke",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant's id.",
+            "description": "The tenant the grant is in.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1400,7 +1400,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The support grant's id.",
+            "description": "The active grant.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1420,7 +1420,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "An empty output.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -1522,13 +1522,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "What support is doing now, or did: the sessions a tenant user did not open, on gateways the caller reads.\nEach one rides a grant this tenant gave — none of them is waiting for an answer here.\n\nA caller sees the sessions whose anchor gateway they read.",
+        "description": "Lists the support sessions of a tenant whose anchor gateway the caller reads, newest first.\n\nA support session is one that VION's or an integrator's support staff opened.",
         "operationId": "tenant.supportSession.list",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant.",
+            "description": "The tenant whose support sessions are listed.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1556,7 +1556,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The visible support sessions, newest first.",
+            "description": "The support sessions whose anchor gateway the caller reads.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3261,7 +3261,7 @@
         "tags": [
           "Internal"
         ],
-        "description": "Authorizes one browser attach and returns what the bridge needs to reach the gateway leg. Fails closed:\nan unknown service token, an invalid end-user token, a session the user may not use, or a session that\nis not ready all produce a non-200 and no material at all.",
+        "description": "Admits the console bridge's attach of a person to a console session.\n\nThe bridge sends its service token in `Authorization` and the person's token in\n`X-End-User-Authorization`, and a missing or wrong one answers 401 with no body. Every refusal after\nboth answers 403 with one message, and the join leaves the session's status as it is.",
         "operationId": "system.consoleSession.join",
         "requestBody": {
           "description": "The console session to join.",
@@ -3351,7 +3351,7 @@
         "tags": [
           "Tenant"
         ],
-        "description": "List the remote-access sessions on gateways the caller can read within the tenant.",
+        "description": "Lists the remote-access sessions of a tenant whose anchor gateway the caller reads, newest first.",
         "operationId": "tenant.remoteAccessSession.list",
         "parameters": [
           {
@@ -3385,7 +3385,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The sessions on gateways the caller reads.",
+            "description": "The sessions whose anchor gateway the caller reads, of every profile and requester kind.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3459,13 +3459,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Request a new VPN session on a gateway; provisioning proceeds asynchronously.",
+        "description": "Requests a VPN session on an edge gateway of a tenant for the caller.\n\nThe session is answered `Requested` and provisioned in the background, and its status moves on the\nsession list and its push. A gateway already at its cap of open sessions answers 409.",
         "operationId": "tenant.vpnSession.request",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant the gateway belongs to.",
+            "description": "The tenant the edge gateway is in.",
             "required": true,
             "schema": {
               "type": "string",
@@ -3496,7 +3496,7 @@
         },
         "responses": {
           "200": {
-            "description": "The requested session.",
+            "description": "The session as requested.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -3588,13 +3588,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Request a new console session on a gateway; provisioning proceeds asynchronously.",
+        "description": "Requests a console session on an edge gateway of a tenant for the caller.\n\nThe session is answered `Requested` and provisioned in the background, and its status moves on the\nsession list and its push. A gateway already at its cap of open sessions answers 409.",
         "operationId": "tenant.consoleSession.request",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant the gateway belongs to.",
+            "description": "The tenant the edge gateway is in.",
             "required": true,
             "schema": {
               "type": "string",
@@ -3625,7 +3625,7 @@
         },
         "responses": {
           "200": {
-            "description": "The requested session.",
+            "description": "The session as requested.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -3717,13 +3717,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Terminate a session: stops the gateway unit and tears the session's data plane down.",
+        "description": "Terminates a tenant user's VPN or console session of a tenant.\n\nThe session ends `Terminated`, its gateway is sent the stop where its unit was started, and its data\nplane is torn down. A session already ended answers the empty object and is left as it is.",
         "operationId": "tenant.remoteAccessSession.terminate",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant's id.",
+            "description": "The tenant the session is in.",
             "required": true,
             "schema": {
               "type": "string",
@@ -3733,7 +3733,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The remote access session's id.",
+            "description": "The session to terminate.",
             "required": true,
             "schema": {
               "type": "string",
@@ -3753,7 +3753,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "An empty output.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -3855,13 +3855,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "VPN join info for an active session: the Headscale login-server URL and the technician's single-use\nephemeral key (reused while un-consumed, so repeat calls return the same key). Serves the tenant user who\nopened the session; refused with 409 once the session's node cap is reached; never persisted.",
+        "description": "Retrieves what the caller's VPN client needs to join a VPN session the caller opened.\n\nThe key is single-use and stored nowhere, and a key not yet used and not expired is answered again. A\nsession that is not `Active`, or whose network already holds its cap of nodes, answers 409.",
         "operationId": "tenant.vpnConnection.get",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant's id.",
+            "description": "The tenant the session is in.",
             "required": true,
             "schema": {
               "type": "string",
@@ -3871,7 +3871,7 @@
           {
             "name": "remoteAccessSessionId",
             "in": "path",
-            "description": "The remote access session's id.",
+            "description": "The VPN session.",
             "required": true,
             "schema": {
               "type": "string",
@@ -3975,13 +3975,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Console connection info: the per-session WSS endpoint the dashboard's `xterm.js` terminal opens\nagainst the web-SSH bridge, for the tenant user who opened the session. Carries NO credential — the short-lived\nSSH certificate is minted and held by the bridge; the user authenticates over WSS with their own VION\nidentity, and acknowledges the recording banner to the bridge before it opens the PTY.",
+        "description": "Retrieves the WebSocket address of a console session the caller opened.\n\nThe answer carries no credential, since the caller signs in to the console bridge with its own token. A\nsession that is not `AwaitingGateway` or `Active` answers 409.",
         "operationId": "tenant.consoleConnection.get",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant's id.",
+            "description": "The tenant the session is in.",
             "required": true,
             "schema": {
               "type": "string",
@@ -3991,7 +3991,7 @@
           {
             "name": "remoteAccessSessionId",
             "in": "path",
-            "description": "The remote access session's id.",
+            "description": "The console session.",
             "required": true,
             "schema": {
               "type": "string",
@@ -6277,6 +6277,114 @@
         "x-stability-level": "beta"
       }
     },
+    "/tenant/{tenantId}/bridgeStates": {
+      "get": {
+        "tags": [
+          "Tenant"
+        ],
+        "description": "Lists the bridges configured on each edge gateway, and whether each is connected.\n\nA bridge leads from the gateway to the broker of another gateway, which the gateway names by its id. A gateway\nthat has reported no bridge is listed with none.",
+        "operationId": "tenant.bridgeState.list",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant whose bridge states are listed.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "description": "Lists only the rows in this project of the tenant. It narrows the rows the caller may read and never adds one,\nan id that is no project of the tenant is a 400, and a row of a gateway in no project matches no project.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "edgeGatewayId",
+            "in": "query",
+            "description": "Lists only the rows of this edge gateway of the tenant. It narrows the rows the caller may read and never adds\none, and an id that is no edge gateway of the tenant is a 400.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The bridge states of each edge gateway the caller reads.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListOutputOfEdgeGatewayBridgeStatesOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Filtered",
+          "permissions": [
+            "Project.Read"
+          ],
+          "scopeType": "EdgeGateway",
+          "scopeFrom": "edgeGatewayId"
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
     "/tenant/{tenantId}/measuringPoints/data": {
       "get": {
         "tags": [
@@ -6477,7 +6585,7 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Returns the latest log level per component for every edge gateway in the tenant the caller is authorized to read.\nGateways with no reported state yet are returned with an empty `Components` list.",
+        "description": "Lists the latest log level of each component of the edge gateways of a tenant the caller reads.\n\nA gateway that has not reported a log level is listed with no components.",
         "operationId": "tenant.logLevel.list",
         "parameters": [
           {
@@ -6585,13 +6693,13 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Set the log level for a specific component (`\"mesh\"` or a service provider identifier) on an edge gateway.",
+        "description": "Sets the log level of a component on one of the tenant's edge gateways.\n\nA component name holding anything other than ASCII letters, digits, `_` and `-` answers 400.",
         "operationId": "tenant.logLevel.set",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant's id.",
+            "description": "The tenant the edge gateway is in.",
             "required": true,
             "schema": {
               "type": "string",
@@ -6601,7 +6709,7 @@
           {
             "name": "edgeGatewayId",
             "in": "path",
-            "description": "The edge gateway's id.",
+            "description": "The edge gateway whose component's log level is set.",
             "required": true,
             "schema": {
               "type": "string",
@@ -6611,7 +6719,7 @@
           {
             "name": "component",
             "in": "path",
-            "description": "The component.",
+            "description": "The component to set the log level of.",
             "required": true,
             "schema": {
               "type": "string"
@@ -6641,7 +6749,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "An empty output once the log level message is queued for the gateway.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -8523,7 +8631,7 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Returns all edge gateways for a tenant",
+        "description": "Lists the edge gateways of a tenant the caller reads.\n\nA platform-managed gateway's software is read from Mender, and any other gateway's is empty.",
         "operationId": "tenant.edgeGateway.list",
         "parameters": [
           {
@@ -8786,13 +8894,162 @@
           "permissions": [
             "Project.ManageEdgeGateways"
           ],
+          "scopeType": null,
+          "scopeFrom": "meta"
+        },
+        "x-vion-capability": {
+          "effect": "Reversible",
+          "idempotent": true,
+          "versioned": true,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/tenant/{tenantId}/edgeGateways/{edgeGatewayId}/follow": {
+      "put": {
+        "tags": [
+          "Tenant"
+        ],
+        "description": "Sets which notifications the caller follows an edge gateway of a tenant for, replacing what the caller followed\nit for so far.\n\nThe caller follows the gateway in this tenant and is notified while the gateway is in the tenant and the caller\nmay read it there. The caller's follows are listed by `GET /me/follows`.",
+        "operationId": "tenant.edgeGatewayFollow.set",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant the edge gateway is in.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "edgeGatewayId",
+            "in": "path",
+            "description": "The edge gateway to follow.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The edge gateway follow to set.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantSetEdgeGatewayFollowInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The categories the caller follows the gateway for afterwards.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetNotificationFollowOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Entity",
+          "permissions": [
+            "Project.Read"
+          ],
           "scopeType": "EdgeGateway",
           "scopeFrom": "id"
         },
         "x-vion-capability": {
           "effect": "Reversible",
           "idempotent": true,
-          "versioned": true,
+          "versioned": false,
           "dryRun": false,
           "completion": "Response"
         },
@@ -9969,6 +10226,155 @@
         },
         "x-vion-capability": {
           "effect": "Irreversible",
+          "idempotent": true,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/tenant/{tenantId}/alertRules/{alertRuleId}/follow": {
+      "put": {
+        "tags": [
+          "Tenant"
+        ],
+        "description": "Sets which notifications the caller follows an alert rule of a tenant for, replacing what the caller followed\nit for so far.\n\nThe caller follows the rule in this tenant and is notified while they may read the rule. The caller's follows\nare listed by `GET /me/follows`.",
+        "operationId": "tenant.alertRuleFollow.set",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant the alert rule belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "alertRuleId",
+            "in": "path",
+            "description": "The alert rule to follow.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The alert rule follow to set.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAlertRuleFollowInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The categories the caller follows the rule for afterwards.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetNotificationFollowOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Entity",
+          "permissions": [
+            "Project.Read"
+          ],
+          "scopeType": "Project",
+          "scopeFrom": "projectId"
+        },
+        "x-vion-capability": {
+          "effect": "Reversible",
           "idempotent": true,
           "versioned": false,
           "dryRun": false,
@@ -15413,13 +15819,13 @@
         "tags": [
           "Platform"
         ],
-        "description": "Every grant given to or asked for by VION support, in every state — pending, answered, run out.",
+        "description": "Lists the VION support-access grants of every tenant, newest first.\n\nThe list holds every status, the requests of VION's support staff and the grants tenants gave unasked.",
         "operationId": "platform.supportGrant.list",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
@@ -15429,7 +15835,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The grants of grantee kind `VionSupport`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15501,13 +15907,13 @@
         "tags": [
           "Platform"
         ],
-        "description": "Ask a customer for standing consent over a scope of theirs. It lands in that tenant's consent inbox and\nadmits nothing until a `ManageSupportAccess` holder at its scope answers it.",
+        "description": "Requests a support-access grant from a tenant for VION's support staff.\n\nThe grant is stored `Requested` and admits no session until the tenant approves it. A `scopeId` of no\nscope answers 400.",
         "operationId": "platform.supportGrant.request",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
@@ -15538,7 +15944,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The requested grant.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -15630,13 +16036,13 @@
         "tags": [
           "Platform"
         ],
-        "description": "Every tenant on the platform, named well enough to choose which of them to ask for consent.\n\nVION support is bound to no integrator, so a tenant it may ask for consent is named from nowhere else.",
+        "description": "Lists every tenant of the platform, ordered by name.",
         "operationId": "platform.supportTenant.list",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
@@ -15646,7 +16052,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Each tenant's id, integrator, name and slug.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15720,13 +16126,13 @@
         "tags": [
           "Platform"
         ],
-        "description": "The scopes of one tenant a grant can be asked for: its gateways, its projects and its root, with the\nancestors that say how they nest.\n\nThe same tree the tenant itself reads when it answers, so requester and approver name one structure.\nIt carries scope ids, names and types only, and no principal.",
+        "description": "Lists the scopes of a tenant that a support-access grant can be requested at.\n\nThe tenant comes first, then its projects and then its edge gateways, each by name and with its ancestors. An\nunknown tenant answers 404.",
         "operationId": "platform.supportTenantScope.list",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
@@ -15736,7 +16142,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant's id.",
+            "description": "The tenant whose scopes are listed.",
             "required": true,
             "schema": {
               "type": "string",
@@ -15746,7 +16152,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The tenant, its projects and its edge gateways.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15830,13 +16236,13 @@
         "tags": [
           "Platform"
         ],
-        "description": "Every VION support session across every tenant, whoever of the support staff opened it. Platform\nprincipals have no push channel, so this is polled.",
+        "description": "Lists the VION support sessions of every tenant, newest first.",
         "operationId": "platform.supportSession.list",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
@@ -15846,7 +16252,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The sessions of requester kind `VionSupport`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15918,13 +16324,13 @@
         "tags": [
           "Platform"
         ],
-        "description": "Start a support session on a gateway, under a grant that already covers it. The session names its own\nduration, capped by the support maximum and by what is left of the grant — the grant is not one\nsession's budget.",
+        "description": "Starts a VION support session on an edge gateway of a tenant for the caller.\n\nThe session is answered `Requested` and provisioned in the background, under the longest-lived live\ngrant of the tenant that covers its edge gateways, profile and elevation, and its time to live is capped by\nwhat is left of that grant. An unknown edge gateway, or one in no tenant, answers 400, and no covering\ngrant answers 403.",
         "operationId": "platform.supportSession.start",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
@@ -15955,7 +16361,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The session as requested.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -16047,13 +16453,13 @@
         "tags": [
           "Platform"
         ],
-        "description": "End one's own support session early.",
+        "description": "Terminates a support session the caller opened.\n\nThe session ends `Terminated`, its gateway is sent the stop where its unit was started, and its data\nplane is torn down. A session already ended answers the empty object, and one the caller did not\nopen answers 404.",
         "operationId": "platform.supportSession.terminate",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
@@ -16063,7 +16469,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The support session's id.",
+            "description": "The session to terminate.",
             "required": true,
             "schema": {
               "type": "string",
@@ -16083,7 +16489,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "An empty output.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -16185,13 +16591,13 @@
         "tags": [
           "Platform"
         ],
-        "description": "Console connection info for one's own support session (see the tenant endpoint for the semantics).",
+        "description": "Retrieves the WebSocket address of a console session the caller opened.\n\nThe answer carries no credential, since the caller signs in to the console bridge with its own token. A\nsession no live grant covers any longer answers 403, and one that is not `AwaitingGateway` or\n`Active` answers 409.",
         "operationId": "platform.consoleConnection.get",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
@@ -16201,7 +16607,7 @@
           {
             "name": "supportSessionId",
             "in": "path",
-            "description": "The support session's id.",
+            "description": "The console session.",
             "required": true,
             "schema": {
               "type": "string",
@@ -16305,13 +16711,13 @@
         "tags": [
           "Platform"
         ],
-        "description": "VPN join material for one's own support session.",
+        "description": "Retrieves what the caller's VPN client needs to join a VPN session the caller opened.\n\nThe key is single-use and stored nowhere, and a key not yet used and not expired is answered again. A session\nno live grant covers any longer answers 403, and one that is not `Active`, or whose network already\nholds its cap of nodes, answers 409.",
         "operationId": "platform.vpnConnection.get",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
@@ -16321,7 +16727,7 @@
           {
             "name": "supportSessionId",
             "in": "path",
-            "description": "The support session's id.",
+            "description": "The VPN session.",
             "required": true,
             "schema": {
               "type": "string",
@@ -16425,13 +16831,13 @@
         "tags": [
           "Platform"
         ],
-        "description": "The one-time TwinCAT bundle: a freshly minted client certificate, its key, the CA root and a route file\nalready wired to them. Minted per call and never stored — there is no path that returns the same key\ntwice.",
+        "description": "Retrieves the connection bundle of a TwinCAT session the caller opened.\n\nThe bundle holds a route file for each edge gateway of the session, a client certificate issued for this\nread, its key and the CA root, and is stored nowhere. The certificate is valid for the shorter of the\nsession's remaining time and the configured certificate lifetime. A session no live grant covers any longer\nanswers 403, and one that is not `Active` answers 409.",
         "operationId": "platform.twincatConnection.get",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
@@ -16441,7 +16847,7 @@
           {
             "name": "supportSessionId",
             "in": "path",
-            "description": "The support session's id.",
+            "description": "The TwinCAT session.",
             "required": true,
             "schema": {
               "type": "string",
@@ -21075,6 +21481,115 @@
         }
       }
     },
+    "/me/follows": {
+      "get": {
+        "tags": [
+          "User",
+          "Tenant",
+          "Integrator"
+        ],
+        "description": "Lists what the caller follows to be notified of, across every membership, the newest follow first.\n\nA follow is written through the followed resource's own route. A follow of a membership the caller no longer\nholds is not listed. A followed resource the caller can no longer read is listed with no label. The list ends\nwhere `nextCursor` is null.",
+        "operationId": "me.follow.list",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Lists only the follows of one kind of resource, such as `alertRule` or `edgeGateway`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The largest number of follows on the page, 30 when omitted. A value above the maximum of 100 returns 100 follows\nand is not an error, and a value below 1 is.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `nextCursor` of the previous page, or none for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of follows and the cursor of the next page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOutputOfNotificationFollowOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Caller",
+          "permissions": [],
+          "scopeType": null,
+          "scopeFrom": null
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
     "/me/notificationPreferences": {
       "get": {
         "tags": [
@@ -21295,7 +21810,7 @@
           "Tenant",
           "Integrator"
         ],
-        "description": "Lists the caller's notifications, newest first, with the unread counts of the whole inbox.\n\nA notification of a context the caller is no longer a member of is not listed or counted. A service account\nhas an empty inbox. A page can hold fewer notifications than the limit while more follow; the list ends where\n`nextCursor` is null.",
+        "description": "Lists the caller's notifications, newest first, with the unread counts of the whole inbox.\n\nA notification of a context the caller is no longer a member of is not listed or counted. A service account\nhas an empty inbox. A notification whose subject the caller can no longer read is listed with no label on its\nsubject. A page can hold fewer notifications than the limit while more follow; the list ends where\n`nextCursor` is null.",
         "operationId": "me.notification.list",
         "parameters": [
           {
@@ -21648,6 +22163,94 @@
         "x-vion-capability": {
           "effect": "Reversible",
           "idempotent": true,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/notificationCatalog": {
+      "get": {
+        "tags": [
+          "User",
+          "Tenant",
+          "Integrator"
+        ],
+        "description": "Lists the notification categories, and the kinds of subject a person can follow with the categories each offers.\n\nA follow lists category keys its subject's kind offers. The catalog is the same for every caller in one language\nand changes only with a deployment, so the caller may cache it.",
+        "operationId": "system.notificationCatalog.get",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "description": "The language of the labels, `de` or `en`. Without it, the caller's own language, else\nEnglish.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The categories and the followable kinds, each in key order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationCatalogOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Caller",
+          "permissions": [],
+          "scopeType": null,
+          "scopeFrom": null
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
           "versioned": false,
           "dryRun": false,
           "completion": "Response"
@@ -25391,13 +25994,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Retrieves the latest system health for every edge gateway under an integrator, spanning all its tenants.\nMirrors the tenant `GET /tenant/{tenantId}/systemHealth`; a gateway with no snapshot is absent from\nthe list (→ frontend Unknown badge).",
+        "description": "Retrieves the latest system health of the edge gateways of an integrator, across its tenants.",
         "operationId": "integrator.systemHealth.list",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator whose edge gateways' health is listed.",
             "required": true,
             "schema": {
               "type": "string",
@@ -25407,7 +26010,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The latest health of each edge gateway of the integrator that has reported one.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25481,13 +26084,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Every integrator-kind grant on the integrator's own tenants, in every state — the requests its staff\nasked for and the invites its customers gave.",
+        "description": "Lists the integrator support-access grants of an integrator's tenants, newest first.\n\nThe list holds every status, the requests of the integrator's staff and the grants its tenants gave unasked.",
         "operationId": "integrator.supportGrant.list",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator whose tenants' grants are listed.",
             "required": true,
             "schema": {
               "type": "string",
@@ -25497,7 +26100,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The grants of grantee kind `Integrator` of the integrator's tenants.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25569,13 +26172,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Ask one of the integrator's own tenants for standing consent over a scope of theirs. It lands in that\ntenant's consent inbox and admits nothing until a `ManageSupportAccess` holder at its scope answers it.",
+        "description": "Requests a support-access grant from one of an integrator's tenants for the integrator's support staff.\n\nThe grant is stored `Requested` and admits no session until the tenant approves it. A `scopeId` of no\nscope, or of a tenant that is not the integrator's, answers 400.",
         "operationId": "integrator.supportGrant.request",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator whose support staff ask.",
             "required": true,
             "schema": {
               "type": "string",
@@ -25606,7 +26209,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The requested grant.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -25698,13 +26301,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "The scopes of one of the integrator's own tenants a grant can be asked for: its gateways, its projects\nand its root, with the ancestors that say how they nest.\n\nThe same tree the tenant itself reads when it answers, so requester and approver name one structure.\nIt carries scope ids, names and types only, and no principal.",
+        "description": "Lists the scopes of one of an integrator's tenants that a support-access grant can be requested at.\n\nThe tenant comes first, then its projects and then its edge gateways, each by name and with its ancestors. A\ntenant that is not the integrator's answers 404.",
         "operationId": "integrator.supportTenantScope.list",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator the tenant belongs to.",
             "required": true,
             "schema": {
               "type": "string",
@@ -25714,7 +26317,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant's id.",
+            "description": "The tenant whose scopes are listed.",
             "required": true,
             "schema": {
               "type": "string",
@@ -25724,7 +26327,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The tenant, its projects and its edge gateways.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25808,13 +26411,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Every integrator-requested support session on the integrator's gateways, whoever of its staff opened it.",
+        "description": "Lists the integrator support sessions of an integrator's tenants, newest first.\n\nEvery session the integrator's staff opened is listed, a deleted gateway's included.",
         "operationId": "integrator.supportSession.list",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator whose tenants' support sessions are listed.",
             "required": true,
             "schema": {
               "type": "string",
@@ -25824,7 +26427,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The sessions of requester kind `Integrator` of the integrator's tenants.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25896,13 +26499,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Start a support session on a gateway this integrator owns, under a grant that already covers it.\nWithout one the session is refused and the caller asks for consent at the sibling\n`SupportAccess` controller.",
+        "description": "Starts a support session on an edge gateway of one of an integrator's tenants for the caller.\n\nThe session is answered `Requested` and provisioned in the background, under the longest-lived live\ngrant of the tenant that covers its edge gateways, profile and elevation, and its time to live is capped by\nwhat is left of that grant. An unknown edge gateway, or one in no tenant of the integrator, answers 400,\nand no covering grant answers 403.",
         "operationId": "integrator.supportSession.start",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator whose support staff act.",
             "required": true,
             "schema": {
               "type": "string",
@@ -25933,7 +26536,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The session as requested.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -26025,13 +26628,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "End one's own support session early.",
+        "description": "Terminates a support session the caller opened.\n\nThe session ends `Terminated`, its gateway is sent the stop where its unit was started, and its data\nplane is torn down. A session already ended answers the empty object, and one the caller did not\nopen, or one of a tenant that is not the integrator's, answers 404.",
         "operationId": "integrator.supportSession.terminate",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator whose support staff act.",
             "required": true,
             "schema": {
               "type": "string",
@@ -26041,7 +26644,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The support session's id.",
+            "description": "The session to terminate.",
             "required": true,
             "schema": {
               "type": "string",
@@ -26061,7 +26664,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "An empty output.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -26163,13 +26766,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Console connection info for one's own support session.",
+        "description": "Retrieves the WebSocket address of a console session the caller opened.\n\nThe answer carries no credential, since the caller signs in to the console bridge with its own token. A\nsession no live grant covers any longer answers 403, and one that is not `AwaitingGateway` or\n`Active` answers 409.",
         "operationId": "integrator.consoleConnection.get",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator whose support staff act.",
             "required": true,
             "schema": {
               "type": "string",
@@ -26179,7 +26782,7 @@
           {
             "name": "supportSessionId",
             "in": "path",
-            "description": "The support session's id.",
+            "description": "The console session.",
             "required": true,
             "schema": {
               "type": "string",
@@ -26283,13 +26886,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "VPN join material for one's own support session.",
+        "description": "Retrieves what the caller's VPN client needs to join a VPN session the caller opened.\n\nThe key is single-use and stored nowhere, and a key not yet used and not expired is answered again. A session\nno live grant covers any longer answers 403, and one that is not `Active`, or whose network already\nholds its cap of nodes, answers 409.",
         "operationId": "integrator.vpnConnection.get",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator whose support staff act.",
             "required": true,
             "schema": {
               "type": "string",
@@ -26299,7 +26902,7 @@
           {
             "name": "supportSessionId",
             "in": "path",
-            "description": "The support session's id.",
+            "description": "The VPN session.",
             "required": true,
             "schema": {
               "type": "string",
@@ -26403,13 +27006,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "The one-time TwinCAT bundle for one's own session; minted per call and never stored.",
+        "description": "Retrieves the connection bundle of a TwinCAT session the caller opened.\n\nThe bundle holds a route file for each edge gateway of the session, a client certificate issued for this\nread, its key and the CA root, and is stored nowhere. The certificate is valid for the shorter of the\nsession's remaining time and the configured certificate lifetime. A session no live grant covers any longer\nanswers 403, and one that is not `Active` answers 409.",
         "operationId": "integrator.twincatConnection.get",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator whose support staff act.",
             "required": true,
             "schema": {
               "type": "string",
@@ -26419,7 +27022,7 @@
           {
             "name": "supportSessionId",
             "in": "path",
-            "description": "The support session's id.",
+            "description": "The TwinCAT session.",
             "required": true,
             "schema": {
               "type": "string",
@@ -27364,13 +27967,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Restarts a single component on one of the integrator's edge gateways. Mirrors the tenant\n`POST /Tenant/{tenantId}/Restarts/{id}/{component}`, but is authorized at the\nintegrator root instead of at the gateway's project.",
+        "description": "Restarts a single component on one of the integrator's edge gateways.\n\nA gateway in no tenant cannot be sent the restart and answers 409.",
         "operationId": "integrator.edgeGateway.restart",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator the edge gateway belongs to.",
             "required": true,
             "schema": {
               "type": "string",
@@ -27380,7 +27983,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The edge gateway's id.",
+            "description": "The edge gateway whose component is restarted.",
             "required": true,
             "schema": {
               "type": "string",
@@ -27390,7 +27993,7 @@
           {
             "name": "component",
             "in": "path",
-            "description": "The component.",
+            "description": "The component to restart.",
             "required": true,
             "schema": {
               "type": "string"
@@ -27409,7 +28012,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "An empty output once the restart message is queued for the gateway.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -30332,13 +30935,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Returns all edge gateways for an integrator",
+        "description": "Lists the edge gateways of an integrator, in a tenant or in none.",
         "operationId": "integrator.edgeGateway.list",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator whose edge gateways are listed.",
             "required": true,
             "schema": {
               "type": "string",
@@ -30348,7 +30951,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Every edge gateway of the integrator.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30420,13 +31023,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Creates an edge gateway for an integrator and answers the long-running operation that provisions a simulated\ngateway's namespace, already succeeded for any other; the long-running operation's result is the gateway's row.",
+        "description": "Creates an edge gateway for an integrator.\n\nThe long-running operation the create answers provisions a simulated gateway's namespace, and has already succeeded\nfor any other gateway.",
         "operationId": "integrator.edgeGateway.create",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator the edge gateway is created for.",
             "required": true,
             "schema": {
               "type": "string",
@@ -30572,13 +31175,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Allows to assign an edge gateway to a tenant",
+        "description": "Writes the integrator's name, description and tags for an edge gateway, and assigns a gateway in no tenant to\na tenant.\n\nA member left null keeps its value. A gateway in a tenant stays there, and a body naming another tenant for\nit answers 409.",
         "operationId": "integrator.edgeGateway.update",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator the edge gateway belongs to.",
             "required": true,
             "schema": {
               "type": "string",
@@ -30588,7 +31191,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The edge gateway's id.",
+            "description": "The edge gateway to update.",
             "required": true,
             "schema": {
               "type": "string",
@@ -30627,7 +31230,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The edge gateway as updated.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -30743,13 +31346,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Deletes an edge gateway",
+        "description": "Deletes an edge gateway of an integrator.\n\nA simulated gateway's namespace is deprovisioned and a platform-managed device decommissioned, and the gateway is\ndeleted even where that fails.",
         "operationId": "integrator.edgeGateway.delete",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator the edge gateway belongs to.",
             "required": true,
             "schema": {
               "type": "string",
@@ -30759,7 +31362,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The edge gateway's id.",
+            "description": "The edge gateway to delete.",
             "required": true,
             "schema": {
               "type": "string",
@@ -30779,7 +31382,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The delete's acknowledgement.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -31030,13 +31633,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Re-commissions an existing edge gateway (preserves the gateway id).",
+        "description": "Recommissions an edge gateway of an integrator under its id.\n\nA blank `newIdentifier` or the gateway's own keeps its identifier. A platform-managed gateway gets a new\ncommissioning request.",
         "operationId": "integrator.edgeGateway.recommission",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator the edge gateway belongs to.",
             "required": true,
             "schema": {
               "type": "string",
@@ -31046,7 +31649,7 @@
           {
             "name": "id",
             "in": "path",
-            "description": "The edge gateway's id.",
+            "description": "The edge gateway to recommission.",
             "required": true,
             "schema": {
               "type": "string",
@@ -31077,7 +31680,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The edge gateway as recommissioned.",
             "headers": {
               "Idempotency-Replayed": {
                 "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
@@ -31179,13 +31782,13 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Queues the update of a simulated edge gateway's namespace to the current templates and image versions, and\nanswers the long-running operation to poll; the long-running operation's result is the gateway's row. Persistent\nvolume claims are preserved.",
+        "description": "Queues the rebuild of a simulated edge gateway's namespace from the current templates and image versions.\n\nThe namespace's persistent volume claims are kept. A gateway that is not simulated answers 409.",
         "operationId": "integrator.edgeGatewaySimulation.update",
         "parameters": [
           {
             "name": "integratorId",
             "in": "path",
-            "description": "The integrator's id.",
+            "description": "The integrator the edge gateway belongs to.",
             "required": true,
             "schema": {
               "type": "string",
@@ -31195,7 +31798,7 @@
           {
             "name": "edgeGatewayId",
             "in": "path",
-            "description": "The edge gateway's id.",
+            "description": "The simulated edge gateway.",
             "required": true,
             "schema": {
               "type": "string",
@@ -31325,6 +31928,155 @@
         "x-vion-longRunningOperationResult": {
           "$ref": "#/components/schemas/CreateEdgeGatewayOutput"
         }
+      }
+    },
+    "/integrator/{integratorId}/edgeGateways/{edgeGatewayId}/follow": {
+      "put": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Sets which notifications the caller follows an edge gateway of an integrator for, replacing what the caller\nfollowed it for so far.\n\nThe caller follows the gateway in this integrator and is notified while the gateway is the integrator's and the\ncaller may read the integrator. The caller's follows are listed by `GET /me/follows`.",
+        "operationId": "integrator.edgeGatewayFollow.set",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator the edge gateway belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "edgeGatewayId",
+            "in": "path",
+            "description": "The edge gateway to follow.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The edge gateway follow to set.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegratorSetEdgeGatewayFollowInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The categories the caller follows the gateway for afterwards.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetNotificationFollowOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.Read"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Reversible",
+          "idempotent": true,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
       }
     },
     "/integrator/{integratorId}/access/scopes/{scopeId}/access": {
@@ -35045,14 +35797,14 @@
             "items": {
               "$ref": "#/components/schemas/SupportAccessGranteeKind"
             },
-            "description": "Which kinds of support staff the consent admits. One grant per checked kind, so each is listed and\nrevoked independently; both are pre-selected in the dashboard's dialog. The requested grant's own kind\nmust be among them — an approval that leaves it out is not a narrower yes, it is a no, and no is Deny."
+            "description": "The kinds of support staff the approval grants, one grant each, the request's own kind among them."
           },
           "scopeId": {
             "type": [
               "null",
               "string"
             ],
-            "description": "The scope consent is given over; omitted keeps the requested one.",
+            "description": "The tenant, project or edge gateway the grant covers, the requested one when omitted.",
             "format": "uuid"
           },
           "profiles": {
@@ -35063,7 +35815,7 @@
             "items": {
               "$ref": "#/components/schemas/RemoteAccessProfile"
             },
-            "description": "The profiles consent covers; omitted keeps the requested set."
+            "description": "The profiles the grant covers, the requested ones when omitted."
           },
           "elevation": {
             "oneOf": [
@@ -35071,7 +35823,7 @@
                 "type": "null"
               },
               {
-                "description": "Whether the consent also admits root on a console. Its own tick, exactly as in the invite dialog:\nanswering a request for an elevated session without it is a legitimate narrower answer. Omitted keeps\nwhat was asked for.",
+                "description": "The elevation the grant admits, the requested one when omitted.",
                 "$ref": "#/components/schemas/SupportAccessElevation"
               }
             ]
@@ -35083,11 +35835,10 @@
               "integer",
               "string"
             ],
-            "description": "How long sessions may start unasked, in minutes. Omitted keeps the requested validity, which may itself\nbe unlimited — the dashboard warns about that rather than the API forbidding it.",
+            "description": "The minutes from the approval the grant stays valid, the request's validity when omitted.",
             "format": "int32"
           }
-        },
-        "description": "Answering a pending grant request. The tenant restates the terms it is willing to give — every one of them\noptional, because leaving a field out means \"as asked\". Sessions under the resulting grant then start\nwithout another click, which is exactly what the duration below buys."
+        }
       },
       "ArchiveLogicBlockLibraryOutput": {
         "type": "object",
@@ -35338,6 +36089,32 @@
       "BootstrapOutput": {
         "type": "object",
         "additionalProperties": false
+      },
+      "BridgeConnectionStatus": {
+        "enum": [
+          "Unknown",
+          "Disconnected",
+          "Connected"
+        ],
+        "type": "string"
+      },
+      "BridgeStateOutput": {
+        "required": [
+          "targetEdgeGatewayId",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "targetEdgeGatewayId": {
+            "type": "string",
+            "description": "The gateway the bridge leads to, as the source gateway names it, which may be no gateway of the tenant.",
+            "format": "uuid"
+          },
+          "status": {
+            "description": "The bridge's connection status, unknown while the gateway has no state for it.",
+            "$ref": "#/components/schemas/BridgeConnectionStatus"
+          }
+        }
       },
       "CapabilityDeprecationOutput": {
         "required": [
@@ -35721,8 +36498,7 @@
             "type": "string",
             "format": "uuid"
           }
-        },
-        "description": "The web-SSH bridge's request to join a console session. Deliberately minimal: the bridge proves who it is\nwith its service token and who the human is with the forwarded end-user token, so the only thing left to\nsay is which session."
+        }
       },
       "ConsoleJoinOutput": {
         "required": [
@@ -35738,36 +36514,36 @@
         "properties": {
           "tenantId": {
             "type": "string",
-            "description": "The tenant that owns the session. Scopes the recording's object prefix, so a session without it cannot be\nrecorded.",
+            "description": "The tenant that owns the session.",
             "format": "uuid"
           },
           "relayEndpoint": {
             "type": "string",
-            "description": "The relay's cluster-internal rendezvous address."
+            "description": "The relay's cluster-internal rendezvous address, never the gateway's public dial-in endpoint."
           },
           "relaySessionToken": {
             "type": "string",
-            "description": "The BRIDGE leg token for this session."
+            "description": "The session's bridge leg token, never the gateway's.",
+            "x-vion-secret": true
           },
           "gatewayHostPrincipal": {
             "type": "string",
-            "description": "The principal the gateway's SSH host certificate carries — the gateway id, checked with no trust on first use."
+            "description": "The principal the gateway's SSH host certificate carries, which is the gateway's id."
           },
           "sshUserPrincipal": {
             "type": "string",
-            "description": "The per-device principal the bridge's short-lived user certificate must carry (audit C2: never fleet-wide)."
+            "description": "The principal of this gateway alone that the bridge's user certificate must carry."
           },
           "sshLoginUser": {
             "type": "string",
-            "description": "The account on the gateway to log in as. It is decided here and not by the bridge because the login\naccount and the certificate principal are two halves of one consent decision — the gateway admits the\nprincipal only for its own account, so sending them apart could only ever produce a refused login."
+            "description": "The account on the gateway to log in as, the one the user principal is admitted to."
           },
           "expiresAtUtc": {
             "type": "string",
-            "description": "Hard session expiry; the bridge closes the session at it regardless of anything else.",
+            "description": "The session's hard expiry.",
             "format": "date-time"
           }
-        },
-        "description": "        Everything the bridge needs to reach the gateway leg and authenticate it, and nothing else. The original\n        six fields are required and the bridge fails closed on a missing one, so this contract is pinned on both\n        sides (architecture spec `2026-09-02-temporary-support-access` § 7, edge-access-services README);\n        string ConsoleJoinOutput.SshLoginUser arrived later and the bridge treats it as optional with a fallback, so cloud-api\n        sends it always and an older bridge keeps working.\n        string ConsoleJoinOutput.RelayEndpoint and string ConsoleJoinOutput.RelaySessionToken carry the same field names the\ngateway receives over mesh but this side's values: the INTERNAL rendezvous address and the BRIDGE leg\ntoken. Handing the bridge the gateway's pair would let it occupy the wrong leg."
+        }
       },
       "ContractMapping": {
         "required": [
@@ -36004,7 +36780,7 @@
               "null",
               "string"
             ],
-            "description": "Optional software profile to auto-deploy once the gateway reaches `Ready`. Only meaningful for\nEdgeGatewayManagementType.PlatformManaged gateways.",
+            "description": "The integrator's software profile, checked on every management type and deployed once a platform-managed\ngateway reaches `Ready`, or null for none.",
             "format": "uuid"
           },
           "tenantId": {
@@ -36113,6 +36889,17 @@
               },
               {
                 "$ref": "#/components/schemas/CertificateInfo"
+              }
+            ]
+          },
+          "networkState": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The gateway's latest network state; absent until it reports one.",
+                "$ref": "#/components/schemas/EdgeGatewayNetworkStateOutput"
               }
             ]
           },
@@ -36737,8 +37524,9 @@
           "name",
           "description",
           "parameters",
-          "logicBlockTemplates",
-          "interfaceMappingTemplates"
+          "libraries",
+          "logicBlocks",
+          "connections"
         ],
         "type": "object",
         "properties": {
@@ -36754,23 +37542,26 @@
               "$ref": "#/components/schemas/TemplateParameter"
             }
           },
-          "logicBlockTemplates": {
+          "libraries": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LogicBlockTemplate"
-            }
+              "$ref": "#/components/schemas/LogicConfigurationDocumentLibrary"
+            },
+            "description": "Each library the template's logic blocks and variants use, once, with the version they are of."
           },
-          "interfaceMappingTemplates": {
+          "logicBlocks": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InterfaceMappingTemplate"
-            }
+              "$ref": "#/components/schemas/LogicConfigurationTemplateLogicBlock"
+            },
+            "description": "The logic blocks, in reading order."
           },
-          "editorLayoutJson": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogicConfigurationDocumentConnection"
+            },
+            "description": "The connections, each between two logic block interfaces in either order."
           },
           "annotations": {
             "type": "object",
@@ -36783,11 +37574,14 @@
           "id",
           "integratorId",
           "createdAt",
+          "logicBlockTemplates",
+          "interfaceMappingTemplates",
           "name",
           "description",
           "parameters",
-          "logicBlockTemplates",
-          "interfaceMappingTemplates"
+          "libraries",
+          "logicBlocks",
+          "connections"
         ],
         "type": "object",
         "properties": {
@@ -36809,6 +37603,33 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "logicBlockTemplates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogicBlockTemplate"
+            },
+            "description": "The logic blocks as the old template editor wrote them, derived from `logicBlocks`.",
+            "deprecated": true,
+            "x-sunset": "2027-02-01"
+          },
+          "interfaceMappingTemplates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterfaceMappingTemplate"
+            },
+            "description": "The connections as the old template editor wrote them, derived from `connections`.",
+            "deprecated": true,
+            "x-sunset": "2027-02-01"
+          },
+          "editorLayoutJson": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Always absent: a template holds no layout.",
+            "deprecated": true,
+            "x-sunset": "2027-02-01"
           },
           "meta": {
             "oneOf": [
@@ -36832,23 +37653,26 @@
               "$ref": "#/components/schemas/TemplateParameter"
             }
           },
-          "logicBlockTemplates": {
+          "libraries": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LogicBlockTemplate"
-            }
+              "$ref": "#/components/schemas/LogicConfigurationDocumentLibrary"
+            },
+            "description": "Each library the template's logic blocks and variants use, once, with the version they are of."
           },
-          "interfaceMappingTemplates": {
+          "logicBlocks": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InterfaceMappingTemplate"
-            }
+              "$ref": "#/components/schemas/LogicConfigurationTemplateLogicBlock"
+            },
+            "description": "The logic blocks, in reading order."
           },
-          "editorLayoutJson": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogicConfigurationDocumentConnection"
+            },
+            "description": "The connections, each between two logic block interfaces in either order."
           },
           "annotations": {
             "type": "object",
@@ -37650,7 +38474,7 @@
         "properties": {
           "scopeId": {
             "type": "string",
-            "description": "The tenant scope consent covers: the tenant root, a project, or a single edge gateway.",
+            "description": "The tenant, project or edge gateway of the tenant the grant covers.",
             "format": "uuid"
           },
           "granteeKinds": {
@@ -37659,7 +38483,7 @@
             "items": {
               "$ref": "#/components/schemas/SupportAccessGranteeKind"
             },
-            "description": "Which kinds of support staff the consent admits. One grant is created per kind, so each is listed and\nrevoked independently. Both are pre-selected in the dashboard's dialog."
+            "description": "The kinds of support staff the invite grants, one grant each."
           },
           "profiles": {
             "minItems": 1,
@@ -37667,10 +38491,10 @@
             "items": {
               "$ref": "#/components/schemas/RemoteAccessProfile"
             },
-            "description": "The profiles consent covers. A session whose profile is absent is refused even inside the scope."
+            "description": "The profiles the grant covers."
           },
           "elevation": {
-            "description": "Whether the consent also admits root on a console session. Optional and `None` by default, so a\ncaller that does not know about elevation grants exactly what it did before. Only valid when\nList&lt;RemoteAccessProfile&gt; CreateSupportAccessGrantInput.Profiles contains `Console`.",
+            "description": "The elevation the grant admits, `Root` only with the `Console` profile.",
             "default": "None",
             "$ref": "#/components/schemas/SupportAccessElevation"
           },
@@ -37681,11 +38505,10 @@
               "integer",
               "string"
             ],
-            "description": "How long sessions may start unasked, in minutes. Omitted means unlimited — deliberately expressible,\nand deliberately something the dashboard warns about.",
+            "description": "The minutes the grant stays valid, without end when omitted.",
             "format": "int32"
           }
-        },
-        "description": "\"Invite support\": consent given without any pending request. Identical in shape to what the approval dialog\ncollects, because it is the same decision taken from the other direction."
+        }
       },
       "CreateTenantDashboardTemplateInput": {
         "required": [
@@ -38720,8 +39543,7 @@
       },
       "DenySupportAccessRequestOutput": {
         "type": "object",
-        "additionalProperties": false,
-        "description": "Denying a request changes only that grant, which the caller re-reads from the grant list."
+        "additionalProperties": false
       },
       "DeployInput": {
         "required": [
@@ -38831,6 +39653,36 @@
           }
         }
       },
+      "EdgeGatewayBridgeStatesOutput": {
+        "required": [
+          "edgeGatewayId",
+          "bridges"
+        ],
+        "type": "object",
+        "properties": {
+          "edgeGatewayId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bridges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BridgeStateOutput"
+            },
+            "description": "The bridges the gateway last reported configured, empty until it reports one."
+          },
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutputMeta"
+              }
+            ]
+          }
+        }
+      },
       "EdgeGatewayInfoOutput": {
         "required": [
           "id"
@@ -38865,7 +39717,7 @@
             "items": {
               "$ref": "#/components/schemas/LogLevelStateOutput"
             },
-            "description": "Latest log level per component (`\"mesh\"` or service provider identifier) on this gateway.\nEmpty if no state messages have been received yet."
+            "description": "The latest log level of each component the gateway reported, empty until it reports."
           },
           "meta": {
             "oneOf": [
@@ -38877,8 +39729,7 @@
               }
             ]
           }
-        },
-        "description": "Latest log levels for all components of a single edge gateway."
+        }
       },
       "EdgeGatewayManagementType": {
         "enum": [
@@ -38887,6 +39738,21 @@
           "Simulated"
         ],
         "type": "string"
+      },
+      "EdgeGatewayNetworkStateOutput": {
+        "required": [
+          "addresses"
+        ],
+        "type": "object",
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The gateway's host names or IP literals, in the order it reported them."
+          }
+        }
       },
       "Effect": {
         "enum": [
@@ -38989,6 +39855,19 @@
           "Stepwise"
         ],
         "type": "string"
+      },
+      "GatewayConnectivity": {
+        "enum": [
+          "Unknown",
+          "Online",
+          "Offline",
+          "Limited",
+          null
+        ],
+        "type": [
+          "null",
+          "string"
+        ]
       },
       "GenerateInput": {
         "type": "object",
@@ -39535,6 +40414,17 @@
               }
             ]
           },
+          "networkState": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The gateway's latest network state; absent until it reports one.",
+                "$ref": "#/components/schemas/EdgeGatewayNetworkStateOutput"
+              }
+            ]
+          },
           "meta": {
             "oneOf": [
               {
@@ -39961,6 +40851,21 @@
         },
         "description": "Output for integrator service account information."
       },
+      "IntegratorSetEdgeGatewayFollowInput": {
+        "required": [
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The notification categories to follow the subject for, replacing those followed so far; none to stop following\nit."
+          }
+        }
+      },
       "IntegratorUpdateEdgeGatewayInput": {
         "required": [
           "tenantId"
@@ -40096,6 +41001,17 @@
               },
               {
                 "$ref": "#/components/schemas/CertificateInfo"
+              }
+            ]
+          },
+          "networkState": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The gateway's latest network state; absent until it reports one.",
+                "$ref": "#/components/schemas/EdgeGatewayNetworkStateOutput"
               }
             ]
           },
@@ -40982,6 +41898,21 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DeploymentOutput"
+            },
+            "description": "The items of this list."
+          }
+        }
+      },
+      "ListOutputOfEdgeGatewayBridgeStatesOutput": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EdgeGatewayBridgeStatesOutput"
             },
             "description": "The items of this list."
           }
@@ -43037,16 +43968,71 @@
           }
         }
       },
+      "LogicConfigurationTemplateLogicBlock": {
+        "required": [
+          "identifier",
+          "name",
+          "definition"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The logic block's reference within the template: lowercase letters, digits and `-`, starting with a letter,\nat most 40 characters."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name the logic block is added with; `{parameter}` is replaced by a parameter's value and\n`{index}` by its count, from 1."
+          },
+          "definition": {
+            "$ref": "#/components/schemas/LogicConfigurationDocumentDefinition"
+          },
+          "instantiationParameters": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The values applied to the logic block before it starts, by parameter identifier as the definition declares it. A\nparameter left out takes its definition's default."
+          },
+          "condition": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The identifier of a `Bool` parameter: the logic block is added only when it is true."
+          },
+          "variant": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The type the logic block is added as, chosen by an `Enum` parameter; a value no choice names keeps\n`definition`.",
+                "$ref": "#/components/schemas/LogicConfigurationTemplateVariant"
+              }
+            ]
+          },
+          "repeat": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The identifier of a `Number` parameter: the logic block is added that many times."
+          }
+        },
+        "description": "A logic block of a template: the document's logic block without a gateway and a group."
+      },
       "LogicConfigurationTemplateOutput": {
         "required": [
           "id",
           "integratorId",
           "createdAt",
+          "logicBlockTemplates",
+          "interfaceMappingTemplates",
           "name",
           "description",
           "parameters",
-          "logicBlockTemplates",
-          "interfaceMappingTemplates"
+          "libraries",
+          "logicBlocks",
+          "connections"
         ],
         "type": "object",
         "properties": {
@@ -43068,6 +44054,33 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "logicBlockTemplates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogicBlockTemplate"
+            },
+            "description": "The logic blocks as the old template editor wrote them, derived from `logicBlocks`.",
+            "deprecated": true,
+            "x-sunset": "2027-02-01"
+          },
+          "interfaceMappingTemplates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterfaceMappingTemplate"
+            },
+            "description": "The connections as the old template editor wrote them, derived from `connections`.",
+            "deprecated": true,
+            "x-sunset": "2027-02-01"
+          },
+          "editorLayoutJson": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Always absent: a template holds no layout.",
+            "deprecated": true,
+            "x-sunset": "2027-02-01"
           },
           "meta": {
             "oneOf": [
@@ -43091,27 +44104,66 @@
               "$ref": "#/components/schemas/TemplateParameter"
             }
           },
-          "logicBlockTemplates": {
+          "libraries": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LogicBlockTemplate"
-            }
+              "$ref": "#/components/schemas/LogicConfigurationDocumentLibrary"
+            },
+            "description": "Each library the template's logic blocks and variants use, once, with the version they are of."
           },
-          "interfaceMappingTemplates": {
+          "logicBlocks": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InterfaceMappingTemplate"
-            }
+              "$ref": "#/components/schemas/LogicConfigurationTemplateLogicBlock"
+            },
+            "description": "The logic blocks, in reading order."
           },
-          "editorLayoutJson": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogicConfigurationDocumentConnection"
+            },
+            "description": "The connections, each between two logic block interfaces in either order."
           },
           "annotations": {
             "type": "object",
             "additionalProperties": {}
+          }
+        }
+      },
+      "LogicConfigurationTemplateVariant": {
+        "required": [
+          "parameter",
+          "choices"
+        ],
+        "type": "object",
+        "properties": {
+          "parameter": {
+            "type": "string",
+            "description": "The identifier of the `Enum` parameter that chooses."
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogicConfigurationTemplateVariantChoice"
+            }
+          }
+        }
+      },
+      "LogicConfigurationTemplateVariantChoice": {
+        "required": [
+          "value",
+          "definition"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "The parameter's value that chooses this definition."
+          },
+          "definition": {
+            "description": "A definition of a library among the template's libraries.",
+            "$ref": "#/components/schemas/LogicConfigurationDocumentDefinition"
           }
         }
       },
@@ -43153,7 +44205,7 @@
         "properties": {
           "component": {
             "type": "string",
-            "description": "Component identifier — either `\"mesh\"` or a service provider identifier."
+            "description": "The component's name, as the gateway names it."
           },
           "logLevel": {
             "description": "Latest log level reported by the component.",
@@ -43671,6 +44723,59 @@
           }
         }
       },
+      "NotificationCatalogCategoryOutput": {
+        "required": [
+          "key",
+          "label",
+          "description",
+          "channels"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The category's key, the one a notification names as its category and a follow lists."
+          },
+          "label": {
+            "type": "string",
+            "description": "The category's name, in the requested language."
+          },
+          "description": {
+            "type": "string",
+            "description": "Which notifications the category holds, in the requested language."
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationChannel"
+            },
+            "description": "The channels besides the inbox that the category's notifications use by default, empty for a category that\nreaches the inbox only."
+          }
+        }
+      },
+      "NotificationCatalogOutput": {
+        "required": [
+          "categories",
+          "followableKinds"
+        ],
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationCatalogCategoryOutput"
+            },
+            "description": "Every category, in key order, whether or not it offers a channel."
+          },
+          "followableKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationFollowableKindOutput"
+            },
+            "description": "Every kind of subject a person can follow, in key order."
+          }
+        }
+      },
       "NotificationCategoryPreferencesOutput": {
         "required": [
           "key",
@@ -43772,6 +44877,69 @@
           }
         }
       },
+      "NotificationFollowableKindOutput": {
+        "required": [
+          "kind",
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "The kind of subject, as a follow's and a notification's `subject.kind` names it."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The keys of the categories a follow of the kind may list, in key order."
+          }
+        }
+      },
+      "NotificationFollowContextOutput": {
+        "required": [
+          "authDomain",
+          "authDomainRootScopeId"
+        ],
+        "type": "object",
+        "properties": {
+          "authDomain": {
+            "type": "string",
+            "description": "The authorization domain: `Tenant` or `Integrator`."
+          },
+          "authDomainRootScopeId": {
+            "type": "string",
+            "description": "The root scope of the domain: the tenant or integrator id.",
+            "format": "uuid"
+          }
+        }
+      },
+      "NotificationFollowOutput": {
+        "required": [
+          "context",
+          "subject",
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "context": {
+            "description": "The membership the person follows the subject in.",
+            "$ref": "#/components/schemas/NotificationFollowContextOutput"
+          },
+          "subject": {
+            "description": "What the person follows.",
+            "$ref": "#/components/schemas/NotificationSubjectOutput"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The notification categories the person follows the subject for, in key order."
+          }
+        }
+      },
       "NotificationListOutput": {
         "required": [
           "unread",
@@ -43807,6 +44975,7 @@
           "category",
           "createdAt",
           "readAt",
+          "unreadCount",
           "context",
           "title",
           "body",
@@ -43832,7 +45001,7 @@
           },
           "createdAt": {
             "type": "string",
-            "description": "When the item was written to the inbox.",
+            "description": "The time of the item's newest state: when the fact it last took happened, by which the inbox orders it.",
             "format": "date-time"
           },
           "readAt": {
@@ -43842,6 +45011,11 @@
             ],
             "description": "When the person marked the item read, or null while it is unread.",
             "format": "date-time"
+          },
+          "unreadCount": {
+            "type": "integer",
+            "description": "How often the item turned into news since the person last marked it read, 0 once read.",
+            "format": "int32"
           },
           "context": {
             "oneOf": [
@@ -43922,17 +45096,33 @@
       "NotificationSubjectOutput": {
         "required": [
           "kind",
-          "id"
+          "id",
+          "label",
+          "params"
         ],
         "type": "object",
         "properties": {
           "kind": {
             "type": "string",
-            "description": "The kind of resource the item is about."
+            "description": "The kind of resource, named by the feature that owns it."
           },
           "id": {
             "type": "string",
             "description": "The resource's id."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The resource's current name, or null where its kind is not described or the caller can no longer read it."
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Further current values of the resource its kind answers, such as `projectName`, keyed verbatim; empty where\nstring? NotificationSubjectOutput.Label is null."
           }
         }
       },
@@ -44163,6 +45353,29 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LongRunningOperationOutput"
+            },
+            "description": "The items of this list."
+          }
+        }
+      },
+      "PageOutputOfNotificationFollowOutput": {
+        "required": [
+          "nextCursor",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The cursor of the next page, or null on the last page."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationFollowOutput"
             },
             "description": "The items of this list."
           }
@@ -45147,13 +46360,17 @@
         "type": "object",
         "properties": {
           "loginServerUrl": {
-            "type": "string"
+            "type": "string",
+            "description": "The control URL of the session's Headscale instance."
           },
           "ephemeralAuthKey": {
-            "type": "string"
+            "type": "string",
+            "description": "A single-use pre-authentication key for the technician's Tailscale client, the same until it is used or\nexpires.",
+            "x-vion-secret": true
           },
           "expiresAtUtc": {
             "type": "string",
+            "description": "The session's hard expiry.",
             "format": "date-time"
           },
           "meta": {
@@ -45166,8 +46383,7 @@
               }
             ]
           }
-        },
-        "description": "VPN join info for an active session: the session's Headscale control URL and a freshly minted single-use\nephemeral pre-auth key for the technician's Tailscale client. Minted on demand — never persisted."
+        }
       },
       "RemoteAccessConsoleConnectionOutput": {
         "required": [
@@ -45178,11 +46394,11 @@
         "properties": {
           "webSocketUrl": {
             "type": "string",
-            "description": "The per-session WSS endpoint the browser terminal connects to (`wss://.../console/&lt;sessionId&gt;`)."
+            "description": "The session's WebSocket URL at the web-SSH bridge, which a browser terminal connects to."
           },
           "expiresAtUtc": {
             "type": "string",
-            "description": "Hard session expiry; the bridge, the relay registration and the gateway unit all end at this time.",
+            "description": "The session's hard expiry.",
             "format": "date-time"
           },
           "meta": {
@@ -45195,8 +46411,7 @@
               }
             ]
           }
-        },
-        "description": "Console-profile connection info for a session: where the dashboard's `xterm.js` terminal opens its WSS\nconnection to the web-SSH bridge. Unlike the VPN profile this carries NO credential material — the\nshort-lived SSH certificate is minted and held by the bridge, and the user authenticates over WSS with their\nown VION identity. The recording-consent banner is not here either: the bridge enforces the acknowledgement\nover its own protocol, and the wording is translated text the dashboard owns."
+        }
       },
       "RemoteAccessProfile": {
         "enum": [
@@ -45204,8 +46419,7 @@
           "Console",
           "Twincat"
         ],
-        "type": "string",
-        "description": "The UX profile of a remote-access session. Every profile shares one aggregate, lifecycle and audit trail;\nthey differ in how the technician reaches the gateway, in what the session provisions, and in the gate.\nRemoteAccessProfile.Vpn and RemoteAccessProfile.Console share one tenant permission,\nstring Actions.RemoteAccess; RemoteAccessProfile.Twincat is\nsupport-lane-only and deliberately has none — it is gated by the support-access grant alone."
+        "type": "string"
       },
       "RemoteAccessRequesterKind": {
         "enum": [
@@ -45213,8 +46427,7 @@
           "VionSupport",
           "Integrator"
         ],
-        "type": "string",
-        "description": "Provenance of the principal who requested a session. A RemoteAccessRequesterKind.TenantUser session is the shipped\nself-service path and is gated by the per-profile tenant permission alone; every other value is a foreign\n(support-lane) session and additionally needs a covering\nSupportAccessGrantEntity — the two-key check."
+        "type": "string"
       },
       "RemoteAccessSessionOutput": {
         "required": [
@@ -45250,7 +46463,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "The rest of a multi-gateway twincat session's set; empty for every other case."
+            "description": "The further gateways a TwinCAT session serves, empty for any other session."
           },
           "profile": {
             "$ref": "#/components/schemas/RemoteAccessProfile"
@@ -45259,11 +46472,11 @@
             "$ref": "#/components/schemas/RemoteAccessSessionStatus"
           },
           "elevation": {
-            "description": "Whether the session runs as the privileged account — part of the tenant's audit record of it.",
+            "description": "Whether the session runs as the gateway's privileged account.",
             "$ref": "#/components/schemas/SupportAccessElevation"
           },
           "requesterKind": {
-            "description": "Which domain the requester acted from — what makes a session visible in the tenant's support view.",
+            "description": "The domain the requester acted from.",
             "$ref": "#/components/schemas/RemoteAccessRequesterKind"
           },
           "requestedByUserId": {
@@ -45274,7 +46487,7 @@
               "null",
               "string"
             ],
-            "description": "The consent this session rides; null for a tenant user's own session and while approval is pending.",
+            "description": "The grant a support session was started under, or null for a tenant user's session.",
             "format": "uuid"
           },
           "requestedAt": {
@@ -45315,8 +46528,7 @@
               }
             ]
           }
-        },
-        "description": "GET shape of a remote-access session — the audit record, never carrying key material."
+        }
       },
       "RemoteAccessSessionStatus": {
         "enum": [
@@ -45328,8 +46540,7 @@
           "Terminated",
           "Failed"
         ],
-        "type": "string",
-        "description": "Lifecycle state of a RemoteAccessSessionEntity. The provisioning path is split into two\nobservable states so the dashboard can narrate progress: setting up the trusted network, then connecting\nthe gateway. See the session-lifecycle state machine in the architecture spec\n`2026-06-30-on-demand-remote-gateway-access`."
+        "type": "string"
       },
       "RenameLogicBlockInstanceInput": {
         "required": [
@@ -45423,7 +46634,7 @@
             "$ref": "#/components/schemas/RemoteAccessProfile"
           },
           "elevation": {
-            "description": "Ask for the privileged console account. Optional and `None` by default; valid only with\nRemoteAccessProfile.Console. Support staff get it only when their covering grant was\nitself given as elevated; a tenant user gets it on its own gateway under the same\n`RemoteAccess` that opens the console, because that is the gateway's owner on its own\ndevice and no consent of anyone else's is involved.",
+            "description": "The elevation asked for, allowed above None only on a console session under a grant given as elevated.",
             "default": "None",
             "$ref": "#/components/schemas/SupportAccessElevation"
           },
@@ -45434,7 +46645,7 @@
               "integer",
               "string"
             ],
-            "description": "Optional requested TTL in minutes; capped at the configured maximum. Defaults to the configured TTL.",
+            "description": "The session's lifetime in minutes, never past the configured maximum or the covering grant's end, and the\nlongest allowed when omitted.",
             "format": "int32"
           },
           "additionalEdgeGatewayIds": {
@@ -45443,7 +46654,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Further gateways to serve in one RemoteAccessProfile.Twincat session, allowed only when a\nsingle grant covers the whole set (a project- or tenant-scoped consent). Fixed for the session's life:\nthe broker pod's ACL and routes are rendered from it once and have no reload path."
+            "description": "Further gateways of the same tenant for a TwinCAT session to serve, all covered by its grant."
           }
         }
       },
@@ -45481,7 +46692,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "The rest of a multi-gateway twincat session's set; empty for every other case."
+            "description": "The further gateways a TwinCAT session serves, empty for any other session."
           },
           "profile": {
             "$ref": "#/components/schemas/RemoteAccessProfile"
@@ -45490,11 +46701,11 @@
             "$ref": "#/components/schemas/RemoteAccessSessionStatus"
           },
           "elevation": {
-            "description": "Whether the session runs as the privileged account — part of the tenant's audit record of it.",
+            "description": "Whether the session runs as the gateway's privileged account.",
             "$ref": "#/components/schemas/SupportAccessElevation"
           },
           "requesterKind": {
-            "description": "Which domain the requester acted from — what makes a session visible in the tenant's support view.",
+            "description": "The domain the requester acted from.",
             "$ref": "#/components/schemas/RemoteAccessRequesterKind"
           },
           "requestedByUserId": {
@@ -45505,7 +46716,7 @@
               "null",
               "string"
             ],
-            "description": "The consent this session rides; null for a tenant user's own session and while approval is pending.",
+            "description": "The grant a support session was started under, or null for a tenant user's session.",
             "format": "uuid"
           },
           "requestedAt": {
@@ -45557,7 +46768,7 @@
         "properties": {
           "scopeId": {
             "type": "string",
-            "description": "The scope asked for: an edge gateway, a project, or a tenant root. It is what identifies the target\ntenant as well — a supporter is on no tenant-bound route, so the tenant is derived from the scope.",
+            "description": "The tenant, project or edge gateway asked for, which also names the tenant asked.",
             "format": "uuid"
           },
           "profiles": {
@@ -45566,10 +46777,10 @@
             "items": {
               "$ref": "#/components/schemas/RemoteAccessProfile"
             },
-            "description": "The profiles the requester needs. A session whose profile the granted consent omits is refused."
+            "description": "The profiles asked for."
           },
           "elevation": {
-            "description": "Whether root on the console is being asked for. Its own field for the same reason it is its own tick in\nthe approval dialog: asking for a console is not asking to become root on the device.",
+            "description": "The elevation asked for, `Root` only with the `Console` profile.",
             "default": "None",
             "$ref": "#/components/schemas/SupportAccessElevation"
           },
@@ -45580,11 +46791,10 @@
               "integer",
               "string"
             ],
-            "description": "How long sessions should be allowed to start unasked, in minutes; omitted asks for an unlimited grant.\nIt is the CONSENT's duration and never a session's — a session names its own TTL when it starts.",
+            "description": "The minutes from the request the grant would stay valid, without end when omitted.",
             "format": "int32"
           }
-        },
-        "description": "Support asking a customer for standing consent. The same fields the tenant's invite dialog collects, minus\nthe grantee kinds — a requester can only ask on its own behalf, and which kinds the consent ends up\ncovering is the tenant's choice at approval."
+        }
       },
       "RequestSupportAccessGrantOutput": {
         "required": [
@@ -45595,8 +46805,7 @@
           "grant": {
             "$ref": "#/components/schemas/SupportAccessGrantOutput"
           }
-        },
-        "description": "A request produces exactly one grant — the requester can only ask on its own behalf — so this wraps one\nwhere SupportAccessGrantsOutput wraps the set an approval or an invite produces. Both carry\nthe same read shape, per the DTO rule that a write returns what a read would."
+        }
       },
       "RequestTenantRemoteAccessSessionInput": {
         "required": [
@@ -45609,7 +46818,7 @@
             "format": "uuid"
           },
           "elevation": {
-            "description": "Ask for the privileged console account. Optional and `None` by default; valid only on the console route,\nunder the same `RemoteAccess` that opens the console.",
+            "description": "The elevation asked for, allowed above None only on the console route.",
             "default": "None",
             "$ref": "#/components/schemas/SupportAccessElevation"
           },
@@ -45620,7 +46829,7 @@
               "integer",
               "string"
             ],
-            "description": "Optional requested TTL in minutes; capped at the configured maximum. Defaults to the configured TTL.",
+            "description": "The session's lifetime in minutes, never past the configured maximum, and that maximum when omitted.",
             "format": "int32"
           }
         }
@@ -46192,8 +47401,7 @@
       },
       "RevokeSupportAccessGrantOutput": {
         "type": "object",
-        "additionalProperties": false,
-        "description": "Revoking a grant carries no entity data back; the caller re-reads the grant list."
+        "additionalProperties": false
       },
       "RotateServiceAccountSecretOutput": {
         "required": [
@@ -46901,6 +48109,21 @@
           }
         }
       },
+      "SetAlertRuleFollowInput": {
+        "required": [
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The notification categories to follow the subject for, replacing those followed so far; none to stop following\nit."
+          }
+        }
+      },
       "SetLogicConfigurationLayoutInput": {
         "type": "object",
         "properties": {
@@ -47006,6 +48229,32 @@
       "SetLogLevelOutput": {
         "type": "object",
         "additionalProperties": false
+      },
+      "SetNotificationFollowOutput": {
+        "required": [
+          "context",
+          "subject",
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "context": {
+            "description": "The membership the person follows the subject in.",
+            "$ref": "#/components/schemas/NotificationFollowContextOutput"
+          },
+          "subject": {
+            "description": "What the person follows.",
+            "$ref": "#/components/schemas/NotificationSubjectOutput"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The notification categories the person follows the subject for, in key order."
+          }
+        },
+        "description": "The follow as `GET /me/follows` lists it after the write, with no categories once the caller no longer follows\nthe subject."
       },
       "SetProjectImageInput": {
         "required": [
@@ -47464,7 +48713,7 @@
           "Root"
         ],
         "type": "string",
-        "description": "        How far a console session may rise on the gateway. The first live end-to-end run landed the supporter as\n        the unprivileged `vion-remote` account with no path to root, which is the right default and the wrong\n        ceiling — some faults cannot be diagnosed from there.\n        Root is therefore not a property of the session's operator; it is a capability of the customer's own\nconsent, ticked separately from the profiles that consent covers. A tenant who allows a support\nengineer to look at a console has not thereby allowed them to become root on the device. It reaches\nthe gateway as a second SSH-certificate principal and a second login account, so an unelevated\nsession holds no credential that could be escalated after the fact."
+        "description": "The account a console session logs in as on the gateway."
       },
       "SupportAccessGranteeKind": {
         "enum": [
@@ -47472,7 +48721,7 @@
           "Integrator"
         ],
         "type": "string",
-        "description": "Which class of foreign support staff a SupportAccessGrantEntity admits. One grant per kind,\nso the tenant revokes VION's access and its integrator's access independently."
+        "description": "The class of support staff a grant admits."
       },
       "SupportAccessGrantOutput": {
         "required": [
@@ -47518,7 +48767,6 @@
             "$ref": "#/components/schemas/SupportAccessElevation"
           },
           "status": {
-            "description": "Where in its lifecycle the consent is; `Requested` is what the tenant's consent inbox lists.",
             "$ref": "#/components/schemas/SupportAccessGrantStatus"
           },
           "validUntil": {
@@ -47526,12 +48774,12 @@
               "null",
               "string"
             ],
-            "description": "Null means unlimited — the dashboard renders a warning for it.",
+            "description": "The instant the grant lapses, or null for a grant without end.",
             "format": "date-time"
           },
           "createdBy": {
             "type": "string",
-            "description": "Who brought the grant into being: the requesting supporter, or the holder who invited support."
+            "description": "The user who requested the grant, or who created it active by an invite or an approval."
           },
           "createdAt": {
             "type": "string",
@@ -47542,7 +48790,7 @@
               "null",
               "string"
             ],
-            "description": "Who gave the consent. Equal to string SupportAccessGrantOutput.CreatedBy exactly when it was a direct invite."
+            "description": "The user who approved the grant, its creator for a grant created active."
           },
           "approvedAt": {
             "type": [
@@ -47569,7 +48817,7 @@
               "null",
               "string"
             ],
-            "description": "When an unanswered request timed out; no author, because nobody decided it.",
+            "description": "The instant the grant or its request expired.",
             "format": "date-time"
           },
           "revokedBy": {
@@ -47595,8 +48843,7 @@
               }
             ]
           }
-        },
-        "description": "GET shape of a support-access grant — authorization state, never a credential."
+        }
       },
       "SupportAccessGrantsOutput": {
         "required": [
@@ -47610,8 +48857,7 @@
               "$ref": "#/components/schemas/SupportAccessGrantOutput"
             }
           }
-        },
-        "description": "One consent decision produces one grant per checked grantee kind, so the write endpoints return the whole\nset they created — the write output is the same shape the list endpoint serves, per the DTO rule that a\nwrite returns what a read would."
+        }
       },
       "SupportAccessGrantStatus": {
         "enum": [
@@ -47621,8 +48867,7 @@
           "Revoked",
           "Expired"
         ],
-        "type": "string",
-        "description": "Lifecycle state of a SupportAccessGrantEntity. It is the only pending state in the whole\nsupport lane: a session is never \"awaiting approval\", because what a tenant consents to is the grant and\nnever the individual session. See the architecture spec `2026-09-02-temporary-support-access` § 5."
+        "type": "string"
       },
       "SupportAccessTenantOutput": {
         "required": [
@@ -47657,8 +48902,7 @@
               }
             ]
           }
-        },
-        "description": "A tenant VION support may ask for consent, named well enough to pick one."
+        }
       },
       "SyncStatusOutput": {
         "required": [
@@ -47860,8 +49104,7 @@
               "$ref": "#/components/schemas/SystemHealthEntityComponent"
             }
           }
-        },
-        "description": "Hierarchical health DTO for a single component (mesh → dale → hal → service providers).\nShared by the tenant and integrator surfaces — produced from the stored health payload via\nSystemHealthComponentMapper."
+        }
       },
       "SystemHealthOutput": {
         "required": [
@@ -47896,6 +49139,25 @@
             "items": {
               "$ref": "#/components/schemas/SystemHealthEntityComponent"
             }
+          },
+          "connectivity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The gateway's connectivity, decided by its `mesh` component; `Unknown` where it was never computed.",
+                "$ref": "#/components/schemas/GatewayConnectivity"
+              }
+            ]
+          },
+          "offlineSince": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the gateway went offline, while GatewayConnectivity? SystemHealthOutput.Connectivity is GatewayConnectivity.Offline,\nelse null.",
+            "format": "date-time"
           },
           "meta": {
             "oneOf": [
@@ -48256,6 +49518,17 @@
               {
                 "description": "The versions the gateway's dale declares it runs; absent when it declares none.",
                 "$ref": "#/components/schemas/DaleRuntimeOutput"
+              }
+            ]
+          },
+          "networkState": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The gateway's latest network state; absent until it reports one.",
+                "$ref": "#/components/schemas/EdgeGatewayNetworkStateOutput"
               }
             ]
           },
@@ -48943,6 +50216,21 @@
         },
         "description": "Output for tenant service account information."
       },
+      "TenantSetEdgeGatewayFollowInput": {
+        "required": [
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The notification categories to follow the subject for, replacing those followed so far; none to stop following\nit."
+          }
+        }
+      },
       "TenantUpdateEdgeGatewayInput": {
         "required": [
           "name",
@@ -49021,6 +50309,17 @@
               {
                 "description": "The versions the gateway's dale declares it runs; absent when it declares none.",
                 "$ref": "#/components/schemas/DaleRuntimeOutput"
+              }
+            ]
+          },
+          "networkState": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The gateway's latest network state; absent until it reports one.",
+                "$ref": "#/components/schemas/EdgeGatewayNetworkStateOutput"
               }
             ]
           },
@@ -49902,8 +51201,9 @@
           "name",
           "description",
           "parameters",
-          "logicBlockTemplates",
-          "interfaceMappingTemplates"
+          "libraries",
+          "logicBlocks",
+          "connections"
         ],
         "type": "object",
         "properties": {
@@ -49919,23 +51219,26 @@
               "$ref": "#/components/schemas/TemplateParameter"
             }
           },
-          "logicBlockTemplates": {
+          "libraries": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LogicBlockTemplate"
-            }
+              "$ref": "#/components/schemas/LogicConfigurationDocumentLibrary"
+            },
+            "description": "Each library the template's logic blocks and variants use, once, with the version they are of."
           },
-          "interfaceMappingTemplates": {
+          "logicBlocks": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InterfaceMappingTemplate"
-            }
+              "$ref": "#/components/schemas/LogicConfigurationTemplateLogicBlock"
+            },
+            "description": "The logic blocks, in reading order."
           },
-          "editorLayoutJson": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogicConfigurationDocumentConnection"
+            },
+            "description": "The connections, each between two logic block interfaces in either order."
           },
           "annotations": {
             "type": "object",
@@ -49948,11 +51251,14 @@
           "id",
           "integratorId",
           "createdAt",
+          "logicBlockTemplates",
+          "interfaceMappingTemplates",
           "name",
           "description",
           "parameters",
-          "logicBlockTemplates",
-          "interfaceMappingTemplates"
+          "libraries",
+          "logicBlocks",
+          "connections"
         ],
         "type": "object",
         "properties": {
@@ -49974,6 +51280,33 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "logicBlockTemplates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogicBlockTemplate"
+            },
+            "description": "The logic blocks as the old template editor wrote them, derived from `logicBlocks`.",
+            "deprecated": true,
+            "x-sunset": "2027-02-01"
+          },
+          "interfaceMappingTemplates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterfaceMappingTemplate"
+            },
+            "description": "The connections as the old template editor wrote them, derived from `connections`.",
+            "deprecated": true,
+            "x-sunset": "2027-02-01"
+          },
+          "editorLayoutJson": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Always absent: a template holds no layout.",
+            "deprecated": true,
+            "x-sunset": "2027-02-01"
           },
           "meta": {
             "oneOf": [
@@ -49997,23 +51330,26 @@
               "$ref": "#/components/schemas/TemplateParameter"
             }
           },
-          "logicBlockTemplates": {
+          "libraries": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LogicBlockTemplate"
-            }
+              "$ref": "#/components/schemas/LogicConfigurationDocumentLibrary"
+            },
+            "description": "Each library the template's logic blocks and variants use, once, with the version they are of."
           },
-          "interfaceMappingTemplates": {
+          "logicBlocks": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/InterfaceMappingTemplate"
-            }
+              "$ref": "#/components/schemas/LogicConfigurationTemplateLogicBlock"
+            },
+            "description": "The logic blocks, in reading order."
           },
-          "editorLayoutJson": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogicConfigurationDocumentConnection"
+            },
+            "description": "The connections, each between two logic block interfaces in either order."
           },
           "annotations": {
             "type": "object",
