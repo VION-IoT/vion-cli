@@ -3024,9 +3024,11 @@ Options:
                             then exits 3.
 
 Commands:
-  list  Lists the bridges configured on each edge gateway, and whether each is connected. A bridge leads from 
-        the gateway to the broker of another gateway, which the gateway names by its id. A gateway that has 
-        reported no bridge is listed with none.
+  list   Lists the bridges configured on each edge gateway, and whether each is connected. A bridge leads 
+         from the gateway to the broker of another gateway, which the gateway names by its id. A gateway that 
+         has reported no bridge is listed with none.
+  watch  Every bridge the gateway reports configured, with its state, published each time the gateway reports 
+         them.
 
 ---
 ## vion tenant bridge-state list
@@ -3062,6 +3064,37 @@ Options:
                             answer is already the outcome ignores it.
   --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
                             then exits 3.
+
+---
+## vion tenant bridge-state watch
+Description:
+  Every bridge the gateway reports configured, with its state, published each time the gateway reports them.
+
+Usage:
+  vion tenant bridge-state watch [options]
+
+Options:
+  --edge-gateway-id <value> (REQUIRED)  The edge gateway's id.
+  -?, -h, --help                        Show help and usage information
+  --env <name>                          The environment: production, test, or one defined with `context use`.
+  --integrator <id>                     The integrator id, filling {integratorId} for this call.
+  --tenant <id>                         The tenant id, filling {tenantId} for this call.
+  --project <id>                        The project id, filling projectId for this call.
+  --platform <id>                       The platform id, filling {platformId} for this call.
+  --json                                Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>                      Keep only these members, comma-separated, dotted for a nested one.
+  --yes                                 Confirm an irreversible operation without asking.
+  --dry-run                             Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>               The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>                  The version to send as If-Match on a versioned update.
+  --token <->                           Read the bearer token from standard input: `--token -`.
+  --client-id <id>                      A service account's client id, with --client-secret.
+  --client-secret <secret>              A service account's client secret, with --client-id.
+  --verbose                             Show the request and the response headers on standard error.
+  --wait                                Wait for a long-running operation to end and exit by its outcome; a 
+                                        command whose answer is already the outcome ignores it.
+  --timeout <duration>                  How long to watch once subscribed: 90s, 15m, 1h or seconds; until 
+                                        interrupted when absent. Exits 0 then, 1 if never subscribed.
 
 ---
 ## vion tenant measuring-point-series
