@@ -41,7 +41,10 @@ namespace Vion.Cli.Test.TestHelpers
                                         });
         }
 
-        /// <summary>A handler answering every request with one body of bytes in the media type given, as a zip or an image is served.</summary>
+        /// <summary>
+        ///     A handler answering every request with one body of bytes in the media type given, as a zip or an image is
+        ///     served.
+        /// </summary>
         public static RecordingHandler Bytes(int status, byte[] body, string mediaType)
         {
             return new RecordingHandler(_ =>

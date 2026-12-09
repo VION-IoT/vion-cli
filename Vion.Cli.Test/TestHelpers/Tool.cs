@@ -120,7 +120,7 @@ namespace Vion.Cli.Test.TestHelpers
         {
             static string Encode(string text)
             {
-                return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(text)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+                return Convert.ToBase64String(Encoding.UTF8.GetBytes(text)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
             }
 
             return $"{Encode("""{"alg":"none"}""")}.{Encode(payloadJson)}.sig";

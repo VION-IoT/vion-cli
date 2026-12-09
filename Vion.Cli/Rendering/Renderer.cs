@@ -172,31 +172,6 @@ namespace Vion.Cli.Rendering
             return response.IsSuccess ? ExitCodes.Ok : ExitCodes.Failure;
         }
 
-        /// <summary>
-        ///     A binary answer as it arrived, to `--output`'s file or to standard output: whatever the writer holds goes
-        ///     first, so the bytes are never interleaved with text.
-        /// </summary>
-        private static void WriteBytes(byte[] bytes, string? mediaType, string? output, CliServices services)
-        {
-            if (output is not (null or "-"))
-            {
-                File.WriteAllBytes(output, bytes);
-                return;
-            }
-
-            // A terminal shows the bytes as noise and keeps them in its scrollback, where a bundle's private key does
-            // not belong. curl and gzip refuse the same way.
-            if (services.Console.IsOutputTerminal)
-            {
-                throw new UsageException($"the answer is {mediaType}, which is not text, and standard output is a terminal; nothing of it was written. " +
-                                         "Pass --output <file>, or redirect standard output to a file or a pipe.");
-            }
-
-            services.Out.Flush();
-            services.OutStream.Write(bytes);
-            services.OutStream.Flush();
-        }
-
         public static void WriteJson(JsonNode? node, CliServices services)
         {
             services.Out.WriteLine(Json(node));
@@ -246,6 +221,31 @@ namespace Vion.Cli.Rendering
                 JsonValue scalar when scalar.TryGetValue<string>(out var text) => text,
                 _ => value.ToJsonString(),
             };
+        }
+
+        /// <summary>
+        ///     A binary answer as it arrived, to `--output`'s file or to standard output: whatever the writer holds goes
+        ///     first, so the bytes are never interleaved with text.
+        /// </summary>
+        private static void WriteBytes(byte[] bytes, string? mediaType, string? output, CliServices services)
+        {
+            if (output is not (null or "-"))
+            {
+                File.WriteAllBytes(output, bytes);
+                return;
+            }
+
+            // A terminal shows the bytes as noise and keeps them in its scrollback, where a bundle's private key does
+            // not belong. curl and gzip refuse the same way.
+            if (services.Console.IsOutputTerminal)
+            {
+                throw new UsageException($"the answer is {mediaType}, which is not text, and standard output is a terminal; nothing of it was written. " +
+                                         "Pass --output <file>, or redirect standard output to a file or a pipe.");
+            }
+
+            services.Out.Flush();
+            services.OutStream.Write(bytes);
+            services.OutStream.Flush();
         }
 
         /// <summary>
@@ -317,7 +317,7 @@ namespace Vion.Cli.Rendering
                 _services = services;
             }
 
-            public System.IO.TextWriter Writer
+            public TextWriter Writer
             {
                 get => _services.Out;
             }
