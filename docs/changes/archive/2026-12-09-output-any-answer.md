@@ -1,6 +1,6 @@
 ---
 slug: output-any-answer
-status: in-flight          # proposed | in-flight | parked | archived
+status: archived
 blocked-on: none           # for parked docs: what's blocking + ref
 areas: CLI
 author: the VION-514 session, for Jonas Bertsch

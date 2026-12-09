@@ -57,18 +57,20 @@ Two modes. In JSON mode standard output is the API's answer, verbatim, or one er
 a script has to strip; a watch's is one such document per line. In table mode a list is rows, anything else is key–value pairs, and a failure
 goes to standard error. Notices — a replayed answer, a next cursor, a deprecated operation's warning — go to standard error in both.
 An answer whose media type is neither text nor JSON — a zip, an image — is neither: its bytes go
-unchanged to standard output, or to the file `--output` names, and never to a terminal or into a
-document.
+unchanged to standard output, and never to a terminal or into a document. A file `--output` names
+takes any successful answer in place of either mode, as it arrived.
 
-- `AC-CLI-003.1` (Optional): WHERE `--json` is given THE SYSTEM SHALL write exactly one JSON document to standard output, the response body, an object with an `error` member, or under `api --include` an object with `status`, `headers` and `body`, or, on a watch, one JSON document per line, and every notice to standard error.
+- `AC-CLI-003.1` (Optional): WHERE `--json` is given THE SYSTEM SHALL write exactly one JSON document to standard output, the response body, an object with an `error` member, or under `api --include` an object with `status`, `headers` and `body`, or, on a watch, one JSON document per line, or none where a successful answer went to the file `--output` names, and every notice to standard error.
 - `AC-CLI-003.2` (Optional): WHERE `--fields` names members THE SYSTEM SHALL project each row of a list and any other object to those members, by dotted path, in table and JSON mode alike.
 - `AC-CLI-003.3` (Ubiquitous): THE SYSTEM SHALL render a list answer as a row table of its items' scalar members and any other object as a key–value table in table mode, and SHALL report a paged answer's `nextCursor` as a notice.
 - `AC-CLI-003.4` (Event-driven): WHEN the API answers an error THE SYSTEM SHALL report its status and message and, where present, each `problems` entry, `requiredPermissions`, `currentVersion` and `exceptionId`, and exit 1.
 - `AC-CLI-003.5` (Ubiquitous): THE SYSTEM SHALL exit 0 on success, 1 on a failed call or sign-in, 2 on a usage error, and 3 when a wait ends at its timeout with the work still running.
 - `AC-CLI-003.6` (Event-driven): WHEN a derived command, `api` or `whoami` is answered with `Deprecation` on the request it sends for its operation THE SYSTEM SHALL write one notice to standard error naming the operation, or the method and path where `api` matches none, with the `Sunset` date and the `Link` of relation `deprecation` resolved against the environment's API URL where the answer carries them, and SHALL leave standard output and the exit code as they are without it.
-- `AC-CLI-003.7` (Event-driven): WHEN a successful answer carries a media type that is neither `text/*` nor JSON THE SYSTEM SHALL write its body byte for byte to the file `--output` names, else to standard output, `-` naming standard output, and SHALL render an answer of any other media type as without `--output`.
+- `AC-CLI-003.7` (Event-driven): WHEN a successful answer carries a media type that is neither `text/*` nor JSON and `--output` is absent or `-` THE SYSTEM SHALL write its body byte for byte to standard output.
 - `AC-CLI-003.8` (Unwanted): IF a successful answer of a media type neither `text/*` nor JSON is bound for standard output and standard output is a terminal THEN THE SYSTEM SHALL write none of its body, refuse naming `--output` and redirection, and exit 2.
-- `AC-CLI-003.9` (Unwanted): IF a successful answer of a media type neither `text/*` nor JSON comes back under `--json` THEN THE SYSTEM SHALL write none of its body, to standard output or to `--output`'s file, report the refusal as the error object naming the media type and `--json`, and exit 2.
+- `AC-CLI-003.9` (Unwanted): IF a successful answer of a media type neither `text/*` nor JSON comes back under `--json` and `--output` names no file THEN THE SYSTEM SHALL write none of its body, report the refusal as the error object naming the media type and `--json`, and exit 2.
+- `AC-CLI-003.10` (Optional): WHERE `--output` names a file THE SYSTEM SHALL write to it a successful answer's body byte for byte as it arrived, whatever its media type and under `--json` too, or after `--wait` the long-running operation's `result` as JSON, and SHALL write none of it to standard output.
+- `AC-CLI-003.11` (Unwanted): IF the API answers an error and `--output` names a file THEN THE SYSTEM SHALL report the error as without `--output` and leave the file as it was.
 
 ## Waiting for the outcome
 
@@ -124,7 +126,7 @@ permissions as the dashboard does; `api` is the raw call for anything the tree d
 - `AC-CLI-006.4` (Event-driven): WHEN `whoami` runs THE SYSTEM SHALL print the caller's identity and memberships with their ids from `me.identity.get`.
 - `AC-CLI-006.5` (Event-driven): WHEN `api <METHOD> <path>` runs THE SYSTEM SHALL send that request to the environment's API with the resolved token, the `-f` and `-F` pairs as the query on `GET` and as the JSON body otherwise, the write-safety headers and refusals of the operation whose template the path matches, and render the answer as any command's.
 - `AC-CLI-006.6` (Optional): WHERE `api` is given `--no-write-safety` THE SYSTEM SHALL send the method, path, query and body as given, with `Idempotency-Key` and `If-Match` only from `--idempotency-key` and `--if-match`, reading nothing before the request and refusing no `--dry-run`.
-- `AC-CLI-006.7` (Optional): WHERE `api` is given `--include` THE SYSTEM SHALL write the answer's status and headers to standard output before the body in table mode, and under `--json` one object with `status`, `headers` and `body` whatever the status, and SHALL refuse `--wait` beside it with exit 2, and a successful answer of a media type neither `text/*` nor JSON with exit 2, writing none of the answer.
+- `AC-CLI-006.7` (Optional): WHERE `api` is given `--include` THE SYSTEM SHALL write the answer's status and headers to standard output before the body in table mode, and under `--json` one object with `status`, `headers` and `body` whatever the status, SHALL refuse `--wait` or an `--output` naming a file beside it with exit 2 before sending, and SHALL refuse a successful answer of a media type neither `text/*` nor JSON with exit 2, writing none of the answer.
 
 ## Installing and updating
 
