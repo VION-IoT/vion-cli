@@ -1,6 +1,6 @@
 ---
 slug: binary-answer-bytes
-status: in-flight          # proposed | in-flight | parked | archived
+status: archived
 blocked-on: none           # for parked docs: what's blocking + ref
 areas: CLI
 author: the VION-514 session, for Jonas Bertsch
@@ -83,15 +83,21 @@ snapshot gains the `--output` line on every derived command and on `api`.
 
 1. (b) D4 and D5 refuse instead of carrying the bytes somewhere under `--json` and `--include`. Is
    that too strict for a script that passes `--json` on every call? The refusal message says what
-   to drop.
+   to drop. OUTCOME: shipped as the session's call, D4 and D5, which brief § Constraints 4 left to
+   it; open to the reviewer on the pull request.
 2. (c, proposal — not blocking this change) Should `--output` write *any* answer to the file,
    curl's `-o`? The case for it: under Windows PowerShell 5.1, `>` re-encodes text, so `text/csv`
    and JSON output would gain the same protection the bundle gets here. The cost: `AC-CLI-003.1`
    would need amending for `--json --output`, because standard output would then be empty.
    Recommendation: a follow-up issue if the engineering VM's scripts need it. This change does not
-   do it.
+   do it. One more argument for it came from the automated security review of the branch: with D8,
+   an answer the host labelled `text/*`, or sent with no media type, would print to standard output
+   even with `--output` given. A private key would then reach a terminal if cloud-api ever served
+   the bundle that way. Today it serves `application/zip`
+   (`Cloud.Api/TenantApis/RemoteAccess/Services/Twincat/TwincatConnectionBundle.cs:13`).
+   OUTCOME: not decided here; put to the operator in VION-514's REPORT, under Questions.
 3. (b) D6 reads XML (`application/xml`) as binary, because cloud-api serves none. Is XML worth
-   naming as text now?
+   naming as text now? OUTCOME: shipped as D6; open to the reviewer on the pull request.
 
 ---
 
