@@ -25,11 +25,14 @@ namespace Vion.Cli.Http
         string? ETag,
         string? NextCursorHint)
     {
+        /// <summary>The body as it arrived, whatever its media type: what `--output`'s file receives.</summary>
+        public byte[]? Body { get; init; }
+
         /// <summary>
-        ///     The body as received, where its media type is neither `text/*` nor JSON — a zip, an image — and so is
-        ///     written unchanged; <see cref="Text" /> and <see cref="Json" /> are null then.
+        ///     Whether the media type is neither `text/*` nor JSON — a zip, an image — so that the body has no rendering
+        ///     and is written unchanged; <see cref="Text" /> and <see cref="Json" /> are null then.
         /// </summary>
-        public byte[]? Bytes { get; init; }
+        public bool IsBinary { get; init; }
 
         /// <summary>The media type of the body, without its parameters, as the host sent it.</summary>
         public string? MediaType { get; init; }
@@ -121,15 +124,16 @@ namespace Vion.Cli.Http
                     }
                 }
 
-                // The media type decides how the body is read, once for every answer. Decoding a zip or an image as text
-                // replaces each sequence that is not UTF-8 with U+FFFD, so a body neither JSON nor text is kept as the
-                // bytes it arrived as. An answer with no media type is read as text.
+                // Every body is kept as the bytes it arrived as, which is what a file named by --output receives. The
+                // media type decides, once for every answer, whether it is also read as text: decoding a zip or an image
+                // replaces each sequence that is not UTF-8 with U+FFFD, so a body neither JSON nor text is not. An answer
+                // with no media type is read as text.
                 var mediaType = response.Content.Headers.ContentType?.MediaType;
                 var isJson = mediaType != null && mediaType.EndsWith("json", StringComparison.OrdinalIgnoreCase);
                 var isBinary = mediaType != null && !isJson && !mediaType.StartsWith("text/", StringComparison.OrdinalIgnoreCase);
-                var bytes = isBinary ? await response.Content.ReadAsByteArrayAsync(cancellationToken) : null;
+                var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
                 var text = isBinary ? "" : await response.Content.ReadAsStringAsync(cancellationToken);
-                var hasBody = text.Length > 0 || bytes is { Length: > 0 };
+                var hasBody = bytes.Length > 0;
                 JsonNode? json = null;
                 if (hasBody && isJson)
                 {
@@ -162,7 +166,8 @@ namespace Vion.Cli.Http
                                        etag,
                                        null)
                        {
-                           Bytes = bytes is { Length: > 0 } ? bytes : null,
+                           Body = hasBody ? bytes : null,
+                           IsBinary = isBinary && hasBody,
                            MediaType = mediaType,
                            Reason = response.ReasonPhrase,
                            Headers = headers,

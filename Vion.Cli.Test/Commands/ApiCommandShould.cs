@@ -376,6 +376,26 @@ namespace Vion.Cli.Test.Commands
 
         [TestMethod]
         [TestProperty("spec", "AC-CLI-006.7")]
+        public async Task RefuseIncludeWithOutputFile()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("api", "GET", $"/integrator/{Tool.Tenant}/supportSessions/{Tool.Id}/twincat", "--include", "--output", "bundle.zip"),
+                                          Tool.Token);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode);
+            Assert.IsEmpty(handler.Requests);
+            Assert.AreEqual("error: --include writes the headers with the body on standard output, and --output takes the body alone into a file; pass one of them." +
+                            System.Environment.NewLine,
+                            run.Error);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-006.7")]
         public async Task RefuseIncludeWithWait()
         {
             // Arrange

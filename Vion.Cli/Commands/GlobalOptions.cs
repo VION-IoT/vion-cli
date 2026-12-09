@@ -200,7 +200,7 @@ namespace Vion.Cli.Commands
         public Option<string> Output { get; } = new("--output", "-o")
                                                 {
                                                     Description =
-                                                        "Write a binary answer, such as a zip or an image, to this file; `-` for standard output, its default. Any other answer renders as without it.",
+                                                        "Write a successful answer to this file as it arrived, byte for byte, in place of standard output; `-` for standard output, its default.",
                                                     HelpName = "file|-",
                                                 };
     }

@@ -82,6 +82,12 @@ namespace Vion.Cli.Commands
                 throw new UsageException("--include shows one answer's headers, and --wait renders the outcome of several reads; pass one of them.");
             }
 
+            // --include writes the headers with the body, and a file takes the body as it arrived and nothing else.
+            if (mode.Include && mode.Output is not (null or "-"))
+            {
+                throw new UsageException("--include writes the headers with the body on standard output, and --output takes the body alone into a file; pass one of them.");
+            }
+
             // The raw call is still a call on a known operation when its path matches a template: the dry-run and the
             // irreversible rules hold for it as for the derived command. A path the table does not know is treated by
             // its method — a DELETE is irreversible — and offers no dry run. --no-write-safety keeps the confirmation, which

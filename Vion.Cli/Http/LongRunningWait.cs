@@ -75,7 +75,11 @@ namespace Vion.Cli.Http
                             services.Error.WriteLine($"long-running operation {id} succeeded.");
                         }
 
-                        return current with { Status = 200, Json = handle["result"]?.DeepClone(), Text = null, Replayed = false, OperationLocation = null };
+                        // The body that arrived is the operation's, not its result's: the result has no bytes of its own.
+                        return current with
+                        {
+                            Status = 200, Json = handle["result"]?.DeepClone(), Text = null, Body = null, Replayed = false, OperationLocation = null,
+                        };
                     case "Failed":
                         return Failure(handle);
                     case "Queued" or "Running":
