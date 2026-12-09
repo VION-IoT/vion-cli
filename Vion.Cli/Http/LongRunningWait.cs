@@ -77,9 +77,9 @@ namespace Vion.Cli.Http
 
                         // The body that arrived is the operation's, not its result's: the result has no bytes of its own.
                         return current with
-                        {
-                            Status = 200, Json = handle["result"]?.DeepClone(), Text = null, Body = null, Replayed = false, OperationLocation = null,
-                        };
+                               {
+                                   Status = 200, Json = handle["result"]?.DeepClone(), Text = null, Body = null, Replayed = false, OperationLocation = null,
+                               };
                     case "Failed":
                         return Failure(handle);
                     case "Queued" or "Running":

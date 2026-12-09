@@ -383,7 +383,12 @@ namespace Vion.Cli.Test.Commands
 
             // Act
             var run = await Tool.RunAsync(handler,
-                                          Tool.OnTest("api", "GET", $"/integrator/{Tool.Tenant}/supportSessions/{Tool.Id}/twincat", "--include", "--output", "bundle.zip"),
+                                          Tool.OnTest("api",
+                                                      "GET",
+                                                      $"/integrator/{Tool.Tenant}/supportSessions/{Tool.Id}/twincat",
+                                                      "--include",
+                                                      "--output",
+                                                      "bundle.zip"),
                                           Tool.Token);
 
             // Assert

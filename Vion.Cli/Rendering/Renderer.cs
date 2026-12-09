@@ -342,7 +342,7 @@ namespace Vion.Cli.Rendering
                 get => 25;
             }
 
-            public void SetEncoding(System.Text.Encoding encoding)
+            public void SetEncoding(Encoding encoding)
             {
             }
         }
