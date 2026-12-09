@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
+using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Time.Testing;
 using Vion.Cli.Bus;
@@ -10,23 +11,27 @@ using Vion.Cli.Infrastructure;
 
 namespace Vion.Cli.Test.TestHelpers
 {
-    /// <summary>What one run of the tool produced: the exit code and both streams, whole.</summary>
-    internal sealed record CliRun(int ExitCode, string Out, string Error);
+    /// <summary>
+    ///     What one run of the tool produced: the exit code and both streams, whole; standard output also as the bytes the
+    ///     process wrote, which <see cref="Out" /> is the UTF-8 reading of.
+    /// </summary>
+    internal sealed record CliRun(int ExitCode, string Out, string Error)
+    {
+        public byte[] OutBytes { get; init; } = [];
+    }
 
     internal sealed class FakeConsoleShape : IConsoleShape
     {
-        public FakeConsoleShape(bool isInputTerminal, bool isErrorTerminal)
+        public FakeConsoleShape(bool isInputTerminal, bool isErrorTerminal, bool isOutputTerminal = false)
         {
             IsInputTerminal = isInputTerminal;
             IsErrorTerminal = isErrorTerminal;
+            IsOutputTerminal = isOutputTerminal;
         }
 
         public bool IsInputTerminal { get; }
 
-        public bool IsOutputTerminal
-        {
-            get => false;
-        }
+        public bool IsOutputTerminal { get; }
 
         public bool IsErrorTerminal { get; }
 
@@ -60,25 +65,31 @@ namespace Vion.Cli.Test.TestHelpers
                                                   IBroker? broker = null,
                                                   IReadOnlyList<Channel>? channels = null,
                                                   string? executablePath = null,
-                                                  string? platform = "linux-musl-x64")
+                                                  string? platform = "linux-musl-x64",
+                                                  bool outputTerminal = false)
         {
-            var output = new StringWriter();
+            // Standard output as production composes it: one byte stream under a UTF-8 writer.
+            using var bytes = new MemoryStream();
+            using var output = new StreamWriter(bytes, new UTF8Encoding(false)) { AutoFlush = true };
             var error = new StringWriter();
             var services = new CliServices(handler,
                                            output,
+                                           bytes,
                                            error,
                                            new StringReader(stdin ?? ""),
                                            home ?? Path.Combine(Path.GetTempPath(), "vion-cli-test-unused"),
                                            new Dictionary<string, string?>(environment ?? new Dictionary<string, string?>(), StringComparer.Ordinal),
                                            time ?? new FakeTimeProvider(),
-                                           new FakeConsoleShape(inputTerminal, errorTerminal),
+                                           new FakeConsoleShape(inputTerminal, errorTerminal, outputTerminal),
                                            openBrowser ?? (_ => true),
                                            version,
                                            broker ?? new RecordingBroker(),
                                            executablePath,
                                            platform);
             var exitCode = await VionCli.RunAsync(args, services, operations, channels, cancellationToken);
-            return new CliRun(exitCode, output.ToString(), error.ToString());
+            await output.FlushAsync(System.Threading.CancellationToken.None);
+            var written = bytes.ToArray();
+            return new CliRun(exitCode, Encoding.UTF8.GetString(written), error.ToString()) { OutBytes = written };
         }
 
         /// <summary>
