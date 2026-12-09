@@ -374,6 +374,49 @@ namespace Vion.Cli.Test.Rendering
         }
 
         [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.8")]
+        [DataRow]
+        [DataRow("--output", "-")]
+        public async Task RefuseBinaryAnswerBoundForTerminal(params string[] output)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs(output), Tool.Token, outputTerminal: true);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode, run.Error);
+            Assert.IsEmpty(run.OutBytes);
+            Assert.AreEqual("error: the answer is application/zip, which is not text, and standard output is a terminal; nothing of it was written. " +
+                            $"Pass --output <file>, or redirect standard output to a file or a pipe.{System.Environment.NewLine}",
+                            run.Error);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.9")]
+        [TestProperty("spec", "AC-CLI-003.1")]
+        public async Task RefuseBinaryAnswerAsErrorObjectInJsonModeBesideOutput()
+        {
+            // Arrange
+            using var home = new TemporaryHome();
+            var file = Path.Combine(home.Root, "bundle.zip");
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs("--json", "--output", file), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode, run.Error);
+            var error = JsonNode.Parse(run.Out)!["error"]!;
+            Assert.AreEqual("the answer is application/zip, which --json cannot carry; nothing of it was written. Run without --json, with --output <file> or standard output redirected.",
+                            error["message"]!.GetValue<string>());
+            Assert.AreEqual(2, error["exitCode"]!.GetValue<int>());
+            Assert.IsFalse(File.Exists(file), file);
+            Assert.AreEqual("", run.Error);
+        }
+
+        [TestMethod]
         [TestProperty("spec", "AC-CLI-003.7")]
         public async Task RenderTextAnswerAsTextBesideOutput()
         {

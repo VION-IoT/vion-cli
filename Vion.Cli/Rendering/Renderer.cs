@@ -82,7 +82,14 @@ namespace Vion.Cli.Rendering
 
                 if (response.Bytes is { } bytes)
                 {
-                    WriteBytes(bytes, output, services);
+                    // No JSON document carries bytes, and one written beside the document would break the mode's one
+                    // stream: refused with or without --output, the refusal being the mode's error object.
+                    if (globals.Json)
+                    {
+                        throw new UsageException($"the answer is {response.MediaType}, which --json cannot carry; nothing of it was written. Run without --json, with --output <file> or standard output redirected.");
+                    }
+
+                    WriteBytes(bytes, response.MediaType, output, services);
                     return ExitCodes.Ok;
                 }
 
@@ -127,6 +134,13 @@ namespace Vion.Cli.Rendering
         /// </summary>
         public static int RenderIncluded(ApiResponse response, GlobalValues globals, CliServices services, Operation? operation)
         {
+            // Refused before the status line, so that nothing of the answer is written: its bytes cannot follow text
+            // headers on standard output, and the JSON document has no place for them.
+            if (response.IsSuccess && response.Bytes != null)
+            {
+                throw new UsageException($"--include writes the headers as text with the body, and the answer is {response.MediaType}; nothing of it was written. Run without --include.");
+            }
+
             if (!globals.Json)
             {
                 services.Out.WriteLine($"HTTP {response.Status} {response.Reason}".TrimEnd());
@@ -159,12 +173,19 @@ namespace Vion.Cli.Rendering
         ///     A binary answer as it arrived, to `--output`'s file or to standard output: whatever the writer holds goes
         ///     first, so the bytes are never interleaved with text.
         /// </summary>
-        private static void WriteBytes(byte[] bytes, string? output, CliServices services)
+        private static void WriteBytes(byte[] bytes, string? mediaType, string? output, CliServices services)
         {
             if (output is not (null or "-"))
             {
                 File.WriteAllBytes(output, bytes);
                 return;
+            }
+
+            // A terminal shows bytes as noise, and the bundle a support session hands out holds a private key that
+            // would then sit in its scrollback; curl and gzip refuse the same way.
+            if (services.Console.IsOutputTerminal)
+            {
+                throw new UsageException($"the answer is {mediaType}, which is not text, and standard output is a terminal; nothing of it was written. Pass --output <file>, or redirect standard output to a file or a pipe.");
             }
 
             services.Out.Flush();
