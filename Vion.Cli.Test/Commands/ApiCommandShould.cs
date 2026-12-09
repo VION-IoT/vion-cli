@@ -57,6 +57,22 @@ namespace Vion.Cli.Test.Commands
 
         [TestMethod]
         [TestProperty("spec", "AC-CLI-006.5")]
+        [TestProperty("spec", "AC-CLI-003.7")]
+        public async Task WriteBinaryAnswerByteForByte()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, Tool.OnTest("api", "GET", $"/integrator/{Tool.Tenant}/supportSessions/{Tool.Id}/twincat"), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(RecordingHandler.NotUtf8, run.OutBytes);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-006.5")]
         public async Task RefuseUnknownMethod()
         {
             // Arrange
@@ -320,6 +336,67 @@ namespace Vion.Cli.Test.Commands
             Assert.AreEqual(0, run.ExitCode, run.Error);
             Assert.AreEqual("@1767225600", JsonNode.Parse(run.Out)!["headers"]!["Deprecation"]!.GetValue<string>());
             Assert.AreEqual($"warning: me.identity.get is deprecated, sunset 2027-02-01 — https://api.test.vion.swiss/changelog{System.Environment.NewLine}", run.Error);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-006.7")]
+        public async Task RefuseBinaryAnswerWithInclude()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, Tool.OnTest("api", "GET", $"/integrator/{Tool.Tenant}/supportSessions/{Tool.Id}/twincat", "--include"), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode, run.Error);
+            Assert.IsEmpty(run.OutBytes);
+            Assert.AreEqual("error: --include writes the headers as text with the body, and the answer is application/zip; nothing of it was written. Run without --include." +
+                            System.Environment.NewLine,
+                            run.Error);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-006.7")]
+        [TestProperty("spec", "AC-CLI-003.1")]
+        public async Task RefuseBinaryAnswerAsErrorObjectWithIncludeJson()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, Tool.OnTest("api", "GET", $"/integrator/{Tool.Tenant}/supportSessions/{Tool.Id}/twincat", "--include", "--json"), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode, run.Error);
+            var document = JsonNode.Parse(run.Out)!.AsObject();
+            CollectionAssert.AreEqual(new[] { "error" }, document.Select(member => member.Key).ToList());
+            StringAssert.StartsWith(document["error"]!["message"]!.GetValue<string>(), "--include writes the headers as text with the body");
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-006.7")]
+        public async Task RefuseIncludeWithOutputFile()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("api",
+                                                      "GET",
+                                                      $"/integrator/{Tool.Tenant}/supportSessions/{Tool.Id}/twincat",
+                                                      "--include",
+                                                      "--output",
+                                                      "bundle.zip"),
+                                          Tool.Token);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode);
+            Assert.IsEmpty(handler.Requests);
+            Assert.AreEqual("error: --include writes the headers with the body on standard output, and --output takes the body alone into a file; pass one of them." +
+                            System.Environment.NewLine,
+                            run.Error);
         }
 
         [TestMethod]

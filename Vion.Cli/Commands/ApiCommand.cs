@@ -45,6 +45,7 @@ namespace Vion.Cli.Commands
             command.Arguments.Add(path);
             command.Options.Add(include);
             command.Options.Add(noWriteSafety);
+            command.Options.Add(tree.Answer.Output);
             foreach (var option in tree.Body.ForJson)
             {
                 command.Options.Add(option);
@@ -58,7 +59,7 @@ namespace Vion.Cli.Commands
                                                         () => RunAsync(result.GetValue(method)!,
                                                                        result.GetValue(path)!,
                                                                        tree.Body.Read(result),
-                                                                       new RawMode(result.GetValue(include), result.GetValue(noWriteSafety)),
+                                                                       new RawMode(result.GetValue(include), result.GetValue(noWriteSafety), result.GetValue(tree.Answer.Output)),
                                                                        globals,
                                                                        services,
                                                                        cancellationToken));
@@ -79,6 +80,12 @@ namespace Vion.Cli.Commands
             if (mode.Include && globals.Wait)
             {
                 throw new UsageException("--include shows one answer's headers, and --wait renders the outcome of several reads; pass one of them.");
+            }
+
+            // --include writes the headers with the body, and a file takes the body as it arrived and nothing else.
+            if (mode.Include && mode.Output is not (null or "-"))
+            {
+                throw new UsageException("--include writes the headers with the body on standard output, and --output takes the body alone into a file; pass one of them.");
             }
 
             // The raw call is still a call on a known operation when its path matches a template: the dry-run and the
@@ -156,10 +163,10 @@ namespace Vion.Cli.Commands
                                                              cancellationToken);
             }
 
-            return Renderer.Render(response, globals, services, operation);
+            return Renderer.Render(response, globals, services, operation, mode.Output);
         }
 
-        /// <summary>`--include` and `--no-write-safety`, the two options only the raw call takes.</summary>
-        private sealed record RawMode(bool Include, bool NoWriteSafety);
+        /// <summary>`--include` and `--no-write-safety`, the two options only the raw call takes, and `--output`.</summary>
+        private sealed record RawMode(bool Include, bool NoWriteSafety, string? Output);
     }
 }

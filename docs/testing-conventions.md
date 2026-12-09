@@ -19,7 +19,8 @@ no static state a test must reset. The seams, and what each stands in for:
 | seam | production | a test |
 | --- | --- | --- |
 | `HttpMessageHandler` | the socket handler | `RecordingHandler`: answers canned bodies by method and path, records every request sent (method, URL, headers, body) |
-| `Out`, `Error`, `In` (`TextWriter`, `TextWriter`, `TextReader`) | the console streams, UTF-8 | `StringWriter`s and a `StringReader`; a test reads the whole stream, never a line count |
+| `Out`, `Error`, `In` (`TextWriter`, `TextWriter`, `TextReader`) | the console streams, UTF-8 | a UTF-8 `StreamWriter` over `OutStream`, a `StringWriter` and a `StringReader`; a test reads the whole stream, never a line count |
+| `OutStream` (`Stream`) | standard output, the stream `Out` writes to | a `MemoryStream`, read whole as `CliRun.OutBytes`: an answer written as bytes is asserted there |
 | `HomeDirectory` | `VION_HOME`, else the user profile | a temporary directory, deleted in cleanup — no test reads or writes the developer's `~/.vion` |
 | `Environment` (`IReadOnlyDictionary<string, string?>`) | the process environment | a dictionary; `VION_ENV`, `VION_CLIENT_ID`, … are set per test, never through `Environment.SetEnvironmentVariable` |
 | `TimeProvider` | `TimeProvider.System` | `FakeTimeProvider` (Microsoft.Extensions.TimeProvider.Testing) — expiry, the daily check, the device-code interval |

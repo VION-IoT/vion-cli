@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Spectre.Console;
@@ -17,7 +19,9 @@ namespace Vion.Cli.Rendering
     /// <summary>
     ///     How an answer reaches the user. JSON mode: exactly one document on standard output, the body or an error
     ///     object. Table mode: a list as rows, any other object as key–value pairs, through Spectre; errors and notices on
-    ///     standard error. The same two paths for every command, so a rule that holds for one holds for all.
+    ///     standard error. The same two paths for every command, so a rule that holds for one holds for all. An answer
+    ///     neither JSON nor text is in neither mode: its bytes go unchanged to standard output. A file `--output` names
+    ///     takes any successful answer as it arrived, in place of either mode.
     /// </summary>
     internal static class Renderer
     {
@@ -52,7 +56,11 @@ namespace Vion.Cli.Rendering
             services.Error.WriteLine($"warning: {operation} is deprecated{(sunset != null ? $", sunset {sunset}" : "")}{(changelog != null ? $" — {changelog}" : "")}");
         }
 
-        public static int Render(ApiResponse response, GlobalValues globals, CliServices services, Operation? operation)
+        /// <summary>
+        ///     <paramref name="output" /> is `--output`: the file a successful answer is written to as it arrived, or `-` or
+        ///     none for standard output.
+        /// </summary>
+        public static int Render(ApiResponse response, GlobalValues globals, CliServices services, Operation? operation, string? output = null)
         {
             if (response.Replayed)
             {
@@ -73,6 +81,29 @@ namespace Vion.Cli.Rendering
                 if (response.Json is JsonObject envelope && envelope["nextCursor"] is JsonValue cursor && cursor.TryGetValue<string>(out var next) && !string.IsNullOrEmpty(next))
                 {
                     services.Error.WriteLine($"next cursor: {next} (pass it as --cursor)");
+                }
+
+                // A file takes the answer as it arrived, whatever its media type: a table, a re-indented document or
+                // a re-encoded text would each change it. Standard output then holds none of it, under --json too. A
+                // waited operation's result arrived inside the operation's body, so it is written as JSON instead.
+                if (output is not (null or "-"))
+                {
+                    File.WriteAllBytes(output, response.Body ?? (response.Json is { } result ? Encoding.UTF8.GetBytes(Json(result)) : []));
+                    return ExitCodes.Ok;
+                }
+
+                if (response is { IsBinary: true, Body: { } bytes })
+                {
+                    // A JSON document cannot hold the bytes, and bytes beside it would leave standard output more than
+                    // one document, so the answer is refused as the mode's error object.
+                    if (globals.Json)
+                    {
+                        throw new UsageException($"the answer is {response.MediaType}, which --json cannot carry; nothing of it was written. " +
+                                                 "Run without --json, with --output <file> or standard output redirected.");
+                    }
+
+                    WriteBytes(bytes, response.MediaType, services);
+                    return ExitCodes.Ok;
                 }
 
                 var body = Fields.Project(response.Json, globals.Fields);
@@ -116,6 +147,14 @@ namespace Vion.Cli.Rendering
         /// </summary>
         public static int RenderIncluded(ApiResponse response, GlobalValues globals, CliServices services, Operation? operation)
         {
+            // Refused before the status line, so that nothing of the answer is written: its bytes cannot follow text
+            // headers on standard output, and the JSON document has no place for them.
+            if (response is { IsSuccess: true, IsBinary: true })
+            {
+                throw new UsageException($"--include writes the headers as text with the body, and the answer is {response.MediaType}; nothing of it was written. " +
+                                         "Run without --include.");
+            }
+
             if (!globals.Json)
             {
                 services.Out.WriteLine($"HTTP {response.Status} {response.Reason}".TrimEnd());
@@ -196,6 +235,25 @@ namespace Vion.Cli.Rendering
         }
 
         /// <summary>
+        ///     A binary answer as it arrived, to standard output: whatever the writer holds goes first, so the bytes are never
+        ///     interleaved with text.
+        /// </summary>
+        private static void WriteBytes(byte[] bytes, string? mediaType, CliServices services)
+        {
+            // A terminal shows the bytes as noise and keeps them in its scrollback, where a bundle's private key does
+            // not belong. curl and gzip refuse the same way.
+            if (services.Console.IsOutputTerminal)
+            {
+                throw new UsageException($"the answer is {mediaType}, which is not text, and standard output is a terminal; nothing of it was written. " +
+                                         "Pass --output <file>, or redirect standard output to a file or a pipe.");
+            }
+
+            services.Out.Flush();
+            services.OutStream.Write(bytes);
+            services.OutStream.Flush();
+        }
+
+        /// <summary>
         ///     The columns are the fields asked for, else every scalar member of any row in first-seen order; `meta` is an
         ///     object and so never one.
         /// </summary>
@@ -264,7 +322,7 @@ namespace Vion.Cli.Rendering
                 _services = services;
             }
 
-            public System.IO.TextWriter Writer
+            public TextWriter Writer
             {
                 get => _services.Out;
             }
@@ -284,7 +342,7 @@ namespace Vion.Cli.Rendering
                 get => 25;
             }
 
-            public void SetEncoding(System.Text.Encoding encoding)
+            public void SetEncoding(Encoding encoding)
             {
             }
         }

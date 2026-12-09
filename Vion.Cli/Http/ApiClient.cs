@@ -12,8 +12,8 @@ using Vion.Cli.Infrastructure;
 namespace Vion.Cli.Http
 {
     /// <summary>
-    ///     What came back: the status, the body as JSON where it was JSON, the text otherwise, and the headers the tool
-    ///     reads.
+    ///     What came back: the status, the body as JSON where it was JSON, as bytes where it was neither JSON nor text, the
+    ///     text otherwise, and the headers the tool reads.
     /// </summary>
     internal sealed record ApiResponse(
         int Status,
@@ -25,6 +25,18 @@ namespace Vion.Cli.Http
         string? ETag,
         string? NextCursorHint)
     {
+        /// <summary>The body as it arrived, whatever its media type: what `--output`'s file receives.</summary>
+        public byte[]? Body { get; init; }
+
+        /// <summary>
+        ///     Whether the media type is neither `text/*` nor JSON — a zip, an image — so that the body has no rendering
+        ///     and is written unchanged; <see cref="Text" /> and <see cref="Json" /> are null then.
+        /// </summary>
+        public bool IsBinary { get; init; }
+
+        /// <summary>The media type of the body, without its parameters, as the host sent it.</summary>
+        public string? MediaType { get; init; }
+
         /// <summary>The status line's reason phrase, as the host sent it.</summary>
         public string? Reason { get; init; }
 
@@ -112,10 +124,17 @@ namespace Vion.Cli.Http
                     }
                 }
 
-                var text = await response.Content.ReadAsStringAsync(cancellationToken);
-                var hasBody = text.Length > 0;
+                // Every body is kept as the bytes it arrived as, which is what a file named by --output receives. The
+                // media type decides, once for every answer, whether it is also read as text: decoding a zip or an image
+                // replaces each sequence that is not UTF-8 with U+FFFD, so a body neither JSON nor text is not. An answer
+                // with no media type is read as text.
+                var mediaType = response.Content.Headers.ContentType?.MediaType;
+                var isJson = mediaType != null && mediaType.EndsWith("json", StringComparison.OrdinalIgnoreCase);
+                var isBinary = mediaType != null && !isJson && !mediaType.StartsWith("text/", StringComparison.OrdinalIgnoreCase);
+                var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+                var text = isBinary ? "" : await response.Content.ReadAsStringAsync(cancellationToken);
+                var hasBody = bytes.Length > 0;
                 JsonNode? json = null;
-                var isJson = response.Content.Headers.ContentType?.MediaType is { } mediaType && mediaType.EndsWith("json", StringComparison.OrdinalIgnoreCase);
                 if (hasBody && isJson)
                 {
                     try
@@ -140,13 +159,16 @@ namespace Vion.Cli.Http
                 var retryAfter = response.Headers.RetryAfter is { } retry ? retry.Delta ?? retry.Date - _services.Time.GetUtcNow() : null;
                 return new ApiResponse((int)response.StatusCode,
                                        json,
-                                       json == null && hasBody ? text : null,
+                                       json == null && text.Length > 0 ? text : null,
                                        hasBody,
                                        replayed,
                                        wwwAuthenticate,
                                        etag,
                                        null)
                        {
+                           Body = hasBody ? bytes : null,
+                           IsBinary = isBinary && hasBody,
+                           MediaType = mediaType,
                            Reason = response.ReasonPhrase,
                            Headers = headers,
                            OperationLocation = location,

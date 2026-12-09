@@ -29,6 +29,10 @@ namespace Vion.Cli.Infrastructure
     ///     test from fakes. There is no container and no static state behind it; a test that needs something these do not
     ///     give has found a missing seam.
     /// </summary>
+    /// <param name="OutStream">
+    ///     The stream <paramref name="Out" /> writes to: standard output as bytes, for an answer that is neither JSON nor
+    ///     text and is written unchanged.
+    /// </param>
     /// <param name="ExecutablePath">
     ///     The running binary's full path, which the install record is checked against; none when the
     ///     process cannot tell.
@@ -40,6 +44,7 @@ namespace Vion.Cli.Infrastructure
     internal sealed record CliServices(
         HttpMessageHandler Handler,
         TextWriter Out,
+        Stream OutStream,
         TextWriter Error,
         TextReader In,
         string HomeDirectory,
@@ -70,8 +75,10 @@ namespace Vion.Cli.Infrastructure
 
             // The handler and the streams live as long as the process; nothing outlives them to dispose them.
 #pragma warning disable CA2000
+            var output = System.Console.OpenStandardOutput();
             return new CliServices(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(2) },
-                                   new StreamWriter(System.Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true },
+                                   new StreamWriter(output, new UTF8Encoding(false)) { AutoFlush = true },
+                                   output,
                                    new StreamWriter(System.Console.OpenStandardError(), new UTF8Encoding(false)) { AutoFlush = true },
                                    new StreamReader(System.Console.OpenStandardInput(), new UTF8Encoding(false)),
                                    home,

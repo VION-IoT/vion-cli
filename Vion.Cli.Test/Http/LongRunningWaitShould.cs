@@ -159,6 +159,30 @@ namespace Vion.Cli.Test.Http
         }
 
         [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.10")]
+        public async Task WriteResultToOutputFileWhenSucceeded()
+        {
+            // Arrange
+            using var home = new TemporaryHome();
+            var file = System.IO.Path.Combine(home.Root, "result.json");
+            var time = new FakeTimeProvider();
+            var answers = new Queue<HttpResponseMessage>([
+                Answer(202, State("Queued"), Location, null),
+                Answer(200, State("Succeeded", """{ "id": "gateway-row", "name": "bench" }"""), null, null),
+            ]);
+            using var handler = new RecordingHandler(_ => answers.Dequeue());
+
+            // Act
+            var run = await Tool.RunAdvancingAsync(time, () => Tool.RunAsync(handler, Tool.OnTest([.. Start, "--wait", "--output", file]), Tool.Token, time: time));
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            Assert.IsTrue(JsonNode.DeepEquals(JsonNode.Parse("""{ "id": "gateway-row", "name": "bench" }"""), JsonNode.Parse(System.IO.File.ReadAllText(file))),
+                          System.IO.File.ReadAllText(file));
+            Assert.IsEmpty(run.OutBytes);
+        }
+
+        [TestMethod]
         [TestProperty("spec", "AC-CLI-008.2")]
         public async Task RenderPreviewOfDryRunWithoutPolling()
         {

@@ -18,9 +18,11 @@ namespace Vion.Cli.Test.Derive
             // Arrange
             var globals = new GlobalOptions();
             var body = new BodyOptions();
+            var answer = new AnswerOptions();
             var defined = globals.All
                                  .Select(o => o.Name.TrimStart('-'))
                                  .Concat(body.ForJson.Concat(body.ForMultipart).Select(o => o.Name.TrimStart('-')))
+                                 .Append(answer.Output.Name.TrimStart('-'))
                                  .Concat(["help", "version"])
                                  .Distinct()
                                  .OrderBy(n => n, System.StringComparer.Ordinal)

@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -331,6 +332,183 @@ namespace Vion.Cli.Test.Rendering
             // Assert
             StringAssert.Contains(run.Error, "next cursor: abc");
             Assert.IsFalse(run.Out.Contains("next cursor", System.StringComparison.Ordinal), run.Out);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.7")]
+        [DataRow("application/zip")]
+        [DataRow("image/png")]
+        public async Task WriteBinaryAnswerByteForByteToStandardOutput(string mediaType)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, mediaType);
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs(), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(RecordingHandler.NotUtf8, run.OutBytes);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.7")]
+        [DataRow("--output", "application/zip")]
+        [DataRow("-o", "image/png")]
+        public async Task WriteBinaryAnswerByteForByteToStandardOutputWhenOutputIsDash(string option, string mediaType)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, mediaType);
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs(option, "-"), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(RecordingHandler.NotUtf8, run.OutBytes);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.10")]
+        [DataRow("--output")]
+        [DataRow("-o")]
+        public async Task WriteBinaryAnswerByteForByteToOutputFileOnTerminal(string option)
+        {
+            // Arrange
+            using var home = new TemporaryHome();
+            var file = Path.Combine(home.Root, "bundle.zip");
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs(option, file), Tool.Token, outputTerminal: true);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(RecordingHandler.NotUtf8, File.ReadAllBytes(file));
+            Assert.IsEmpty(run.OutBytes);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.9")]
+        [TestProperty("spec", "AC-CLI-003.1")]
+        public async Task RefuseBinaryAnswerAsErrorObjectInJsonMode()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs("--json"), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode, run.Error);
+            var error = JsonNode.Parse(run.Out)!["error"]!;
+            Assert.AreEqual("the answer is application/zip, which --json cannot carry; nothing of it was written. Run without --json, with --output <file> or standard output redirected.",
+                            error["message"]!.GetValue<string>());
+            Assert.AreEqual(2, error["exitCode"]!.GetValue<int>());
+            Assert.AreEqual("", run.Error);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.8")]
+        [DataRow("application/zip")]
+        [DataRow("image/png")]
+        public async Task RefuseBinaryAnswerBoundForTerminal(string mediaType)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, mediaType);
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs(), Tool.Token, outputTerminal: true);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode, run.Error);
+            Assert.IsEmpty(run.OutBytes);
+            Assert.AreEqual($"error: the answer is {mediaType}, which is not text, and standard output is a terminal; nothing of it was written. " +
+                            $"Pass --output <file>, or redirect standard output to a file or a pipe.{System.Environment.NewLine}",
+                            run.Error);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.8")]
+        [DataRow("--output")]
+        [DataRow("-o")]
+        public async Task RefuseBinaryAnswerBoundForTerminalWhenOutputIsDash(string option)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs(option, "-"), Tool.Token, outputTerminal: true);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode, run.Error);
+            Assert.IsEmpty(run.OutBytes);
+            StringAssert.StartsWith(run.Error, "error: the answer is application/zip, which is not text, and standard output is a terminal;");
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.10")]
+        [DataRow("text/csv", "\uFEFFkey,de\nsize,Größe")]
+        [DataRow("application/json", """{"items":[{"id":"a","name":"Größe"}]}""")]
+        public async Task WriteAnswerToOutputFileAsItArrived(string mediaType, string body)
+        {
+            // Arrange
+            using var home = new TemporaryHome();
+            var file = Path.Combine(home.Root, "answer");
+            var bytes = new UTF8Encoding(false).GetBytes(body);
+            using var handler = RecordingHandler.Bytes(200, bytes, mediaType);
+
+            // Act
+            var run = await Tool.RunAsync(handler, ListArgs("--output", file), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(bytes, File.ReadAllBytes(file));
+            Assert.IsEmpty(run.OutBytes);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.10")]
+        [TestProperty("spec", "AC-CLI-003.1")]
+        public async Task WriteAnswerToOutputFileAndNothingToStandardOutputInJsonMode()
+        {
+            // Arrange
+            using var home = new TemporaryHome();
+            var file = Path.Combine(home.Root, "bundle.zip");
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs("--json", "--output", file), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(RecordingHandler.NotUtf8, File.ReadAllBytes(file));
+            Assert.IsEmpty(run.OutBytes);
+            Assert.AreEqual("", run.Error);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.11")]
+        public async Task ReportErrorAndLeaveOutputFileAsItWas()
+        {
+            // Arrange
+            using var home = new TemporaryHome();
+            var file = home.Write("bundle.zip", "an earlier bundle");
+            using var handler = RecordingHandler.Json(409, """{ "statusCode": "Conflict", "message": "The session is not Active." }""");
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs("--output", file), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(1, run.ExitCode);
+            StringAssert.Contains(run.Error, "The session is not Active.");
+            Assert.AreEqual("an earlier bundle", File.ReadAllText(file));
+            Assert.IsEmpty(run.OutBytes);
+        }
+
+        private static string[] BundleArgs(params string[] extra)
+        {
+            return Tool.OnTest(["integrator", "twincat-connection", "get", "--integrator", Tool.Tenant, "--support-session-id", Tool.Id, .. extra]);
         }
 
         private static string[] ListArgs(params string[] extra)
