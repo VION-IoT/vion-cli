@@ -82,11 +82,13 @@ namespace Vion.Cli.Rendering
 
                 if (response.Bytes is { } bytes)
                 {
-                    // No JSON document carries bytes, and one written beside the document would break the mode's one
-                    // stream: refused with or without --output, the refusal being the mode's error object.
+                    // A JSON document cannot hold the bytes, and bytes beside it would leave standard output more than
+                    // one document. With --output the file would take the body and standard output would hold none, so
+                    // the answer is refused either way, as the mode's error object.
                     if (globals.Json)
                     {
-                        throw new UsageException($"the answer is {response.MediaType}, which --json cannot carry; nothing of it was written. Run without --json, with --output <file> or standard output redirected.");
+                        throw new UsageException($"the answer is {response.MediaType}, which --json cannot carry; nothing of it was written. " +
+                                                 "Run without --json, with --output <file> or standard output redirected.");
                     }
 
                     WriteBytes(bytes, response.MediaType, output, services);
@@ -138,7 +140,8 @@ namespace Vion.Cli.Rendering
             // headers on standard output, and the JSON document has no place for them.
             if (response.IsSuccess && response.Bytes != null)
             {
-                throw new UsageException($"--include writes the headers as text with the body, and the answer is {response.MediaType}; nothing of it was written. Run without --include.");
+                throw new UsageException($"--include writes the headers as text with the body, and the answer is {response.MediaType}; nothing of it was written. " +
+                                         "Run without --include.");
             }
 
             if (!globals.Json)
@@ -181,11 +184,12 @@ namespace Vion.Cli.Rendering
                 return;
             }
 
-            // A terminal shows bytes as noise, and the bundle a support session hands out holds a private key that
-            // would then sit in its scrollback; curl and gzip refuse the same way.
+            // A terminal shows the bytes as noise and keeps them in its scrollback, where a bundle's private key does
+            // not belong. curl and gzip refuse the same way.
             if (services.Console.IsOutputTerminal)
             {
-                throw new UsageException($"the answer is {mediaType}, which is not text, and standard output is a terminal; nothing of it was written. Pass --output <file>, or redirect standard output to a file or a pipe.");
+                throw new UsageException($"the answer is {mediaType}, which is not text, and standard output is a terminal; nothing of it was written. " +
+                                         "Pass --output <file>, or redirect standard output to a file or a pipe.");
             }
 
             services.Out.Flush();

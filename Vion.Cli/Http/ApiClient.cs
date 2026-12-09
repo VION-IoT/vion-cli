@@ -121,9 +121,9 @@ namespace Vion.Cli.Http
                     }
                 }
 
-                // The media type decides how the body is read, once for every answer: a body neither JSON nor text is
-                // kept as the bytes it arrived as, since decoding it as text replaces every byte that is not UTF-8.
-                // An answer with no media type is read as text, as the host's plain answers are.
+                // The media type decides how the body is read, once for every answer. Decoding a zip or an image as text
+                // replaces each sequence that is not UTF-8 with U+FFFD, so a body neither JSON nor text is kept as the
+                // bytes it arrived as. An answer with no media type is read as text.
                 var mediaType = response.Content.Headers.ContentType?.MediaType;
                 var isJson = mediaType != null && mediaType.EndsWith("json", StringComparison.OrdinalIgnoreCase);
                 var isBinary = mediaType != null && !isJson && !mediaType.StartsWith("text/", StringComparison.OrdinalIgnoreCase);
