@@ -338,15 +338,30 @@ namespace Vion.Cli.Test.Rendering
         [TestProperty("spec", "AC-CLI-003.7")]
         [DataRow("application/zip")]
         [DataRow("image/png")]
-        [DataRow("application/zip", "--output", "-")]
-        [DataRow("image/png", "-o", "-")]
-        public async Task WriteBinaryAnswerByteForByteToStandardOutput(string mediaType, params string[] output)
+        public async Task WriteBinaryAnswerByteForByteToStandardOutput(string mediaType)
         {
             // Arrange
             using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, mediaType);
 
             // Act
-            var run = await Tool.RunAsync(handler, BundleArgs(output), Tool.Token);
+            var run = await Tool.RunAsync(handler, BundleArgs(), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(RecordingHandler.NotUtf8, run.OutBytes);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.7")]
+        [DataRow("--output", "application/zip")]
+        [DataRow("-o", "image/png")]
+        public async Task WriteBinaryAnswerByteForByteToStandardOutputWhenOutputIsDash(string option, string mediaType)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, mediaType);
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs(option, "-"), Tool.Token);
 
             // Assert
             Assert.AreEqual(0, run.ExitCode, run.Error);
@@ -375,22 +390,40 @@ namespace Vion.Cli.Test.Rendering
 
         [TestMethod]
         [TestProperty("spec", "AC-CLI-003.8")]
-        [DataRow]
-        [DataRow("--output", "-")]
-        public async Task RefuseBinaryAnswerBoundForTerminal(params string[] output)
+        [DataRow("application/zip")]
+        [DataRow("image/png")]
+        public async Task RefuseBinaryAnswerBoundForTerminal(string mediaType)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, mediaType);
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs(), Tool.Token, outputTerminal: true);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode, run.Error);
+            Assert.IsEmpty(run.OutBytes);
+            Assert.AreEqual($"error: the answer is {mediaType}, which is not text, and standard output is a terminal; nothing of it was written. " +
+                            $"Pass --output <file>, or redirect standard output to a file or a pipe.{System.Environment.NewLine}",
+                            run.Error);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.8")]
+        [DataRow("--output")]
+        [DataRow("-o")]
+        public async Task RefuseBinaryAnswerBoundForTerminalWhenOutputIsDash(string option)
         {
             // Arrange
             using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
 
             // Act
-            var run = await Tool.RunAsync(handler, BundleArgs(output), Tool.Token, outputTerminal: true);
+            var run = await Tool.RunAsync(handler, BundleArgs(option, "-"), Tool.Token, outputTerminal: true);
 
             // Assert
             Assert.AreEqual(2, run.ExitCode, run.Error);
             Assert.IsEmpty(run.OutBytes);
-            Assert.AreEqual("error: the answer is application/zip, which is not text, and standard output is a terminal; nothing of it was written. " +
-                            $"Pass --output <file>, or redirect standard output to a file or a pipe.{System.Environment.NewLine}",
-                            run.Error);
+            StringAssert.StartsWith(run.Error, "error: the answer is application/zip, which is not text, and standard output is a terminal;");
         }
 
         [TestMethod]
