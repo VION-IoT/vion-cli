@@ -18,7 +18,8 @@ namespace Vion.Cli.Rendering
     /// <summary>
     ///     How an answer reaches the user. JSON mode: exactly one document on standard output, the body or an error
     ///     object. Table mode: a list as rows, any other object as key–value pairs, through Spectre; errors and notices on
-    ///     standard error. The same two paths for every command, so a rule that holds for one holds for all.
+    ///     standard error. The same two paths for every command, so a rule that holds for one holds for all. An answer
+    ///     neither JSON nor text is in neither mode: its bytes go unchanged to standard output or to `--output`'s file.
     /// </summary>
     internal static class Renderer
     {
