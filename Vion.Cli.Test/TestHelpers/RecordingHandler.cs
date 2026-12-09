@@ -15,6 +15,12 @@ namespace Vion.Cli.Test.TestHelpers
     /// <summary>Stands in for the API: answers what the test arranged, records every request, never touches the network.</summary>
     internal sealed class RecordingHandler : HttpMessageHandler
     {
+        /// <summary>
+        ///     A zip's signature, then bytes that are not UTF-8 — lone continuation bytes, a broken sequence, a NUL, a line end —
+        ///     so that an answer read as text comes back changed, not only by a line end.
+        /// </summary>
+        public static readonly byte[] NotUtf8 = [0x50, 0x4B, 0x03, 0x04, 0x80, 0xFF, 0xC3, 0x28, 0xE2, 0x82, 0x00, 0x0D, 0x0A, 0xFE];
+
         private readonly Func<HttpRequestMessage, HttpResponseMessage> _respond;
 
         public List<RecordedRequest> Requests { get; } = [];
@@ -32,6 +38,17 @@ namespace Vion.Cli.Test.TestHelpers
                                             var response = Response(status, json);
                                             configure?.Invoke(response);
                                             return response;
+                                        });
+        }
+
+        /// <summary>A handler answering every request with one body of bytes in the media type given, as a zip or an image is served.</summary>
+        public static RecordingHandler Bytes(int status, byte[] body, string mediaType)
+        {
+            return new RecordingHandler(_ =>
+                                        {
+                                            var content = new ByteArrayContent(body);
+                                            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(mediaType);
+                                            return new HttpResponseMessage((HttpStatusCode)status) { Content = content };
                                         });
         }
 

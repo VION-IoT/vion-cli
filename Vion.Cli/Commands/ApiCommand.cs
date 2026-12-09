@@ -45,6 +45,7 @@ namespace Vion.Cli.Commands
             command.Arguments.Add(path);
             command.Options.Add(include);
             command.Options.Add(noWriteSafety);
+            command.Options.Add(tree.Answer.Output);
             foreach (var option in tree.Body.ForJson)
             {
                 command.Options.Add(option);
@@ -58,7 +59,7 @@ namespace Vion.Cli.Commands
                                                         () => RunAsync(result.GetValue(method)!,
                                                                        result.GetValue(path)!,
                                                                        tree.Body.Read(result),
-                                                                       new RawMode(result.GetValue(include), result.GetValue(noWriteSafety)),
+                                                                       new RawMode(result.GetValue(include), result.GetValue(noWriteSafety), result.GetValue(tree.Answer.Output)),
                                                                        globals,
                                                                        services,
                                                                        cancellationToken));
@@ -156,10 +157,10 @@ namespace Vion.Cli.Commands
                                                              cancellationToken);
             }
 
-            return Renderer.Render(response, globals, services, operation);
+            return Renderer.Render(response, globals, services, operation, mode.Output);
         }
 
-        /// <summary>`--include` and `--no-write-safety`, the two options only the raw call takes.</summary>
-        private sealed record RawMode(bool Include, bool NoWriteSafety);
+        /// <summary>`--include` and `--no-write-safety`, the two options only the raw call takes, and `--output`.</summary>
+        private sealed record RawMode(bool Include, bool NoWriteSafety, string? Output);
     }
 }

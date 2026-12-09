@@ -158,7 +158,7 @@ namespace Vion.Cli.Commands
                                                              cancellationToken);
             }
 
-            return Renderer.Render(response, globals, services, operation);
+            return Renderer.Render(response, globals, services, operation, result.GetValue(tree.Answer.Output));
         }
 
         private static IReadOnlyList<string>? ValuesOf(Parameter parameter, IReadOnlyList<BoundParameter> bound, ParseResult result, GlobalValues globals, ResolvedContext context)

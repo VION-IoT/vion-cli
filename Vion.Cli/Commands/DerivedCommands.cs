@@ -122,6 +122,7 @@ namespace Vion.Cli.Commands
                 }
             }
 
+            command.Options.Add(tree.Answer.Output);
             command.SetAction((result, cancellationToken) => OperationInvoker.InvokeAsync(operation,
                                                                                           bound,
                                                                                           result,

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -52,7 +53,11 @@ namespace Vion.Cli.Rendering
             services.Error.WriteLine($"warning: {operation} is deprecated{(sunset != null ? $", sunset {sunset}" : "")}{(changelog != null ? $" — {changelog}" : "")}");
         }
 
-        public static int Render(ApiResponse response, GlobalValues globals, CliServices services, Operation? operation)
+        /// <summary>
+        ///     <paramref name="output" /> is `--output`: the file a binary answer is written to, or `-` or none for standard
+        ///     output.
+        /// </summary>
+        public static int Render(ApiResponse response, GlobalValues globals, CliServices services, Operation? operation, string? output = null)
         {
             if (response.Replayed)
             {
@@ -73,6 +78,12 @@ namespace Vion.Cli.Rendering
                 if (response.Json is JsonObject envelope && envelope["nextCursor"] is JsonValue cursor && cursor.TryGetValue<string>(out var next) && !string.IsNullOrEmpty(next))
                 {
                     services.Error.WriteLine($"next cursor: {next} (pass it as --cursor)");
+                }
+
+                if (response.Bytes is { } bytes)
+                {
+                    WriteBytes(bytes, output, services);
+                    return ExitCodes.Ok;
                 }
 
                 var body = Fields.Project(response.Json, globals.Fields);
@@ -142,6 +153,23 @@ namespace Vion.Cli.Rendering
             var body = response.Json != null ? Fields.Project(response.Json, globals.Fields) : response.Text != null ? JsonValue.Create(response.Text) : null;
             WriteJson(new JsonObject { ["status"] = response.Status, ["headers"] = headers, ["body"] = body }, services);
             return response.IsSuccess ? ExitCodes.Ok : ExitCodes.Failure;
+        }
+
+        /// <summary>
+        ///     A binary answer as it arrived, to `--output`'s file or to standard output: whatever the writer holds goes
+        ///     first, so the bytes are never interleaved with text.
+        /// </summary>
+        private static void WriteBytes(byte[] bytes, string? output, CliServices services)
+        {
+            if (output is not (null or "-"))
+            {
+                File.WriteAllBytes(output, bytes);
+                return;
+            }
+
+            services.Out.Flush();
+            services.OutStream.Write(bytes);
+            services.OutStream.Flush();
         }
 
         public static void WriteJson(JsonNode? node, CliServices services)

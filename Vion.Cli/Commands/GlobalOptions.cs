@@ -192,6 +192,20 @@ namespace Vion.Cli.Commands
     }
 
     /// <summary>
+    ///     The options about where an answer goes, added to each derived command and to `api`, the commands that render
+    ///     an answer of the API.
+    /// </summary>
+    internal sealed class AnswerOptions
+    {
+        public Option<string> Output { get; } = new("--output", "-o")
+                                                {
+                                                    Description =
+                                                        "Write a binary answer, such as a zip or an image, to this file; `-` for standard output, its default. Any other answer renders as without it.",
+                                                    HelpName = "file|-",
+                                                };
+    }
+
+    /// <summary>
     ///     The body options, added to each command that takes a body and to `api`; `--file` only where the body is
     ///     multipart, and there `-F` its own instance, whose help says a part is never typed.
     /// </summary>

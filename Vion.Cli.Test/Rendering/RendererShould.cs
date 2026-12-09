@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -331,6 +332,69 @@ namespace Vion.Cli.Test.Rendering
             // Assert
             StringAssert.Contains(run.Error, "next cursor: abc");
             Assert.IsFalse(run.Out.Contains("next cursor", System.StringComparison.Ordinal), run.Out);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.7")]
+        [DataRow("application/zip")]
+        [DataRow("image/png")]
+        [DataRow("application/zip", "--output", "-")]
+        [DataRow("image/png", "-o", "-")]
+        public async Task WriteBinaryAnswerByteForByteToStandardOutput(string mediaType, params string[] output)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, mediaType);
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs(output), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(RecordingHandler.NotUtf8, run.OutBytes);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.7")]
+        [DataRow("--output")]
+        [DataRow("-o")]
+        public async Task WriteBinaryAnswerByteForByteToOutputFileOnTerminal(string option)
+        {
+            // Arrange
+            using var home = new TemporaryHome();
+            var file = Path.Combine(home.Root, "bundle.zip");
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, BundleArgs(option, file), Tool.Token, outputTerminal: true);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(RecordingHandler.NotUtf8, File.ReadAllBytes(file));
+            Assert.IsEmpty(run.OutBytes);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.7")]
+        public async Task RenderTextAnswerAsTextBesideOutput()
+        {
+            // Arrange
+            using var home = new TemporaryHome();
+            var file = Path.Combine(home.Root, "translations.csv");
+            using var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+                                                          { Content = new StringContent("key,de\nsize,Größe", new UTF8Encoding(false), "text/csv") });
+
+            // Act
+            var run = await Tool.RunAsync(handler, ListArgs("--output", file), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            Assert.AreEqual($"key,de\nsize,Größe{System.Environment.NewLine}", run.Out);
+            Assert.IsFalse(File.Exists(file), file);
+        }
+
+        private static string[] BundleArgs(params string[] extra)
+        {
+            return Tool.OnTest(["integrator", "twincat-connection", "get", "--integrator", Tool.Tenant, "--support-session-id", Tool.Id, .. extra]);
         }
 
         private static string[] ListArgs(params string[] extra)

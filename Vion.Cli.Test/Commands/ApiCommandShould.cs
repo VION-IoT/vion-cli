@@ -57,6 +57,22 @@ namespace Vion.Cli.Test.Commands
 
         [TestMethod]
         [TestProperty("spec", "AC-CLI-006.5")]
+        [TestProperty("spec", "AC-CLI-003.7")]
+        public async Task WriteBinaryAnswerByteForByte()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Bytes(200, RecordingHandler.NotUtf8, "application/zip");
+
+            // Act
+            var run = await Tool.RunAsync(handler, Tool.OnTest("api", "GET", $"/integrator/{Tool.Tenant}/supportSessions/{Tool.Id}/twincat"), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(RecordingHandler.NotUtf8, run.OutBytes);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-006.5")]
         public async Task RefuseUnknownMethod()
         {
             // Arrange
