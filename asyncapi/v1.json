@@ -1603,6 +1603,15 @@
           },
           "measuringPointIdentifier": {
             "type": "string"
+          },
+          "path": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -1611,7 +1620,8 @@
           "edgeGatewayId",
           "serviceProviderIdentifier",
           "serviceIdentifier",
-          "measuringPointIdentifier"
+          "measuringPointIdentifier",
+          "path"
         ],
         "type": "object"
       },
@@ -1635,6 +1645,15 @@
           },
           "propertyIdentifier": {
             "type": "string"
+          },
+          "path": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -1643,7 +1662,8 @@
           "edgeGatewayId",
           "serviceProviderIdentifier",
           "serviceIdentifier",
-          "propertyIdentifier"
+          "propertyIdentifier",
+          "path"
         ],
         "type": "object"
       },

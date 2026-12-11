@@ -79,66 +79,67 @@ Options:
                             then exits 3.
 
 Commands:
-  widget-definition               The widget definition operations.
-  white-label-theme               The white label theme operations.
-  system-health                   The system health operations.
-  system-event                    The system event operations.
-  support-grant                   The support grant operations.
-  support-session                 The support session operations.
-  logic-block-instance            The logic block instance operations.
-  service                         The service operations.
-  service-property                The service property operations.
-  service-provider                The service provider operations.
-  service-provider-contract       The service provider contract operations.
-  service-provider-setup          The service provider setup operations.
-  service-provider-registration   The service provider registration operations.
-  edge-gateway                    The edge gateway operations.
-  remote-access-session           The remote access session operations.
-  vpn-session                     The vpn session operations.
-  console-session                 The console session operations.
-  vpn-connection                  The vpn connection operations.
-  console-connection              The console connection operations.
-  project                         The project operations.
-  project-image                   The project image operations.
-  overview-composition            The overview composition operations.
-  node-assignment                 The node assignment operations.
-  node                            The node operations.
-  bridge-state                    The bridge state operations.
-  measuring-point-series          The measuring point series operations.
-  log-level                       The log level operations.
-  logic-configuration-template    The logic configuration template operations.
-  logic-configuration             The logic configuration operations.
-  logic-configuration-layout      The logic configuration layout operations.
-  logic-block-translation-bundle  The logic block translation bundle operations.
-  logic-block-library-version     The logic block library version operations.
-  logic-block-definition          The logic block definition operations.
-  edge-gateway-follow             The edge gateway follow operations.
-  dashboard-template              The dashboard template operations.
-  dashboard                       The dashboard operations.
-  alert-rule                      The alert rule operations.
-  alert-rule-follow               The alert rule follow operations.
-  rule                            The rule operations.
-  schedule                        The schedule operations.
-  scope-access                    The scope access operations.
-  principal-access                The principal access operations.
-  my-access                       The my access operations.
-  my-permissions                  The my permissions operations.
-  group                           The group operations.
-  invitation                      The invitation operations.
-  role-assignment                 The role assignment operations.
-  role                            The role operations.
-  scope                           The scope operations.
-  service-account                 The service account operations.
-  service-account-secret          The service account secret operations.
-  user                            The user operations.
-  user-invitation                 The user invitation operations.
-  overview-section-arrangement    The overview section arrangement operations.
-  project-arrangement             The project arrangement operations.
-  dashboard-arrangement           The dashboard arrangement operations.
-  asset-tree-arrangement          The asset tree arrangement operations.
-  alert                           The alert operations.
-  chart                           The chart operations.
-  sync-status                     The sync status operations.
+  widget-definition                The widget definition operations.
+  white-label-theme                The white label theme operations.
+  system-health                    The system health operations.
+  system-event                     The system event operations.
+  support-grant                    The support grant operations.
+  support-session                  The support session operations.
+  logic-block-instance             The logic block instance operations.
+  logic-block-instance-annotation  The logic block instance annotation operations.
+  service                          The service operations.
+  service-property                 The service property operations.
+  service-provider                 The service provider operations.
+  service-provider-contract        The service provider contract operations.
+  service-provider-setup           The service provider setup operations.
+  service-provider-registration    The service provider registration operations.
+  edge-gateway                     The edge gateway operations.
+  remote-access-session            The remote access session operations.
+  vpn-session                      The vpn session operations.
+  console-session                  The console session operations.
+  vpn-connection                   The vpn connection operations.
+  console-connection               The console connection operations.
+  project                          The project operations.
+  project-image                    The project image operations.
+  overview-composition             The overview composition operations.
+  node-assignment                  The node assignment operations.
+  node                             The node operations.
+  bridge-state                     The bridge state operations.
+  measuring-point-series           The measuring point series operations.
+  log-level                        The log level operations.
+  logic-configuration-template     The logic configuration template operations.
+  logic-configuration              The logic configuration operations.
+  logic-configuration-layout       The logic configuration layout operations.
+  logic-block-translation-bundle   The logic block translation bundle operations.
+  logic-block-library-version      The logic block library version operations.
+  logic-block-definition           The logic block definition operations.
+  edge-gateway-follow              The edge gateway follow operations.
+  dashboard-template               The dashboard template operations.
+  dashboard                        The dashboard operations.
+  alert-rule                       The alert rule operations.
+  alert-rule-follow                The alert rule follow operations.
+  rule                             The rule operations.
+  schedule                         The schedule operations.
+  scope-access                     The scope access operations.
+  principal-access                 The principal access operations.
+  my-access                        The my access operations.
+  my-permissions                   The my permissions operations.
+  group                            The group operations.
+  invitation                       The invitation operations.
+  role-assignment                  The role assignment operations.
+  role                             The role operations.
+  scope                            The scope operations.
+  service-account                  The service account operations.
+  service-account-secret           The service account secret operations.
+  user                             The user operations.
+  user-invitation                  The user invitation operations.
+  overview-section-arrangement     The overview section arrangement operations.
+  project-arrangement              The project arrangement operations.
+  dashboard-arrangement            The dashboard arrangement operations.
+  asset-tree-arrangement           The asset tree arrangement operations.
+  alert                            The alert operations.
+  chart                            The chart operations.
+  sync-status                      The sync status operations.
 
 ---
 ## vion tenant widget-definition
@@ -175,6 +176,16 @@ Commands:
           with no owner, and none of another integrator or tenant.
   create  Creates a widget definition owned by the tenant. The name, the description and the icon are stored 
           trimmed, an empty icon as null. An invalid definition is refused with 400 and nothing is stored.
+  export  Exports a widget definition of the tenant as its document. The document names the definition by its 
+          identifier and holds no id the server gave; sent to `apply`, it changes nothing. A definition the 
+          tenant does not own, its integrator's included, is answered 404. A definition stored with a cell 
+          whose content is no JSON object has no document until it is saved again: 409.
+  apply   Creates the tenant's widget definition of a document's identifier, or replaces it, and answers what 
+          changed. The definition is the tenant's own of the document's `identifier`, whatever another owner 
+          holds under it; where there is none it is created, and `If-Match` names version 0. A document that 
+          states what is stored changes nothing: no change is answered and the version stays. A document that 
+          can never be valid is refused with every problem and nothing is stored. A dry run answers what the 
+          apply would.
   update  Replaces a widget definition of the tenant. A definition the tenant does not own, its integrator's 
           included, is answered 404 whatever the body, and a stale version 412.
   delete  Deletes a widget definition of the tenant. The compositions and dashboards that name it keep its 
@@ -221,6 +232,85 @@ Description:
 
 Usage:
   vion tenant widget-definition create [options]
+
+Options:
+  --input <file|->             The JSON body from a file, or `-` for standard input.
+  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
+                               content, else a string.
+  -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
+                               of standard output; `-` for standard output, its default.
+  -?, -h, --help               Show help and usage information
+  --env <name>                 The environment: production, test, or one defined with `context use`.
+  --integrator <id>            The integrator id, filling {integratorId} for this call.
+  --tenant <id>                The tenant id, filling {tenantId} for this call.
+  --project <id>               The project id, filling projectId for this call.
+  --platform <id>              The platform id, filling {platformId} for this call.
+  --json                       Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
+  --yes                        Confirm an irreversible operation without asking.
+  --dry-run                    Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>         The version to send as If-Match on a versioned update.
+  --token <->                  Read the bearer token from standard input: `--token -`.
+  --client-id <id>             A service account's client id, with --client-secret.
+  --client-secret <secret>     A service account's client secret, with --client-id.
+  --verbose                    Show the request and the response headers on standard error.
+  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
+                               whose answer is already the outcome ignores it.
+  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                               then exits 3.
+
+---
+## vion tenant widget-definition export
+Description:
+  Exports a widget definition of the tenant as its document. The document names the definition by its 
+  identifier and holds no id the server gave; sent to `apply`, it changes nothing. A definition the tenant 
+  does not own, its integrator's included, is answered 404. A definition stored with a cell whose content is 
+  no JSON object has no document until it is saved again: 409.
+
+Usage:
+  vion tenant widget-definition export [options]
+
+Options:
+  --widget-definition-identifier <value>  The identifier of the widget definition to export.
+  -o, --output <file|->                   Write a successful answer to this file as it arrived, byte for 
+                                          byte, in place of standard output; `-` for standard output, its 
+                                          default.
+  -?, -h, --help                          Show help and usage information
+  --env <name>                            The environment: production, test, or one defined with `context 
+                                          use`.
+  --integrator <id>                       The integrator id, filling {integratorId} for this call.
+  --tenant <id>                           The tenant id, filling {tenantId} for this call.
+  --project <id>                          The project id, filling projectId for this call.
+  --platform <id>                         The platform id, filling {platformId} for this call.
+  --json                                  Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>                        Keep only these members, comma-separated, dotted for a nested one.
+  --yes                                   Confirm an irreversible operation without asking.
+  --dry-run                               Check the request without applying it, on an operation that offers 
+                                          it.
+  --idempotency-key <key>                 The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>                    The version to send as If-Match on a versioned update.
+  --token <->                             Read the bearer token from standard input: `--token -`.
+  --client-id <id>                        A service account's client id, with --client-secret.
+  --client-secret <secret>                A service account's client secret, with --client-id.
+  --verbose                               Show the request and the response headers on standard error.
+  --wait                                  Wait for a long-running operation to end and exit by its outcome; a 
+                                          command whose answer is already the outcome ignores it.
+  --timeout <duration>                    How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. 
+                                          Still running then exits 3.
+
+---
+## vion tenant widget-definition apply
+Description:
+  Creates the tenant's widget definition of a document's identifier, or replaces it, and answers what 
+  changed. The definition is the tenant's own of the document's `identifier`, whatever another owner holds 
+  under it; where there is none it is created, and `If-Match` names version 0. A document that states what is 
+  stored changes nothing: no change is answered and the version stays. A document that can never be valid is 
+  refused with every problem and nothing is stored. A dry run answers what the apply would.
+
+Usage:
+  vion tenant widget-definition apply [options]
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
@@ -1076,6 +1166,81 @@ Options:
                                whose answer is already the outcome ignores it.
   --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
                                then exits 3.
+
+---
+## vion tenant logic-block-instance-annotation
+Description:
+  The logic block instance annotation operations.
+
+Usage:
+  vion tenant logic-block-instance-annotation [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  set  Replaces the annotations a tenant keeps on an active logic-block instance. The instance list answers 
+       them over the annotations the instance's block type declares. They are kept by the instance id, so 
+       they outlive a re-activation of the configuration. An empty `annotations` leaves the instance none of 
+       its own.
+
+---
+## vion tenant logic-block-instance-annotation set
+Description:
+  Replaces the annotations a tenant keeps on an active logic-block instance. The instance list answers them 
+  over the annotations the instance's block type declares. They are kept by the instance id, so they outlive 
+  a re-activation of the configuration. An empty `annotations` leaves the instance none of its own.
+
+Usage:
+  vion tenant logic-block-instance-annotation set [options]
+
+Options:
+  --logic-block-instance-id <uuid>  The id of the logic-block instance.
+  --input <file|->                  The JSON body from a file, or `-` for standard input.
+  -f, --raw-field <key=value>       A body member as a string: key=value; a dotted key nests.
+  -F, --field <key=value>           A body member typed as JSON: true, false, null, a number, @file for a 
+                                    file's content, else a string.
+  -o, --output <file|->             Write a successful answer to this file as it arrived, byte for byte, in 
+                                    place of standard output; `-` for standard output, its default.
+  -?, -h, --help                    Show help and usage information
+  --env <name>                      The environment: production, test, or one defined with `context use`.
+  --integrator <id>                 The integrator id, filling {integratorId} for this call.
+  --tenant <id>                     The tenant id, filling {tenantId} for this call.
+  --project <id>                    The project id, filling projectId for this call.
+  --platform <id>                   The platform id, filling {platformId} for this call.
+  --json                            Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>                  Keep only these members, comma-separated, dotted for a nested one.
+  --yes                             Confirm an irreversible operation without asking.
+  --dry-run                         Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>           The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>              The version to send as If-Match on a versioned update.
+  --token <->                       Read the bearer token from standard input: `--token -`.
+  --client-id <id>                  A service account's client id, with --client-secret.
+  --client-secret <secret>          A service account's client secret, with --client-id.
+  --verbose                         Show the request and the response headers on standard error.
+  --wait                            Wait for a long-running operation to end and exit by its outcome; a 
+                                    command whose answer is already the outcome ignores it.
+  --timeout <duration>              How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still 
+                                    running then exits 3.
 
 ---
 ## vion tenant service
@@ -7201,6 +7366,17 @@ Commands:
   create    Creates a widget definition owned by the integrator. The name, the description and the icon are 
             stored trimmed, an empty icon as null. An invalid definition is refused with 400 and nothing is 
             stored.
+  export    Exports a widget definition of the integrator as its document. The document names the definition 
+            by its identifier and holds no id the server gave; sent to `apply`, it changes nothing. A 
+            definition that is not the integrator's own, one of its tenants' included, is answered 404. A 
+            definition stored with a cell whose content is no JSON object has no document until it is saved 
+            again: 409.
+  apply     Creates the integrator's widget definition of a document's identifier, or replaces it, and 
+            answers what changed. The definition is the integrator's own of the document's `identifier`, 
+            whatever another owner holds under it; where there is none it is created, and `If-Match` names 
+            version 0. A document that states what is stored changes nothing: no change is answered and the 
+            version stays. A document that can never be valid is refused with every problem and nothing is 
+            stored. A dry run answers what the apply would.
   update    Replaces a widget definition of the integrator. A definition that is not the integrator's own is 
             answered 404 whatever the body, and a stale version 412.
   delete    Deletes a widget definition of the integrator. The templates, compositions and dashboards that 
@@ -7252,6 +7428,85 @@ Description:
 
 Usage:
   vion integrator widget-definition create [options]
+
+Options:
+  --input <file|->             The JSON body from a file, or `-` for standard input.
+  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
+                               content, else a string.
+  -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
+                               of standard output; `-` for standard output, its default.
+  -?, -h, --help               Show help and usage information
+  --env <name>                 The environment: production, test, or one defined with `context use`.
+  --integrator <id>            The integrator id, filling {integratorId} for this call.
+  --tenant <id>                The tenant id, filling {tenantId} for this call.
+  --project <id>               The project id, filling projectId for this call.
+  --platform <id>              The platform id, filling {platformId} for this call.
+  --json                       Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
+  --yes                        Confirm an irreversible operation without asking.
+  --dry-run                    Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>         The version to send as If-Match on a versioned update.
+  --token <->                  Read the bearer token from standard input: `--token -`.
+  --client-id <id>             A service account's client id, with --client-secret.
+  --client-secret <secret>     A service account's client secret, with --client-id.
+  --verbose                    Show the request and the response headers on standard error.
+  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
+                               whose answer is already the outcome ignores it.
+  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                               then exits 3.
+
+---
+## vion integrator widget-definition export
+Description:
+  Exports a widget definition of the integrator as its document. The document names the definition by its 
+  identifier and holds no id the server gave; sent to `apply`, it changes nothing. A definition that is not 
+  the integrator's own, one of its tenants' included, is answered 404. A definition stored with a cell whose 
+  content is no JSON object has no document until it is saved again: 409.
+
+Usage:
+  vion integrator widget-definition export [options]
+
+Options:
+  --widget-definition-identifier <value>  The identifier of the widget definition to export.
+  -o, --output <file|->                   Write a successful answer to this file as it arrived, byte for 
+                                          byte, in place of standard output; `-` for standard output, its 
+                                          default.
+  -?, -h, --help                          Show help and usage information
+  --env <name>                            The environment: production, test, or one defined with `context 
+                                          use`.
+  --integrator <id>                       The integrator id, filling {integratorId} for this call.
+  --tenant <id>                           The tenant id, filling {tenantId} for this call.
+  --project <id>                          The project id, filling projectId for this call.
+  --platform <id>                         The platform id, filling {platformId} for this call.
+  --json                                  Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>                        Keep only these members, comma-separated, dotted for a nested one.
+  --yes                                   Confirm an irreversible operation without asking.
+  --dry-run                               Check the request without applying it, on an operation that offers 
+                                          it.
+  --idempotency-key <key>                 The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>                    The version to send as If-Match on a versioned update.
+  --token <->                             Read the bearer token from standard input: `--token -`.
+  --client-id <id>                        A service account's client id, with --client-secret.
+  --client-secret <secret>                A service account's client secret, with --client-id.
+  --verbose                               Show the request and the response headers on standard error.
+  --wait                                  Wait for a long-running operation to end and exit by its outcome; a 
+                                          command whose answer is already the outcome ignores it.
+  --timeout <duration>                    How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. 
+                                          Still running then exits 3.
+
+---
+## vion integrator widget-definition apply
+Description:
+  Creates the integrator's widget definition of a document's identifier, or replaces it, and answers what 
+  changed. The definition is the integrator's own of the document's `identifier`, whatever another owner 
+  holds under it; where there is none it is created, and `If-Match` names version 0. A document that states 
+  what is stored changes nothing: no change is answered and the version stays. A document that can never be 
+  valid is refused with every problem and nothing is stored. A dry run answers what the apply would.
+
+Usage:
+  vion integrator widget-definition apply [options]
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
