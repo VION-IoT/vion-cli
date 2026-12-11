@@ -225,6 +225,295 @@
         "x-stability-level": "beta"
       }
     },
+    "/tenant/{tenantId}/widgetDefinitions/{widgetDefinitionIdentifier}/export": {
+      "get": {
+        "tags": [
+          "Tenant"
+        ],
+        "description": "Exports a widget definition of the tenant as its document.\n\nThe document names the definition by its identifier and holds no id the server gave; sent to `apply`, it\nchanges nothing. A definition the tenant does not own, its integrator's included, is answered 404. A definition\nstored\nwith a cell whose content is no JSON object has no document until it is saved again: 409.",
+        "operationId": "tenant.widgetDefinition.export",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant the definition belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "widgetDefinitionIdentifier",
+            "in": "path",
+            "description": "The identifier of the widget definition to export.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The definition's document, with its version in `meta`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportWidgetDefinitionOutput"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The target's state forbids the request, or another request changed it first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Membership",
+          "permissions": [],
+          "scopeType": "Tenant",
+          "scopeFrom": "tenantId"
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/tenant/{tenantId}/widgetDefinitions/apply": {
+      "post": {
+        "tags": [
+          "Tenant"
+        ],
+        "description": "Creates the tenant's widget definition of a document's identifier, or replaces it, and answers what changed.\n\nThe definition is the tenant's own of the document's `identifier`, whatever another owner holds under\nit; where there is none it is created, and `If-Match` names version 0. A document that states what is\nstored changes nothing: no change is answered and the version stays. A document that can never be valid is\nrefused with every problem and nothing is stored. A dry run answers what the apply would.",
+        "operationId": "tenant.widgetDefinition.apply",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant the definition belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change was made on, as the ETag header or meta.version in double quotes, or *; the write is refused with 412 when the row has moved on, and with 428 when the header is missing.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "true previews the call: it is authorized and validated as the real call, answers the same status and output, and writes nothing and calls out to nothing. Fields only the skipped write would produce are left empty.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The widget definition to apply.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyWidgetDefinitionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "What changed, the warnings, and the definition's version in `meta`.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "ETag": {
+                "description": "The row's version after the write, as a strong tag.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyWidgetDefinitionOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The If-Match header names a version the row has moved on from; the body's currentVersion and the ETag header name the current one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "The request carries no If-Match header, which this replace of the whole row requires; send the ETag header or meta.version in double quotes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Tenant.ManageWidgetDefinitions"
+          ],
+          "scopeType": "Tenant",
+          "scopeFrom": "tenantId"
+        },
+        "x-vion-capability": {
+          "effect": "Reversible",
+          "idempotent": true,
+          "versioned": true,
+          "dryRun": true,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
     "/tenant/{tenantId}/widgetDefinitions/{id}": {
       "put": {
         "tags": [
@@ -1871,6 +2160,155 @@
           ],
           "scopeType": "LogicBlock",
           "scopeFrom": "id"
+        },
+        "x-vion-capability": {
+          "effect": "Reversible",
+          "idempotent": true,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/tenant/{tenantId}/logicBlockInstances/{logicBlockInstanceId}/annotations": {
+      "put": {
+        "tags": [
+          "Tenant"
+        ],
+        "description": "Replaces the annotations a tenant keeps on an active logic-block instance.\n\nThe instance list answers them over the annotations the instance's block type declares. They are kept by the\ninstance id, so they outlive a re-activation of the configuration. An empty `annotations` leaves the\ninstance none of its own.",
+        "operationId": "tenant.logicBlockInstanceAnnotation.set",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant of the instance.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "logicBlockInstanceId",
+            "in": "path",
+            "description": "The id of the logic-block instance.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The logic block instance annotation to set.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetLogicBlockInstanceAnnotationsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The instance as the instance list reads it.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetLogicBlockInstanceAnnotationsOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Scope",
+          "permissions": [
+            "LogicBlock.Write"
+          ],
+          "scopeType": "LogicBlock",
+          "scopeFrom": "logicBlockInstanceId"
         },
         "x-vion-capability": {
           "effect": "Reversible",
@@ -22692,6 +23130,297 @@
         "x-stability-level": "beta"
       }
     },
+    "/integrator/{integratorId}/widgetDefinitions/{widgetDefinitionIdentifier}/export": {
+      "get": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Exports a widget definition of the integrator as its document.\n\nThe document names the definition by its identifier and holds no id the server gave; sent to `apply`, it\nchanges nothing. A definition that is not the integrator's own, one of its tenants' included, is answered 404. A\ndefinition stored\nwith a cell whose content is no JSON object has no document until it is saved again: 409.",
+        "operationId": "integrator.widgetDefinition.export",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator the definition belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "widgetDefinitionIdentifier",
+            "in": "path",
+            "description": "The identifier of the widget definition to export.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The definition's document, with its version in `meta`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportWidgetDefinitionOutput"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The target's state forbids the request, or another request changed it first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.Read"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/integrator/{integratorId}/widgetDefinitions/apply": {
+      "post": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Creates the integrator's widget definition of a document's identifier, or replaces it, and answers what changed.\n\nThe definition is the integrator's own of the document's `identifier`, whatever another owner holds under\nit; where there is none it is created, and `If-Match` names version 0. A document that states what is\nstored changes nothing: no change is answered and the version stays. A document that can never be valid is\nrefused with every problem and nothing is stored. A dry run answers what the apply would.",
+        "operationId": "integrator.widgetDefinition.apply",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator the definition belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change was made on, as the ETag header or meta.version in double quotes, or *; the write is refused with 412 when the row has moved on, and with 428 when the header is missing.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "true previews the call: it is authorized and validated as the real call, answers the same status and output, and writes nothing and calls out to nothing. Fields only the skipped write would produce are left empty.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The widget definition to apply.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyWidgetDefinitionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "What changed, the warnings, and the definition's version in `meta`.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "ETag": {
+                "description": "The row's version after the write, as a strong tag.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyWidgetDefinitionOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The If-Match header names a version the row has moved on from; the body's currentVersion and the ETag header name the current one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "The request carries no If-Match header, which this replace of the whole row requires; send the ETag header or meta.version in double quotes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.ManageWidgetDefinitions"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Reversible",
+          "idempotent": true,
+          "versioned": true,
+          "dryRun": true,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
     "/integrator/{integratorId}/widgetDefinitions/{id}": {
       "put": {
         "tags": [
@@ -35245,6 +35974,7 @@
       },
       "ActivateLogicConfigurationOutput": {
         "required": [
+          "changes",
           "warnings",
           "logicBlockInstances",
           "interfaceMappings",
@@ -35265,6 +35995,13 @@
         ],
         "type": "object",
         "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogicConfigurationChange"
+            },
+            "description": "Each library, group, logic block and connection the activation creates, updates or deletes relative to the\nproject's current configuration, in apply's change shape; empty when nothing changes."
+          },
           "warnings": {
             "type": "array",
             "items": {
@@ -35785,6 +36522,91 @@
         },
         "description": "What an apply changed, or a dry run would change, and what activation would still refuse or meet."
       },
+      "ApplyWidgetDefinitionInput": {
+        "required": [
+          "identifier",
+          "name",
+          "description",
+          "template",
+          "defaultSize"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The name the owner's documents call the definition by."
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "formFactor": {
+            "type": "string",
+            "description": "How the widget is laid out, per WidgetFormFactors: `grid` (the ordinary cell grid)\nor `kpi` (a single figure, the shape the tenant-overview cards take). Absent means `grid`."
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParameterDefinition"
+            }
+          },
+          "dataSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataSourceDefinition"
+            }
+          },
+          "template": {
+            "$ref": "#/components/schemas/WidgetDefinitionDocumentTemplate"
+          },
+          "defaultSize": {
+            "$ref": "#/components/schemas/WidgetDefaultSize"
+          }
+        },
+        "description": "The widget definition document to create its owner's definition from, or to replace it with."
+      },
+      "ApplyWidgetDefinitionOutput": {
+        "required": [
+          "changes",
+          "warnings"
+        ],
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetDefinitionChange"
+            },
+            "description": "The definition created or updated; empty when the document states what is stored."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetDefinitionWarningOutput"
+            },
+            "description": "What is worth knowing and refuses nothing."
+          },
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutputMeta"
+              }
+            ]
+          }
+        },
+        "description": "What an apply changed, or a dry run would change."
+      },
       "ApproveSupportAccessRequestInput": {
         "required": [
           "granteeKinds"
@@ -36217,8 +37039,7 @@
       "CellDefinition": {
         "required": [
           "row",
-          "col",
-          "contentJson"
+          "col"
         ],
         "type": "object",
         "properties": {
@@ -36256,8 +37077,8 @@
             ],
             "format": "int32"
           },
-          "contentJson": {
-            "type": "string"
+          "content": {
+            "description": "The cell's content, a JSON object whose `type` names what the cell renders, its keys as written."
           }
         }
       },
@@ -38939,6 +39760,13 @@
         ],
         "type": "object",
         "properties": {
+          "identifier": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The identifier the definition is created under; one is derived from the name where none is stated."
+          },
           "name": {
             "type": "string"
           },
@@ -38978,6 +39806,7 @@
       "CreateTenantWidgetDefinitionOutput": {
         "required": [
           "id",
+          "identifier",
           "createdAt",
           "name",
           "description",
@@ -39003,6 +39832,10 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The name its owner's documents call the definition by."
           },
           "createdAt": {
             "type": "string",
@@ -39070,6 +39903,13 @@
         ],
         "type": "object",
         "properties": {
+          "identifier": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The identifier the definition is created under; one is derived from the name where none is stated."
+          },
           "name": {
             "type": "string"
           },
@@ -39109,6 +39949,7 @@
       "CreateWidgetDefinitionOutput": {
         "required": [
           "id",
+          "identifier",
           "createdAt",
           "name",
           "description",
@@ -39134,6 +39975,10 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The name its owner's documents call the definition by."
           },
           "createdAt": {
             "type": "string",
@@ -39825,6 +40670,67 @@
           }
         },
         "description": "A logic configuration's document, with the configuration's version in `meta`."
+      },
+      "ExportWidgetDefinitionOutput": {
+        "required": [
+          "identifier",
+          "name",
+          "description",
+          "template",
+          "defaultSize"
+        ],
+        "type": "object",
+        "properties": {
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutputMeta"
+              }
+            ]
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The name the owner's documents call the definition by."
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "formFactor": {
+            "type": "string",
+            "description": "How the widget is laid out, per WidgetFormFactors: `grid` (the ordinary cell grid)\nor `kpi` (a single figure, the shape the tenant-overview cards take). Absent means `grid`."
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParameterDefinition"
+            }
+          },
+          "dataSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataSourceDefinition"
+            }
+          },
+          "template": {
+            "$ref": "#/components/schemas/WidgetDefinitionDocumentTemplate"
+          },
+          "defaultSize": {
+            "$ref": "#/components/schemas/WidgetDefaultSize"
+          }
+        },
+        "description": "A widget definition's document, with the definition's version beside it."
       },
       "FieldInfo": {
         "required": [
@@ -43354,7 +44260,7 @@
               "null",
               "boolean"
             ],
-            "description": "On the delete of a logic block of the project's current configuration: true, as activating the result removes it\nand what hangs on its id and its service ids — grants scoped to it, its node assignment, its services' addresses\nwith the values and series behind them, and its display name."
+            "description": "On the delete of a logic block of the project's current configuration: true, as activating the configuration\nremoves it and what hangs on its id and its service ids — grants scoped to it, its node assignment, its\nservices' addresses with the values and series behind them, and its display name."
           }
         }
       },
@@ -45460,6 +46366,16 @@
           "measuringPointIdentifier": {
             "maxLength": 1000,
             "type": "string"
+          },
+          "path": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The field names and zero-based array positions leading from the element's value to the leaf the\nexpression reads, the whole value where it is absent."
           }
         },
         "description": "A measuring point of a service."
@@ -45498,6 +46414,16 @@
           "propertyIdentifier": {
             "maxLength": 1000,
             "type": "string"
+          },
+          "path": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The field names and zero-based array positions leading from the element's value to the leaf the\nexpression reads, the whole value where it is absent."
           }
         },
         "description": "A property of a service."
@@ -48121,6 +49047,81 @@
               "type": "string"
             },
             "description": "The notification categories to follow the subject for, replacing those followed so far; none to stop following\nit."
+          }
+        }
+      },
+      "SetLogicBlockInstanceAnnotationsInput": {
+        "required": [
+          "annotations"
+        ],
+        "type": "object",
+        "properties": {
+          "annotations": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The instance's own annotations, each a string, a number or a boolean under a key the block type does not\nreserve."
+          }
+        }
+      },
+      "SetLogicBlockInstanceAnnotationsOutput": {
+        "required": [
+          "id",
+          "projectId",
+          "name",
+          "displayName",
+          "definitionName",
+          "annotations"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The name to show for the instance, the display name set for it where there is one and string ServiceLogicBlockInstanceOutput.Name\notherwise."
+          },
+          "definitionName": {
+            "type": "string"
+          },
+          "packageId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The package id of the library the instance's definition came from, taken at activation."
+          },
+          "annotations": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "groups": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The order of the block's sections, as the block declares it with `[LogicBlock(Groups = ...)]`."
+          },
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutputMeta"
+              }
+            ]
           }
         }
       },
@@ -52295,6 +53296,7 @@
       "UpdateTenantWidgetDefinitionOutput": {
         "required": [
           "id",
+          "identifier",
           "createdAt",
           "name",
           "description",
@@ -52320,6 +53322,10 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The name its owner's documents call the definition by."
           },
           "createdAt": {
             "type": "string",
@@ -52426,6 +53432,7 @@
       "UpdateWidgetDefinitionOutput": {
         "required": [
           "id",
+          "identifier",
           "createdAt",
           "name",
           "description",
@@ -52451,6 +53458,10 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The name its owner's documents call the definition by."
           },
           "createdAt": {
             "type": "string",
@@ -53055,9 +54066,167 @@
           }
         }
       },
+      "WidgetDefinitionChange": {
+        "required": [
+          "action",
+          "identifier",
+          "differences"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/WidgetDefinitionChangeAction"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The identifier of the definition created or updated."
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetDefinitionDifference"
+            },
+            "description": "For an update, each member that differs; empty for a create."
+          }
+        }
+      },
+      "WidgetDefinitionChangeAction": {
+        "enum": [
+          "Create",
+          "Update"
+        ],
+        "type": "string"
+      },
+      "WidgetDefinitionDifference": {
+        "required": [
+          "member"
+        ],
+        "type": "object",
+        "properties": {
+          "member": {
+            "type": "string",
+            "description": "The member's path in the document, such as `name` or `template.cells[2].content.svg`."
+          },
+          "from": {
+            "description": "The value before; absent where the member had none."
+          },
+          "to": {
+            "description": "The value after; absent where the member has none."
+          }
+        }
+      },
+      "WidgetDefinitionDocumentCell": {
+        "required": [
+          "row",
+          "col",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "row": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "col": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rowSpan": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "colSpan": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "content": {
+            "description": "The cell's content, a JSON object whose `type` names what the cell renders, its keys as written."
+          }
+        }
+      },
+      "WidgetDefinitionDocumentTemplate": {
+        "required": [
+          "columns",
+          "rows",
+          "cells"
+        ],
+        "type": "object",
+        "properties": {
+          "columns": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "gap": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WidgetDefinitionDocumentCell"
+            }
+          },
+          "rowSizes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Explicit CSS grid track lists, e.g. `['auto', '1fr']`. Omitted means every row and column shares\nthe space equally."
+          },
+          "colSizes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Explicit CSS grid track lists, e.g. `['auto', '1fr']`. Omitted means every row and column shares\nthe space equally."
+          }
+        }
+      },
       "WidgetDefinitionOutput": {
         "required": [
           "id",
+          "identifier",
           "createdAt",
           "name",
           "description",
@@ -53083,6 +54252,10 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The name its owner's documents call the definition by."
           },
           "createdAt": {
             "type": "string",
@@ -53138,6 +54311,22 @@
           },
           "defaultSize": {
             "$ref": "#/components/schemas/WidgetDefaultSize"
+          }
+        }
+      },
+      "WidgetDefinitionWarningOutput": {
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "What the warning is about. A client shows one it does not know by its message."
+          },
+          "message": {
+            "type": "string"
           }
         }
       }
