@@ -15864,133 +15864,6 @@
         "x-stability-level": "beta"
       }
     },
-    "/tenant/{tenantId}/aiGeneration/generate": {
-      "post": {
-        "tags": [
-          "Tenant"
-        ],
-        "description": "Generates text with a language model from the prompt of a domain, a context and the caller's prompt.\n\nNothing of the tenant is read. `domain` names one of the service's prompts, `widget` where none is\nsent, and any other is refused with 400. `model` names the model to call, the configured default where none\nis sent. A failed call is answered 200 with `error` a fixed text naming no cause, `rawText` null and\nzero cost.",
-        "operationId": "tenant.chart.generate",
-        "parameters": [
-          {
-            "name": "tenantId",
-            "in": "path",
-            "description": "The tenant the caller is a member of.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
-            "schema": {
-              "maxLength": 255,
-              "minLength": 1,
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "The chart to generate.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GenerateInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "The generated text with the call's timing and estimated cost, or the error of a failed call.",
-            "headers": {
-              "Idempotency-Replayed": {
-                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GenerateOutput"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request was malformed or failed input validation.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
-            "headers": {
-              "WWW-Authenticate": {
-                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          }
-        },
-        "x-vion-authorization": {
-          "mode": "Membership",
-          "permissions": [],
-          "scopeType": "Tenant",
-          "scopeFrom": "tenantId"
-        },
-        "x-vion-capability": {
-          "effect": "Reversible",
-          "idempotent": true,
-          "versioned": false,
-          "dryRun": false,
-          "completion": "Response"
-        },
-        "x-stability-level": "beta"
-      }
-    },
     "/tenant/{tenantId}/syncStatus": {
       "get": {
         "tags": [
@@ -30005,6 +29878,165 @@
         "x-stability-level": "beta"
       }
     },
+    "/integrator/{integratorId}/logicBlockLibraries/{logicBlockLibraryId}/translations/suggest": {
+      "post": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Suggest translations for a library the integrator owns with a language model.\n\nThe model is sent the service's translation instructions and the `prompt`, and nothing of the library,\nso the `prompt` states the target language and the rows to translate. No translation is written; the\ncaller writes what it keeps. `model` names the model to call, the configured default where none is\nsent. A failed call is answered 200 with `error` a fixed text naming no cause, `rawText` null and\nzero cost.",
+        "operationId": "integrator.logicBlockLibraryTranslation.suggest",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator that owns the library.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "logicBlockLibraryId",
+            "in": "path",
+            "description": "The library the translations are suggested for.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The logic block library translation to suggest.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestLogicBlockTranslationsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The model's text with the call's timing and estimated cost, or the error of a failed call.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestLogicBlockTranslationsOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests within the rate window.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.ManageLibraries"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Reversible",
+          "idempotent": true,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
     "/integrator/{integratorId}/logicBlockLibraries/{logicBlockLibraryId}/translations/csv": {
       "get": {
         "tags": [
@@ -31904,7 +31936,7 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Writes the integrator's name, description and tags for an edge gateway, and assigns a gateway in no tenant to\na tenant.\n\nA member left null keeps its value. A gateway in a tenant stays there, and a body naming another tenant for\nit answers 409.",
+        "description": "Writes the integrator's name and description for an edge gateway, and assigns a gateway in no tenant to a\ntenant.\n\nA member left null keeps its value. A gateway in a tenant stays there, and a body naming another tenant for\nit answers 409.",
         "operationId": "integrator.edgeGateway.update",
         "parameters": [
           {
@@ -34953,135 +34985,6 @@
         "x-stability-level": "beta"
       }
     },
-    "/integrator/{integratorId}/aiGeneration/generate": {
-      "post": {
-        "tags": [
-          "Integrator"
-        ],
-        "description": "Generates text with a language model from the prompt of a domain, a context and the caller's prompt.\n\nThe answer is what a tenant member's generation answers for the same body, and nothing of the integrator is\nread. `domain` names one of the service's prompts, `widget` where none is sent, and any other is\nrefused with 400. A failed call is answered 200 with `error` a fixed text naming no cause.",
-        "operationId": "integrator.widgetDefinition.generate",
-        "parameters": [
-          {
-            "name": "integratorId",
-            "in": "path",
-            "description": "The integrator the caller manages widget definitions of.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
-            "schema": {
-              "maxLength": 255,
-              "minLength": 1,
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "The widget definition to generate.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GenerateInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "The generated text with the call's timing and estimated cost, or the error of a failed call.",
-            "headers": {
-              "Idempotency-Replayed": {
-                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GenerateOutput"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request was malformed or failed input validation.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
-            "headers": {
-              "WWW-Authenticate": {
-                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          }
-        },
-        "x-vion-authorization": {
-          "mode": "Root",
-          "permissions": [
-            "Integrator.ManageWidgetDefinitions"
-          ],
-          "scopeType": "Integrator",
-          "scopeFrom": "integratorId"
-        },
-        "x-vion-capability": {
-          "effect": "Reversible",
-          "idempotent": true,
-          "versioned": false,
-          "dryRun": false,
-          "completion": "Response"
-        },
-        "x-stability-level": "beta"
-      }
-    },
     "/me": {
       "get": {
         "tags": [
@@ -37623,7 +37526,6 @@
           "name",
           "integratorName",
           "integratorDescription",
-          "tags",
           "displayName",
           "software",
           "managementType"
@@ -37657,12 +37559,6 @@
           },
           "integratorDescription": {
             "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           },
           "displayName": {
             "type": "string",
@@ -40775,56 +40671,6 @@
           "string"
         ]
       },
-      "GenerateInput": {
-        "type": "object",
-        "properties": {
-          "domain": {
-            "type": "string"
-          },
-          "prompt": {
-            "type": "string"
-          },
-          "context": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "model": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "GenerateOutput": {
-        "required": [
-          "timing",
-          "cost"
-        ],
-        "type": "object",
-        "properties": {
-          "rawText": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "timing": {
-            "$ref": "#/components/schemas/TimingInfo"
-          },
-          "cost": {
-            "$ref": "#/components/schemas/CostInfo"
-          },
-          "error": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
       "GetLogicConfigurationOutput": {
         "required": [
           "logicBlockInstances",
@@ -41230,7 +41076,6 @@
           "name",
           "integratorName",
           "integratorDescription",
-          "tags",
           "displayName",
           "software",
           "managementType"
@@ -41264,12 +41109,6 @@
           },
           "integratorDescription": {
             "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           },
           "displayName": {
             "type": "string",
@@ -41798,16 +41637,6 @@
               "string"
             ],
             "description": "The integrator's description of the gateway, or `null` to leave it unchanged."
-          },
-          "tags": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string"
-            },
-            "description": "The integrator's tags for the gateway, the whole list, or `null` to leave them unchanged."
           }
         }
       },
@@ -41820,7 +41649,6 @@
           "name",
           "integratorName",
           "integratorDescription",
-          "tags",
           "displayName",
           "software",
           "managementType"
@@ -41854,12 +41682,6 @@
           },
           "integratorDescription": {
             "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           },
           "displayName": {
             "type": "string",
@@ -49705,6 +49527,47 @@
           "lastWill": {
             "description": "The will to register when connecting, which ends the subscriber's property subscriptions when its connection\nends without a clean disconnect.",
             "$ref": "#/components/schemas/SubscriberLastWillOutput"
+          }
+        }
+      },
+      "SuggestLogicBlockTranslationsInput": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string"
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SuggestLogicBlockTranslationsOutput": {
+        "required": [
+          "timing",
+          "cost"
+        ],
+        "type": "object",
+        "properties": {
+          "rawText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "timing": {
+            "$ref": "#/components/schemas/TimingInfo"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/CostInfo"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

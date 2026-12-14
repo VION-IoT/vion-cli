@@ -138,7 +138,6 @@ Commands:
   dashboard-arrangement            The dashboard arrangement operations.
   asset-tree-arrangement           The asset tree arrangement operations.
   alert                            The alert operations.
-  chart                            The chart operations.
   sync-status                      The sync status operations.
 
 ---
@@ -7076,83 +7075,6 @@ Options:
                                         interrupted when absent. Exits 0 then, 1 if never subscribed.
 
 ---
-## vion tenant chart
-Description:
-  The chart operations.
-
-Usage:
-  vion tenant chart [command] [options]
-
-Options:
-  -?, -h, --help            Show help and usage information
-  --env <name>              The environment: production, test, or one defined with `context use`.
-  --integrator <id>         The integrator id, filling {integratorId} for this call.
-  --tenant <id>             The tenant id, filling {tenantId} for this call.
-  --project <id>            The project id, filling projectId for this call.
-  --platform <id>           The platform id, filling {platformId} for this call.
-  --json                    Write the response as JSON, and nothing else, to standard output.
-  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
-  --yes                     Confirm an irreversible operation without asking.
-  --dry-run                 Check the request without applying it, on an operation that offers it.
-  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
-  --if-match <version>      The version to send as If-Match on a versioned update.
-  --token <->               Read the bearer token from standard input: `--token -`.
-  --client-id <id>          A service account's client id, with --client-secret.
-  --client-secret <secret>  A service account's client secret, with --client-id.
-  --verbose                 Show the request and the response headers on standard error.
-  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
-                            answer is already the outcome ignores it.
-  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
-                            then exits 3.
-
-Commands:
-  generate  Generates text with a language model from the prompt of a domain, a context and the caller's 
-            prompt. Nothing of the tenant is read. `domain` names one of the service's prompts, `widget` 
-            where none is sent, and any other is refused with 400. `model` names the model to call, the 
-            configured default where none is sent. A failed call is answered 200 with `error` a fixed text 
-            naming no cause, `rawText` null and zero cost.
-
----
-## vion tenant chart generate
-Description:
-  Generates text with a language model from the prompt of a domain, a context and the caller's prompt. 
-  Nothing of the tenant is read. `domain` names one of the service's prompts, `widget` where none is sent, 
-  and any other is refused with 400. `model` names the model to call, the configured default where none is 
-  sent. A failed call is answered 200 with `error` a fixed text naming no cause, `rawText` null and zero 
-  cost.
-
-Usage:
-  vion tenant chart generate [options]
-
-Options:
-  --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
-  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
-  -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
-                               of standard output; `-` for standard output, its default.
-  -?, -h, --help               Show help and usage information
-  --env <name>                 The environment: production, test, or one defined with `context use`.
-  --integrator <id>            The integrator id, filling {integratorId} for this call.
-  --tenant <id>                The tenant id, filling {tenantId} for this call.
-  --project <id>               The project id, filling projectId for this call.
-  --platform <id>              The platform id, filling {platformId} for this call.
-  --json                       Write the response as JSON, and nothing else, to standard output.
-  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
-  --yes                        Confirm an irreversible operation without asking.
-  --dry-run                    Check the request without applying it, on an operation that offers it.
-  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
-  --if-match <version>         The version to send as If-Match on a versioned update.
-  --token <->                  Read the bearer token from standard input: `--token -`.
-  --client-id <id>             A service account's client id, with --client-secret.
-  --client-secret <secret>     A service account's client secret, with --client-id.
-  --verbose                    Show the request and the response headers on standard error.
-  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
-                               whose answer is already the outcome ignores it.
-  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
-                               then exits 3.
-
----
 ## vion tenant sync-status
 Description:
   The sync status operations.
@@ -7361,31 +7283,25 @@ Options:
                             then exits 3.
 
 Commands:
-  list      Returns the widget definitions the integrator owns. The definitions of the integrator's tenants 
-            are not listed.
-  create    Creates a widget definition owned by the integrator. The name, the description and the icon are 
-            stored trimmed, an empty icon as null. An invalid definition is refused with 400 and nothing is 
-            stored.
-  export    Exports a widget definition of the integrator as its document. The document names the definition 
-            by its identifier and holds no id the server gave; sent to `apply`, it changes nothing. A 
-            definition that is not the integrator's own, one of its tenants' included, is answered 404. A 
-            definition stored with a cell whose content is no JSON object has no document until it is saved 
-            again: 409.
-  apply     Creates the integrator's widget definition of a document's identifier, or replaces it, and 
-            answers what changed. The definition is the integrator's own of the document's `identifier`, 
-            whatever another owner holds under it; where there is none it is created, and `If-Match` names 
-            version 0. A document that states what is stored changes nothing: no change is answered and the 
-            version stays. A document that can never be valid is refused with every problem and nothing is 
-            stored. A dry run answers what the apply would.
-  update    Replaces a widget definition of the integrator. A definition that is not the integrator's own is 
-            answered 404 whatever the body, and a stale version 412.
-  delete    Deletes a widget definition of the integrator. The templates, compositions and dashboards that 
-            name it keep its id. A definition that is not the integrator's own is answered 404.
-  generate  Generates text with a language model from the prompt of a domain, a context and the caller's 
-            prompt. The answer is what a tenant member's generation answers for the same body, and nothing of 
-            the integrator is read. `domain` names one of the service's prompts, `widget` where none is sent, 
-            and any other is refused with 400. A failed call is answered 200 with `error` a fixed text naming 
-            no cause.
+  list    Returns the widget definitions the integrator owns. The definitions of the integrator's tenants are 
+          not listed.
+  create  Creates a widget definition owned by the integrator. The name, the description and the icon are 
+          stored trimmed, an empty icon as null. An invalid definition is refused with 400 and nothing is 
+          stored.
+  export  Exports a widget definition of the integrator as its document. The document names the definition by 
+          its identifier and holds no id the server gave; sent to `apply`, it changes nothing. A definition 
+          that is not the integrator's own, one of its tenants' included, is answered 404. A definition 
+          stored with a cell whose content is no JSON object has no document until it is saved again: 409.
+  apply   Creates the integrator's widget definition of a document's identifier, or replaces it, and answers 
+          what changed. The definition is the integrator's own of the document's `identifier`, whatever 
+          another owner holds under it; where there is none it is created, and `If-Match` names version 0. A 
+          document that states what is stored changes nothing: no change is answered and the version stays. A 
+          document that can never be valid is refused with every problem and nothing is stored. A dry run 
+          answers what the apply would.
+  update  Replaces a widget definition of the integrator. A definition that is not the integrator's own is 
+          answered 404 whatever the body, and a stale version 412.
+  delete  Deletes a widget definition of the integrator. The templates, compositions and dashboards that name 
+          it keep its id. A definition that is not the integrator's own is answered 404.
 
 ---
 ## vion integrator widget-definition list
@@ -7607,45 +7523,6 @@ Options:
                             answer is already the outcome ignores it.
   --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
                             then exits 3.
-
----
-## vion integrator widget-definition generate
-Description:
-  Generates text with a language model from the prompt of a domain, a context and the caller's prompt. The 
-  answer is what a tenant member's generation answers for the same body, and nothing of the integrator is 
-  read. `domain` names one of the service's prompts, `widget` where none is sent, and any other is refused 
-  with 400. A failed call is answered 200 with `error` a fixed text naming no cause.
-
-Usage:
-  vion integrator widget-definition generate [options]
-
-Options:
-  --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
-  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
-  -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
-                               of standard output; `-` for standard output, its default.
-  -?, -h, --help               Show help and usage information
-  --env <name>                 The environment: production, test, or one defined with `context use`.
-  --integrator <id>            The integrator id, filling {integratorId} for this call.
-  --tenant <id>                The tenant id, filling {tenantId} for this call.
-  --project <id>               The project id, filling projectId for this call.
-  --platform <id>              The platform id, filling {platformId} for this call.
-  --json                       Write the response as JSON, and nothing else, to standard output.
-  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
-  --yes                        Confirm an irreversible operation without asking.
-  --dry-run                    Check the request without applying it, on an operation that offers it.
-  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
-  --if-match <version>         The version to send as If-Match on a versioned update.
-  --token <->                  Read the bearer token from standard input: `--token -`.
-  --client-id <id>             A service account's client id, with --client-secret.
-  --client-secret <secret>     A service account's client secret, with --client-id.
-  --verbose                    Show the request and the response headers on standard error.
-  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
-                               whose answer is already the outcome ignores it.
-  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
-                               then exits 3.
 
 ---
 ## vion integrator tenant-white-label-theme
@@ -9930,9 +9807,9 @@ Commands:
   list          Lists the edge gateways of an integrator, in a tenant or in none.
   create        Creates an edge gateway for an integrator. The long-running operation the create answers 
                 provisions a simulated gateway's namespace, and has already succeeded for any other gateway.
-  update        Writes the integrator's name, description and tags for an edge gateway, and assigns a gateway 
-                in no tenant to a tenant. A member left null keeps its value. A gateway in a tenant stays 
-                there, and a body naming another tenant for it answers 409.
+  update        Writes the integrator's name and description for an edge gateway, and assigns a gateway in no 
+                tenant to a tenant. A member left null keeps its value. A gateway in a tenant stays there, 
+                and a body naming another tenant for it answers 409.
   delete        Deletes an edge gateway of an integrator. A simulated gateway's namespace is deprovisioned 
                 and a platform-managed device decommissioned, and the gateway is deleted even where that 
                 fails.
@@ -10047,9 +9924,9 @@ Options:
 ---
 ## vion integrator edge-gateway update
 Description:
-  Writes the integrator's name, description and tags for an edge gateway, and assigns a gateway in no tenant 
-  to a tenant. A member left null keeps its value. A gateway in a tenant stays there, and a body naming 
-  another tenant for it answers 409.
+  Writes the integrator's name and description for an edge gateway, and assigns a gateway in no tenant to a 
+  tenant. A member left null keeps its value. A gateway in a tenant stays there, and a body naming another 
+  tenant for it answers 409.
 
 Usage:
   vion integrator edge-gateway update [options]
@@ -10471,20 +10348,26 @@ Options:
                             then exits 3.
 
 Commands:
-  list    Get the translation matrix of a library the integrator owns. A key the latest version no longer 
-          emits stays in the matrix, flagged as orphaned, so its translations can still be copied to the key 
-          that replaced it.
-  upsert  Write translations into the matrix of a library the integrator owns. A translation already stored 
-          for a key and locale is overwritten, the last write winning, and every written translation stops 
-          being outdated. A key that is not in the library's catalog fails the whole request.
-  delete  Delete the translations of the listed keys, so their compiled source strings render again. Without 
-          a `locale`, the translations into every locale of each key are deleted. The catalog rows stay.
-  export  Export the catalog of a library the integrator owns, with its translations into one locale, as a 
-          CSV file. The columns are `key`, `context`, `source`, `target`, `status` and `outdated`, separated 
-          by semicolons, in UTF-8 with a byte-order mark, which is how German-locale Excel reads a CSV file.
-  import  Import a translated CSV file into one locale of a library the integrator owns. Every valid row is 
-          applied and every invalid one is reported with its line number and a reason. Only a file that is 
-          empty or lacks a `key` or a `target` column is refused as a whole.
+  list     Get the translation matrix of a library the integrator owns. A key the latest version no longer 
+           emits stays in the matrix, flagged as orphaned, so its translations can still be copied to the key 
+           that replaced it.
+  upsert   Write translations into the matrix of a library the integrator owns. A translation already stored 
+           for a key and locale is overwritten, the last write winning, and every written translation stops 
+           being outdated. A key that is not in the library's catalog fails the whole request.
+  delete   Delete the translations of the listed keys, so their compiled source strings render again. Without 
+           a `locale`, the translations into every locale of each key are deleted. The catalog rows stay.
+  suggest  Suggest translations for a library the integrator owns with a language model. The model is sent 
+           the service's translation instructions and the `prompt`, and nothing of the library, so the 
+           `prompt` states the target language and the rows to translate. No translation is written; the 
+           caller writes what it keeps. `model` names the model to call, the configured default where none is 
+           sent. A failed call is answered 200 with `error` a fixed text naming no cause, `rawText` null and 
+           zero cost.
+  export   Export the catalog of a library the integrator owns, with its translations into one locale, as a 
+           CSV file. The columns are `key`, `context`, `source`, `target`, `status` and `outdated`, separated 
+           by semicolons, in UTF-8 with a byte-order mark, which is how German-locale Excel reads a CSV file.
+  import   Import a translated CSV file into one locale of a library the integrator owns. Every valid row is 
+           applied and every invalid one is reported with its line number and a reason. Only a file that is 
+           empty or lacks a `key` or a `target` column is refused as a whole.
 
 ---
 ## vion integrator logic-block-library-translation list
@@ -10570,6 +10453,47 @@ Usage:
 
 Options:
   --logic-block-library-id <uuid>  The library whose translations are deleted.
+  --input <file|->                 The JSON body from a file, or `-` for standard input.
+  -f, --raw-field <key=value>      A body member as a string: key=value; a dotted key nests.
+  -F, --field <key=value>          A body member typed as JSON: true, false, null, a number, @file for a 
+                                   file's content, else a string.
+  -o, --output <file|->            Write a successful answer to this file as it arrived, byte for byte, in 
+                                   place of standard output; `-` for standard output, its default.
+  -?, -h, --help                   Show help and usage information
+  --env <name>                     The environment: production, test, or one defined with `context use`.
+  --integrator <id>                The integrator id, filling {integratorId} for this call.
+  --tenant <id>                    The tenant id, filling {tenantId} for this call.
+  --project <id>                   The project id, filling projectId for this call.
+  --platform <id>                  The platform id, filling {platformId} for this call.
+  --json                           Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>                 Keep only these members, comma-separated, dotted for a nested one.
+  --yes                            Confirm an irreversible operation without asking.
+  --dry-run                        Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>          The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>             The version to send as If-Match on a versioned update.
+  --token <->                      Read the bearer token from standard input: `--token -`.
+  --client-id <id>                 A service account's client id, with --client-secret.
+  --client-secret <secret>         A service account's client secret, with --client-id.
+  --verbose                        Show the request and the response headers on standard error.
+  --wait                           Wait for a long-running operation to end and exit by its outcome; a 
+                                   command whose answer is already the outcome ignores it.
+  --timeout <duration>             How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still 
+                                   running then exits 3.
+
+---
+## vion integrator logic-block-library-translation suggest
+Description:
+  Suggest translations for a library the integrator owns with a language model. The model is sent the 
+  service's translation instructions and the `prompt`, and nothing of the library, so the `prompt` states the 
+  target language and the rows to translate. No translation is written; the caller writes what it keeps. 
+  `model` names the model to call, the configured default where none is sent. A failed call is answered 200 
+  with `error` a fixed text naming no cause, `rawText` null and zero cost.
+
+Usage:
+  vion integrator logic-block-library-translation suggest [options]
+
+Options:
+  --logic-block-library-id <uuid>  The library the translations are suggested for.
   --input <file|->                 The JSON body from a file, or `-` for standard input.
   -f, --raw-field <key=value>      A body member as a string: key=value; a dotted key nests.
   -F, --field <key=value>          A body member typed as JSON: true, false, null, a number, @file for a 
