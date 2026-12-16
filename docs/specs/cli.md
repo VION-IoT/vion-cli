@@ -52,7 +52,7 @@ decide which flags apply. A refusal happens before anything is sent.
 - `AC-CLI-002.8` (Unwanted): IF the environment answers a derived command with a 404 carrying no error body THEN THE SYSTEM SHALL say the operation is not in that environment's document and name `ops --live`.
 - `AC-CLI-002.9` (Ubiquitous): THE SYSTEM SHALL set each `-f` and `-F` pair of a JSON body on the `--input` document, or on an empty object without one, as the member its key names, `-f`'s value a string and `-F`'s typed, a dotted key naming a member of a nested object that is created where the document has none, and replacing what the document holds there.
 - `AC-CLI-002.10` (Ubiquitous): THE SYSTEM SHALL take a JSON-body pair whose key ends in `[]` as one value of a list under the key without `[]`, nesting as a dotted key does, the first such pair for a key replacing what the `--input` document holds there with a new list and each next one appending to it, in the order the pairs stand on the command line across `-f` and `-F`.
-- `AC-CLI-002.11` (Unwanted): IF a JSON-body pair's key holds `[]` anywhere but at its end, or one command gives a key both with `[]` and without, THEN THE SYSTEM SHALL refuse before sending, naming the pair or the key, and exit 2.
+- `AC-CLI-002.11` (Unwanted): IF a JSON-body pair's key holds `[]` anywhere but at its end, or one command gives a key both with `[]` and without, or both with `[]` and as an object a dotted key reaches through, THEN THE SYSTEM SHALL refuse before sending, naming the pair or the key, and exit 2.
 
 ## What comes back
 

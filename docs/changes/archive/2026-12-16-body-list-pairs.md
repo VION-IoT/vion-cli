@@ -30,7 +30,8 @@ operation's JSON body, `api`'s included. Source: the cross-repo spec
 
 `cli.md` § A call on the wire gains three criteria and rewords one. `AC-CLI-002.9` states the
 dotted-key rule, which no criterion stated until now. `AC-CLI-002.10` is the list rule.
-`AC-CLI-002.11` is the refusal of a misplaced `[]` and of a key given both with `[]` and without.
+`AC-CLI-002.11` is the refusal of a misplaced `[]`, of a key given both with `[]` and without, and of
+a list's name used as an object by a dotted key.
 `AC-CLI-002.1` says "`--input` and the pairs", not "or": the two have always been combined.
 In § The written commands, `AC-CLI-006.5` says that `api`'s JSON body is built as a derived command
 builds it, and that a `GET`'s query takes each key as given. `AC-CLI-002.7`, the multipart body, is
@@ -49,11 +50,10 @@ with the `-f` and `-F` descriptions.
   Ratified: the brief, constraint 4.
 - `D5` — A list keeps the order its values have on the command line, across `-f` and `-F`.
   Ratified: the brief, constraint 5. The hedge held: each pair's token is placed by its position
-  among `ParseResult.Tokens`, found by reference. A consequence, decide-and-document: every pair is
-  applied in command-line order, not only a list's. A scalar key given twice now takes the value given
-  last; until now a `-F` pair won over an `-f` pair whatever their order. Why: one pass in one order is
-  the simplest shape that meets D5, and "the last one given wins" is what a reader expects. No
-  criterion stated the old order.
+  among `ParseResult.Tokens`, found by reference. A consequence: every pair is applied in
+  command-line order, not only a list's. A scalar key given twice now takes the value given last;
+  until now a `-F` pair won over an `-f` pair whatever their order. Ratified: amendment 1, answer 2
+  (Jonas, 2026-12-16), last-wins kept.
 - `D6` — No syntax for an empty list; `--input` gives one. Ratified: the brief, constraint 6.
 - `D7` — The help text. The derived JSON-body commands and `api` share one `-f` and one `-F` instance,
   whose descriptions say that `[]` appends "in a JSON body". A multipart command gets an `-f` instance
@@ -66,15 +66,22 @@ with the `-f` and `-F` descriptions.
 - `D8` — Left alone: a multipart body sends each pair as a text part under the key as given, and a
   `GET` through `api` sends each pair as a query parameter under the key as given (`tags%5B%5D=north`).
   Ratified: the brief, Scope.
+- `D9` — A list's name used as an object too, by a dotted key reaching through it, is refused, exit 2,
+  naming the list's key, as D4 refuses a key given with `[]` and without: in either order, at any
+  depth (`-f a[]=1 -f a.b=2`, `-f a.b=2 -f a[]=1`, `-f x.a[]=1 -f x.a.b[]=2`). Ratified: amendment 1,
+  answer 3 (Jonas, 2026-12-16).
 
 ### Reviewer's questions
 
 1. (b) D7: is "in a JSON body" on `api`'s `-f` and `-F` the right fix? The alternative is a separate
    pair of instances for `api` that do not mention `[]`, so the list rule would be undocumented in
-   `api`'s help. OUTCOME: shipped as D7; open to the reviewer on the pull request.
+   `api`'s help. OUTCOME: accepted as shipped — amendment 1, answer 1 (Jonas, 2026-12-16).
 2. (b) D5: a scalar key given twice now takes the last value given, where before `-F` won over `-f`.
-   Should it instead be refused, like D4? OUTCOME: shipped as D5; open to the reviewer on the pull
-   request.
+   Should it instead be refused, like D4? OUTCOME: accepted, last-wins kept — amendment 1, answer 2
+   (Jonas, 2026-12-16).
+
+3. (c) Review note 2: `-f a[]=1 -f a.b=2 -f a[]=3` sent `{"a":[3]}`, the dotted pair replacing the
+   list. Refuse it? OUTCOME: changed — refused, D9; amendment 1, answer 3 (Jonas, 2026-12-16).
 
 ---
 
@@ -91,10 +98,12 @@ query keep today's order, `-f` before `-F` (D8). `ForMultipart` yields `PartRawF
 **Building the body** (`Vion.Cli/Http/BodyInput.cs`, `BuildJson`). Each pair is first read into a
 `JsonMember`, its dotted path and whether it is a list. A key ending in `[]` drops it. `[]` left
 anywhere in the path refuses the pair, and so does an empty path (D2). A path given both as a list and
-as a value refuses the key (D4). Both refusals are `UsageException`, exit 2, before any request. Then
+as a value refuses the key (D4), and so does a list path that another pair's dotted path runs through
+(D9). The refusals are `UsageException`, exit 2, before any request. Then
 the pairs are set in order. A list member's first pair, tracked by path, puts a new `JsonArray` at the
-leaf, and each later pair appends to it (D3). A member a later dotted pair has replaced with another
-shape starts a new list, following the dotted rule "a member of another shape is replaced".
+leaf, and each later pair appends to it (D3). A list member that a later plain pair on a shorter
+path has replaced starts a new list, following the dotted rule "a member of another shape is
+replaced".
 
 ---
 
@@ -104,7 +113,9 @@ shape starts a new list, following the dotted rule "a member of another shape is
 > `YYYY-MM-DD: <what changed and why>`. Never inline in a spec page. A checkpoint that fixes a
 > CLASS bug states the sibling sweep (done / N/A / handed off).
 
-- _(none yet — append as implementation diverges from Full design)_
+- 2026-12-16: amendment 1 answer 3 — a dotted key through a list's name is refused (D9) where the
+  first round replaced the list silently. Sibling sweep: N/A — the scalar-then-object case (`-f a=1
+  -f a.b=2`) is today's dotted replace rule, outside the amendment.
 
 ---
 
@@ -127,6 +138,7 @@ shape starts a new list, following the dotted rule "a member of another shape is
 - ADDED AC-CLI-002.9 -> docs/specs/cli.md : THE SYSTEM SHALL set each `-f` and `-F` pair of a JSON body on the `--input` document, or on an empty object without one, as the member its key names, `-f`'s value a string and `-F`'s typed, a dotted key naming a member of a nested object that is created where the document has none, and replacing what the document holds there.
 - ADDED AC-CLI-002.10 -> docs/specs/cli.md : THE SYSTEM SHALL take a JSON-body pair whose key ends in `[]` as one value of a list under the key without `[]`, nesting as a dotted key does, the first such pair for a key replacing what the `--input` document holds there with a new list and each next one appending to it, in the order the pairs stand on the command line across `-f` and `-F`.
 - ADDED AC-CLI-002.11 -> docs/specs/cli.md : IF a JSON-body pair's key holds `[]` anywhere but at its end, or one command gives a key both with `[]` and without, THEN THE SYSTEM SHALL refuse before sending, naming the pair or the key, and exit 2.
+- MODIFIED AC-CLI-002.11 -> docs/specs/cli.md : IF a JSON-body pair's key holds `[]` anywhere but at its end, or one command gives a key both with `[]` and without, or both with `[]` and as an object a dotted key reaches through, THEN THE SYSTEM SHALL refuse before sending, naming the pair or the key, and exit 2.
 - MODIFIED AC-CLI-006.5 -> docs/specs/cli.md : WHEN `api <METHOD> <path>` runs THE SYSTEM SHALL send that request to the environment's API with the resolved token, the `-f` and `-F` pairs as the query on `GET`, each key as given, and otherwise as the JSON body a derived command builds from them, the write-safety headers and refusals of the operation whose template the path matches, and render the answer as any command's.
 
 ---
@@ -139,3 +151,4 @@ shape starts a new list, following the dotted rule "a member of another shape is
 - `T-001` (`AC-CLI-002.9`, `AC-CLI-002.10`, `AC-CLI-002.11`, `AC-CLI-006.5`, `AC-CLI-002.1`): the pairs in command-line order, the list rule and its refusals, the multipart `-f` instance, the tests.
 - `T-002`: the help snapshot, regenerated by `scripts/derive.ps1`.
 - `T-003`: distill into `cli.md`, archive this doc.
+- `T-004` (`AC-CLI-002.11`): amendment 1 — refuse a list's name used as an object (D9), record answers 1 and 2.

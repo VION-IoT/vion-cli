@@ -340,6 +340,35 @@ namespace Vion.Cli.Test.Commands
         }
 
         [TestMethod]
+        [TestProperty("spec", "AC-CLI-002.11")]
+        [DataRow("filter[]=north", "filter.tags=south", "filter")]
+        [DataRow("filter.tags=south", "filter[]=north", "filter")]
+        [DataRow("layout.rows[]=1", "layout.rows.height[]=2", "layout.rows")]
+        public async Task RefuseKeyGivenAsListAndAsObject(string pair1, string pair2, string key)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, "{}");
+
+            // Act
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("tenant",
+                                                      "dashboard",
+                                                      "create",
+                                                      "--tenant",
+                                                      Tool.Tenant,
+                                                      "-f",
+                                                      pair1,
+                                                      "-f",
+                                                      pair2),
+                                          Tool.Token);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode);
+            StringAssert.Contains(run.Error, $"'{key}' is given both as a list");
+            Assert.IsEmpty(handler.Requests);
+        }
+
+        [TestMethod]
         [TestProperty("spec", "AC-CLI-002.2")]
         public async Task RefuseWhenContextParameterMissing()
         {

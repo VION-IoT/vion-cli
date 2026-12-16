@@ -55,6 +55,15 @@ namespace Vion.Cli.Http
                 throw new UsageException($"'{both.Key}' is given both as a list, with [], and as one value; pass one of them.");
             }
 
+            // A list's name used as an object too, by a dotted key through it, in either order: neither reading wins.
+            var lists = members.Where(m => m.List).Select(m => m.Path).ToHashSet(StringComparer.Ordinal);
+            var through = members.Select(m => (Member: m, List: lists.FirstOrDefault(l => m.Path.StartsWith(l + ".", StringComparison.Ordinal))))
+                                 .FirstOrDefault(t => t.List != null);
+            if (through.List != null)
+            {
+                throw new UsageException($"'{through.List}' is given both as a list, with [], and as an object, by '{through.Member.Pair.Text}'; pass one of them.");
+            }
+
             if (document == null)
             {
                 document = new JsonObject();
