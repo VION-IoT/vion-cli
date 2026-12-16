@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.CommandLine;
+using System.CommandLine.Parsing;
 using System.Globalization;
+using System.Linq;
 
 namespace Vion.Cli.Commands
 {
@@ -29,12 +31,27 @@ namespace Vion.Cli.Commands
         public static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(15);
     }
 
-    /// <summary>The body of a call as the user gave it: a document, raw pairs, typed pairs, a file.</summary>
-    internal sealed record BodyValues(string? Input, IReadOnlyList<string> RawFields, IReadOnlyList<string> Fields, string? File)
+    /// <summary>One `-f` or `-F` pair as given, `key=value`; `Typed` for `-F`.</summary>
+    internal sealed record BodyPair(string Text, bool Typed);
+
+    /// <summary>The body of a call as the user gave it: a document, the pairs in command-line order, a file.</summary>
+    internal sealed record BodyValues(string? Input, IReadOnlyList<BodyPair> Pairs, string? File)
     {
         public bool Any
         {
-            get => Input != null || RawFields.Count > 0 || Fields.Count > 0 || File != null;
+            get => Input != null || Pairs.Count > 0 || File != null;
+        }
+
+        /// <summary>The `-f` pairs, in their order.</summary>
+        public IEnumerable<string> RawFields
+        {
+            get => Pairs.Where(p => !p.Typed).Select(p => p.Text);
+        }
+
+        /// <summary>The `-F` pairs, in their order.</summary>
+        public IEnumerable<string> Fields
+        {
+            get => Pairs.Where(p => p.Typed).Select(p => p.Text);
         }
     }
 
@@ -207,20 +224,28 @@ namespace Vion.Cli.Commands
 
     /// <summary>
     ///     The body options, added to each command that takes a body and to `api`; `--file` only where the body is
-    ///     multipart, and there `-F` its own instance, whose help says a part is never typed.
+    ///     multipart, and there `-f` and `-F` instances of their own, whose help says a part is a key as given and is never
+    ///     typed.
     /// </summary>
     internal sealed class BodyOptions
     {
         public Option<string> Input { get; } = new("--input") { Description = "The JSON body from a file, or `-` for standard input.", HelpName = "file|-" };
 
-        public Option<string[]> RawField { get; } = new("--raw-field", "-f") { Description = "A body member as a string: key=value; a dotted key nests.", HelpName = "key=value" };
+        public Option<string[]> RawField { get; } = new("--raw-field", "-f")
+                                                    {
+                                                        Description =
+                                                            "A body member as a string: key=value; in a JSON body a dotted key nests, and a key ending in [] appends to a list.",
+                                                        HelpName = "key=value",
+                                                    };
 
         public Option<string[]> Field { get; } = new("--field", "-F")
                                                  {
                                                      Description =
-                                                         "A body member typed as JSON: true, false, null, a number, @file for a file's content, else a string.",
+                                                         "A body member typed as JSON: true, false, null, a number, @file for a file's content, else a string; in a JSON body a key ending in [] appends to a list.",
                                                      HelpName = "key=value",
                                                  };
+
+        public Option<string[]> PartRawField { get; } = new("--raw-field", "-f") { Description = "A text part: key=value, the key as given.", HelpName = "key=value" };
 
         public Option<string[]> PartField { get; } = new("--field", "-F")
                                                      {
@@ -245,16 +270,44 @@ namespace Vion.Cli.Commands
             get
             {
                 yield return File;
-                yield return RawField;
+                yield return PartRawField;
                 yield return PartField;
             }
         }
 
         public BodyValues Read(ParseResult result)
         {
-            // A command carries one of the two `-F` instances, so at most one of them holds values.
-            string[] fields = [.. result.GetValue(Field) ?? [], .. result.GetValue(PartField) ?? []];
-            return new BodyValues(result.GetValue(Input), result.GetValue(RawField) ?? [], fields, result.GetValue(File));
+            // A command carries one instance of each of `-f` and `-F`, so at most two of the four hold values. A value is
+            // placed by its token's position on the command line, so that a list keeps the order it was given in across
+            // `-f` and `-F`.
+            var tokens = result.Tokens;
+            var pairs = Pairs(result, RawField, false)
+                        .Concat(Pairs(result, PartRawField, false))
+                        .Concat(Pairs(result, Field, true))
+                        .Concat(Pairs(result, PartField, true))
+                        .OrderBy(p => Position(tokens, p.Token))
+                        .Select(p => p.Pair)
+                        .ToList();
+            return new BodyValues(result.GetValue(Input), pairs, result.GetValue(File));
+        }
+
+        private static IEnumerable<(Token Token, BodyPair Pair)> Pairs(ParseResult result, Option<string[]> option, bool typed)
+        {
+            return result.GetResult(option)?.Tokens.Select(t => (t, new BodyPair(t.Value, typed))) ?? [];
+        }
+
+        /// <summary>The token's own index among the command line's, by reference: two pairs may read alike.</summary>
+        private static int Position(IReadOnlyList<Token> tokens, Token token)
+        {
+            for (var i = 0; i < tokens.Count; i++)
+            {
+                if (ReferenceEquals(tokens[i], token))
+                {
+                    return i;
+                }
+            }
+
+            throw new InvalidOperationException($"the pair '{token.Value}' is not among the command line's tokens.");
         }
     }
 }
