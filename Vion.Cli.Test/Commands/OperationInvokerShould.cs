@@ -291,6 +291,29 @@ namespace Vion.Cli.Test.Commands
         }
 
         [TestMethod]
+        public async Task RefuseListPairWithoutKey()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, "{}");
+
+            // Act
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("tenant",
+                                                      "dashboard",
+                                                      "create",
+                                                      "--tenant",
+                                                      Tool.Tenant,
+                                                      "-f",
+                                                      "[]=north"),
+                                          Tool.Token);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode);
+            StringAssert.Contains(run.Error, "'[]=north' is not key=value.");
+            Assert.IsEmpty(handler.Requests);
+        }
+
+        [TestMethod]
         [TestProperty("spec", "AC-CLI-002.11")]
         public async Task RefuseKeyGivenAsListAndAsValue()
         {
