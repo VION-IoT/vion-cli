@@ -166,7 +166,15 @@ namespace Vion.Cli.Test.Commands
             using var handler = RecordingHandler.Json(200, "{}");
 
             // Act
-            var run = await Tool.RunAsync(handler, Tool.OnTest("tenant", "dashboard", "create", "--tenant", Tool.Tenant, "-f", "layout.grid.columns=wide"), Tool.Token);
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("tenant",
+                                                      "dashboard",
+                                                      "create",
+                                                      "--tenant",
+                                                      Tool.Tenant,
+                                                      "-f",
+                                                      "layout.grid.columns=wide"),
+                                          Tool.Token);
 
             // Assert
             Assert.AreEqual(0, run.ExitCode, run.Error);
@@ -266,7 +274,15 @@ namespace Vion.Cli.Test.Commands
             using var handler = RecordingHandler.Json(200, "{}");
 
             // Act
-            var run = await Tool.RunAsync(handler, Tool.OnTest("tenant", "dashboard", "create", "--tenant", Tool.Tenant, "-f", pair), Tool.Token);
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("tenant",
+                                                      "dashboard",
+                                                      "create",
+                                                      "--tenant",
+                                                      Tool.Tenant,
+                                                      "-f",
+                                                      pair),
+                                          Tool.Token);
 
             // Assert
             Assert.AreEqual(2, run.ExitCode);

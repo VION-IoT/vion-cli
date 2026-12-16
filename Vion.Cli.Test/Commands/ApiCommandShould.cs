@@ -63,7 +63,15 @@ namespace Vion.Cli.Test.Commands
             using var handler = RecordingHandler.Json(200, """{ "items": [] }""");
 
             // Act
-            var run = await Tool.RunAsync(handler, Tool.OnTest("api", "GET", $"/tenant/{Tool.Tenant}/edgeGateways", "-f", "tags[]=north", "-f", "tags[]=south"), Tool.Token);
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("api",
+                                                      "GET",
+                                                      $"/tenant/{Tool.Tenant}/edgeGateways",
+                                                      "-f",
+                                                      "tags[]=north",
+                                                      "-f",
+                                                      "tags[]=south"),
+                                          Tool.Token);
 
             // Assert
             Assert.AreEqual(0, run.ExitCode, run.Error);

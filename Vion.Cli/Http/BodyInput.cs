@@ -16,7 +16,8 @@ namespace Vion.Cli.Http
 {
     /// <summary>
     ///     The body of a call from what the user gave: `--input` as the document, `-f` pairs as strings, `-F` pairs typed,
-    ///     in command-line order, dotted keys nesting and a key ending in `[]` appending to a list — `gh api`'s shape. A multipart body is the file part from `--file` and the text parts from
+    ///     in command-line order, dotted keys nesting and a key ending in `[]` appending to a list — `gh api`'s shape. A
+    ///     multipart body is the file part from `--file` and the text parts from
     ///     `-f` and `-F`, `-F` untyped since a part is text.
     /// </summary>
     internal static class BodyInput
