@@ -234,9 +234,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -313,9 +314,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -351,9 +353,10 @@ Usage:
 Options:
   --id <uuid>                  The widget definition to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -788,9 +791,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -828,9 +832,10 @@ Usage:
 Options:
   --id <uuid>                  The requested grant.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -1140,9 +1145,10 @@ Usage:
 Options:
   --id <uuid>                  The id of the logic-block instance.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -1215,9 +1221,11 @@ Usage:
 Options:
   --logic-block-instance-id <uuid>  The id of the logic-block instance.
   --input <file|->                  The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>       A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>       A body member as a string: key=value; in a JSON body a dotted key nests, 
+                                    and a key ending in [] appends to a list.
   -F, --field <key=value>           A body member typed as JSON: true, false, null, a number, @file for a 
-                                    file's content, else a string.
+                                    file's content, else a string; in a JSON body a key ending in [] appends 
+                                    to a list.
   -o, --output <file|->             Write a successful answer to this file as it arrived, byte for byte, in 
                                     place of standard output; `-` for standard output, its default.
   -?, -h, --help                    Show help and usage information
@@ -1394,9 +1402,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -1441,9 +1450,11 @@ Options:
   --service-identifier <value>           The service the property belongs to.
   --property-identifier <value>          The property to set.
   --input <file|->                       The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>            A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>            A body member as a string: key=value; in a JSON body a dotted key 
+                                         nests, and a key ending in [] appends to a list.
   -F, --field <key=value>                A body member typed as JSON: true, false, null, a number, @file for 
-                                         a file's content, else a string.
+                                         a file's content, else a string; in a JSON body a key ending in [] 
+                                         appends to a list.
   -o, --output <file|->                  Write a successful answer to this file as it arrived, byte for byte, 
                                          in place of standard output; `-` for standard output, its default.
   -?, -h, --help                         Show help and usage information
@@ -1780,9 +1791,11 @@ Options:
   --edge-gateway-id <uuid>               The edge gateway's id.
   --service-provider-identifier <value>  The service provider identifier.
   --input <file|->                       The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>            A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>            A body member as a string: key=value; in a JSON body a dotted key 
+                                         nests, and a key ending in [] appends to a list.
   -F, --field <key=value>                A body member typed as JSON: true, false, null, a number, @file for 
-                                         a file's content, else a string.
+                                         a file's content, else a string; in a JSON body a key ending in [] 
+                                         appends to a list.
   -o, --output <file|->                  Write a successful answer to this file as it arrived, byte for byte, 
                                          in place of standard output; `-` for standard output, its default.
   -?, -h, --help                         Show help and usage information
@@ -1860,9 +1873,11 @@ Options:
   --edge-gateway-id <uuid>               The edge gateway the provider registered with.
   --service-provider-identifier <value>  The provider whose registration is decided.
   --input <file|->                       The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>            A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>            A body member as a string: key=value; in a JSON body a dotted key 
+                                         nests, and a key ending in [] appends to a list.
   -F, --field <key=value>                A body member typed as JSON: true, false, null, a number, @file for 
-                                         a file's content, else a string.
+                                         a file's content, else a string; in a JSON body a key ending in [] 
+                                         appends to a list.
   -o, --output <file|->                  Write a successful answer to this file as it arrived, byte for byte, 
                                          in place of standard output; `-` for standard output, its default.
   -?, -h, --help                         Show help and usage information
@@ -2006,9 +2021,10 @@ Usage:
 Options:
   --id <uuid>                  The edge gateway to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -2186,9 +2202,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -2291,9 +2308,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -2566,9 +2584,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -2603,9 +2622,10 @@ Usage:
 Options:
   --id <uuid>                  The project to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -2741,9 +2761,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -2886,9 +2907,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -3022,9 +3044,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -3160,9 +3183,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -3197,9 +3221,10 @@ Usage:
 Options:
   --id <uuid>                  The node to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -3544,9 +3569,10 @@ Options:
   --edge-gateway-id <uuid>     The edge gateway whose component's log level is set.
   --component <value>          The component to set the log level of.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -3774,9 +3800,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -3846,9 +3873,10 @@ Usage:
 Options:
   --id <uuid>                  The logic configuration to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -3965,9 +3993,10 @@ Options:
   --id <uuid>                  The logic configuration to apply the document to.
   --prune                      True to delete what the document does not state and take its order as written.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -4117,9 +4146,11 @@ Usage:
 Options:
   --logic-configuration-id <uuid>  The logic configuration whose layout to replace.
   --input <file|->                 The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>      A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>      A body member as a string: key=value; in a JSON body a dotted key nests, 
+                                   and a key ending in [] appends to a list.
   -F, --field <key=value>          A body member typed as JSON: true, false, null, a number, @file for a 
-                                   file's content, else a string.
+                                   file's content, else a string; in a JSON body a key ending in [] appends 
+                                   to a list.
   -o, --output <file|->            Write a successful answer to this file as it arrived, byte for byte, in 
                                    place of standard output; `-` for standard output, its default.
   -?, -h, --help                   Show help and usage information
@@ -4400,9 +4431,10 @@ Usage:
 Options:
   --edge-gateway-id <uuid>     The edge gateway to follow.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -4575,9 +4607,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -4614,9 +4647,10 @@ Usage:
 Options:
   --id <uuid>                  The dashboard to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -4754,9 +4788,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -4791,9 +4826,10 @@ Usage:
 Options:
   --id <uuid>                  The alert rule to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -4898,9 +4934,10 @@ Usage:
 Options:
   --alert-rule-id <uuid>       The alert rule to follow.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -5005,9 +5042,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -5042,9 +5080,10 @@ Usage:
 Options:
   --id <uuid>                  The rule to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -5182,9 +5221,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -5219,9 +5259,10 @@ Usage:
 Options:
   --id <uuid>                  The schedule to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -5639,9 +5680,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -5677,9 +5719,10 @@ Usage:
 Options:
   --id <uuid>                  The group to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -5779,9 +5822,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -5889,9 +5933,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -6166,9 +6211,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -6204,9 +6250,10 @@ Usage:
 Options:
   --id <uuid>                  The service account to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -6417,9 +6464,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -6629,9 +6677,10 @@ Options:
   --collection <value>         The collection's name, exactly `OverviewSections`; any other name is answered 
                                404.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -6800,9 +6849,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -6905,9 +6955,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -7347,9 +7398,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -7426,9 +7478,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -7464,9 +7517,10 @@ Usage:
 Options:
   --id <uuid>                  The widget definition to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -7608,9 +7662,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -7716,9 +7771,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -7821,9 +7877,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -7858,9 +7915,10 @@ Usage:
 Options:
   --id <uuid>                  The tenant to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -7968,9 +8026,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -8151,9 +8210,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -8329,9 +8389,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -8442,9 +8503,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -8585,9 +8647,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -8623,9 +8686,10 @@ Usage:
 Options:
   --id <uuid>                  The template to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -8863,9 +8927,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -9080,9 +9145,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -9436,9 +9502,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -9675,9 +9742,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -9712,9 +9780,10 @@ Usage:
 Options:
   --id <uuid>                  The software profile's id.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -9895,9 +9964,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -9934,9 +10004,10 @@ Usage:
 Options:
   --id <uuid>                  The edge gateway to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -10006,9 +10077,10 @@ Usage:
 Options:
   --id <uuid>                  The edge gateway to recommission.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -10221,9 +10293,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -10258,9 +10331,10 @@ Usage:
 Options:
   --id <uuid>                  The template to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -10416,9 +10490,11 @@ Usage:
 Options:
   --logic-block-library-id <uuid>  The library whose translations are written.
   --input <file|->                 The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>      A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>      A body member as a string: key=value; in a JSON body a dotted key nests, 
+                                   and a key ending in [] appends to a list.
   -F, --field <key=value>          A body member typed as JSON: true, false, null, a number, @file for a 
-                                   file's content, else a string.
+                                   file's content, else a string; in a JSON body a key ending in [] appends 
+                                   to a list.
   -o, --output <file|->            Write a successful answer to this file as it arrived, byte for byte, in 
                                    place of standard output; `-` for standard output, its default.
   -?, -h, --help                   Show help and usage information
@@ -10454,9 +10530,11 @@ Usage:
 Options:
   --logic-block-library-id <uuid>  The library whose translations are deleted.
   --input <file|->                 The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>      A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>      A body member as a string: key=value; in a JSON body a dotted key nests, 
+                                   and a key ending in [] appends to a list.
   -F, --field <key=value>          A body member typed as JSON: true, false, null, a number, @file for a 
-                                   file's content, else a string.
+                                   file's content, else a string; in a JSON body a key ending in [] appends 
+                                   to a list.
   -o, --output <file|->            Write a successful answer to this file as it arrived, byte for byte, in 
                                    place of standard output; `-` for standard output, its default.
   -?, -h, --help                   Show help and usage information
@@ -10495,9 +10573,11 @@ Usage:
 Options:
   --logic-block-library-id <uuid>  The library the translations are suggested for.
   --input <file|->                 The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>      A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>      A body member as a string: key=value; in a JSON body a dotted key nests, 
+                                   and a key ending in [] appends to a list.
   -F, --field <key=value>          A body member typed as JSON: true, false, null, a number, @file for a 
-                                   file's content, else a string.
+                                   file's content, else a string; in a JSON body a key ending in [] appends 
+                                   to a list.
   -o, --output <file|->            Write a successful answer to this file as it arrived, byte for byte, in 
                                    place of standard output; `-` for standard output, its default.
   -?, -h, --help                   Show help and usage information
@@ -10571,7 +10651,7 @@ Options:
   --logic-block-library-id <uuid>  The library whose catalog the file translates.
   --locale <value>                 The language imported, a BCP 47 plain-language tag such as `de`.
   --file <path>                    The file to upload as the multipart body's file part.
-  -f, --raw-field <key=value>      A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>      A text part: key=value, the key as given.
   -F, --field <key=value>          A text part, untyped: key=value; @file for a file, @- for standard input.
   -o, --output <file|->            Write a successful answer to this file as it arrived, byte for byte, in 
                                    place of standard output; `-` for standard output, its default.
@@ -10749,9 +10829,10 @@ Usage:
 Options:
   --id <uuid>                  The library to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -10892,9 +10973,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -11043,7 +11125,7 @@ Usage:
 
 Options:
   --file <path>                The file to upload as the multipart body's file part.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A text part: key=value, the key as given.
   -F, --field <key=value>      A text part, untyped: key=value; @file for a file, @- for standard input.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
@@ -11079,9 +11161,10 @@ Usage:
 Options:
   --id <uuid>                  The library version to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -11217,9 +11300,10 @@ Usage:
 Options:
   --id <uuid>                  The certificate request's id.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -11393,9 +11477,10 @@ Usage:
 Options:
   --edge-gateway-id <uuid>     The edge gateway to follow.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -11741,9 +11826,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -11851,9 +11937,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -12128,9 +12215,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -12166,9 +12254,10 @@ Usage:
 Options:
   --id <uuid>                  The service account to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -12379,9 +12468,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -12778,9 +12868,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -13024,9 +13115,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -13383,9 +13475,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -13666,9 +13759,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -13770,9 +13864,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -13807,9 +13902,10 @@ Usage:
 Options:
   --id <uuid>                  The integrator to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -13916,9 +14012,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -14099,9 +14196,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -14585,9 +14683,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -14695,9 +14794,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -14970,9 +15070,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -15008,9 +15109,10 @@ Usage:
 Options:
   --id <uuid>                  The service account to update.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -15221,9 +15323,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -15441,9 +15544,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -15632,9 +15736,10 @@ Options:
   --locale <value>             The language of the labels, `de` or `en`. Without it, the caller's own 
                                language, else English.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -15793,9 +15898,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -16144,9 +16250,10 @@ Usage:
 
 Options:
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   -?, -h, --help               Show help and usage information
@@ -16625,9 +16732,10 @@ Options:
   -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
                                of standard output; `-` for standard output, its default.
   --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; a dotted key nests.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
   -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string.
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
   -?, -h, --help               Show help and usage information
   --env <name>                 The environment: production, test, or one defined with `context use`.
   --integrator <id>            The integrator id, filling {integratorId} for this call.
