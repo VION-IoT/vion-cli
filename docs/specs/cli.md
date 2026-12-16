@@ -39,10 +39,10 @@ one spelling on every command.
 ## A call on the wire
 
 Every derived command takes one path from the table to the request: the context fills the root, the
-options fill the rest, the body comes from `--input` or the pairs, and the operation's capabilities
+options fill the rest, the body comes from `--input` and the pairs, and the operation's capabilities
 decide which flags apply. A refusal happens before anything is sent.
 
-- `AC-CLI-002.1` (Event-driven): WHEN a derived command runs THE SYSTEM SHALL send the operation's method to its path with each path parameter substituted and each given query option appended, and the JSON body built from `--input` or the `-f` and `-F` pairs.
+- `AC-CLI-002.1` (Event-driven): WHEN a derived command runs THE SYSTEM SHALL send the operation's method to its path with each path parameter substituted and each given query option appended, and the JSON body built from `--input` and the `-f` and `-F` pairs.
 - `AC-CLI-002.2` (Unwanted): IF a required path parameter has neither an option value nor a context value THEN THE SYSTEM SHALL refuse before sending, naming the option and `context use`, and exit 2.
 - `AC-CLI-002.3` (Optional): WHERE the operation is `idempotent` THE SYSTEM SHALL send an `Idempotency-Key` header carrying `--idempotency-key`'s value or a fresh one, and SHALL report an answer carrying `Idempotency-Replayed: true` as a notice on standard error.
 - `AC-CLI-002.4` (Optional): WHERE the operation is `versioned` THE SYSTEM SHALL send `If-Match` from `--if-match`, else from the `--input` document's `meta.version`, else from the version a `GET` on the operation's own path answers where the committed document has one, else from the version the aggregate's `get` answers for the row the operation's path addresses where the committed document has one, and SHALL otherwise refuse before sending with exit 2.
@@ -50,6 +50,9 @@ decide which flags apply. A refusal happens before anything is sent.
 - `AC-CLI-002.6` (Event-driven): WHEN `--dry-run` is given THE SYSTEM SHALL send `dryRun=true` on an operation flagged `dryRun` and refuse with exit 2 on any other operation and on a watch.
 - `AC-CLI-002.7` (Optional): WHERE the operation takes `multipart/form-data` THE SYSTEM SHALL send `--file` as the schema's file part and each `-f` and `-F` pair as a text part, `-F`'s `@file` as the file's text, `@-` as standard input and any other value untyped, as given.
 - `AC-CLI-002.8` (Unwanted): IF the environment answers a derived command with a 404 carrying no error body THEN THE SYSTEM SHALL say the operation is not in that environment's document and name `ops --live`.
+- `AC-CLI-002.9` (Ubiquitous): THE SYSTEM SHALL set each `-f` and `-F` pair of a JSON body on the `--input` document, or on an empty object without one, as the member its key names, `-f`'s value a string and `-F`'s typed, a dotted key naming a member of a nested object that is created where the document has none, and replacing what the document holds there.
+- `AC-CLI-002.10` (Ubiquitous): THE SYSTEM SHALL take a JSON-body pair whose key ends in `[]` as one value of a list under the key without `[]`, nesting as a dotted key does, the first such pair for a key replacing what the `--input` document holds there with a new list and each next one appending to it, in the order the pairs stand on the command line across `-f` and `-F`.
+- `AC-CLI-002.11` (Unwanted): IF a JSON-body pair's key holds `[]` anywhere but at its end, or one command gives a key both with `[]` and without, THEN THE SYSTEM SHALL refuse before sending, naming the pair or the key, and exit 2.
 
 ## What comes back
 
@@ -124,7 +127,7 @@ permissions as the dashboard does; `api` is the raw call for anything the tree d
 - `AC-CLI-006.2` (Event-driven): WHEN `ops --live` runs THE SYSTEM SHALL read the environment's two documents and print the operations added, removed or changed against the committed ones — in method, path, `x-vion-authorization`, `x-vion-capability`, `x-stability-level`, `deprecated` or `x-sunset` for the OpenAPI document, and in action, channel, parameters, message names, `x-vion-handedOutBy` or `x-vion-registeredBy` for the event document, never in a channel's address — exiting 0 only when none differ.
 - `AC-CLI-006.3` (Event-driven): WHEN `can-i <operationId>` runs THE SYSTEM SHALL decide from the environment's catalog row and the context root's own permissions — a `Root` operation from the root set, a `Filtered` or `Scope` operation at `--project` from the held scope of that project else the root set, any other case allowed, an unlisted operation unknown — and exit 0 when allowed, 1 when denied and 2 when unknown.
 - `AC-CLI-006.4` (Event-driven): WHEN `whoami` runs THE SYSTEM SHALL print the caller's identity and memberships with their ids from `me.identity.get`.
-- `AC-CLI-006.5` (Event-driven): WHEN `api <METHOD> <path>` runs THE SYSTEM SHALL send that request to the environment's API with the resolved token, the `-f` and `-F` pairs as the query on `GET` and as the JSON body otherwise, the write-safety headers and refusals of the operation whose template the path matches, and render the answer as any command's.
+- `AC-CLI-006.5` (Event-driven): WHEN `api <METHOD> <path>` runs THE SYSTEM SHALL send that request to the environment's API with the resolved token, the `-f` and `-F` pairs as the query on `GET`, each key as given, and otherwise as the JSON body a derived command builds from them, the write-safety headers and refusals of the operation whose template the path matches, and render the answer as any command's.
 - `AC-CLI-006.6` (Optional): WHERE `api` is given `--no-write-safety` THE SYSTEM SHALL send the method, path, query and body as given, with `Idempotency-Key` and `If-Match` only from `--idempotency-key` and `--if-match`, reading nothing before the request and refusing no `--dry-run`.
 - `AC-CLI-006.7` (Optional): WHERE `api` is given `--include` THE SYSTEM SHALL write the answer's status and headers to standard output before the body in table mode, and under `--json` one object with `status`, `headers` and `body` whatever the status, SHALL refuse `--wait` or an `--output` naming a file beside it with exit 2 before sending, and SHALL refuse a successful answer of a media type neither `text/*` nor JSON with exit 2, writing none of the answer.
 

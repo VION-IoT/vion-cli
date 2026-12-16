@@ -1,6 +1,6 @@
 ---
 slug: body-list-pairs
-status: in-flight          # proposed | in-flight | parked | archived
+status: archived
 blocked-on: none           # for parked docs: what's blocking + ref
 areas: CLI
 author: the software-packages vion-cli session, for Jonas Bertsch
