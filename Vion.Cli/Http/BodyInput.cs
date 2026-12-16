@@ -16,7 +16,7 @@ namespace Vion.Cli.Http
 {
     /// <summary>
     ///     The body of a call from what the user gave: `--input` as the document, `-f` pairs as strings, `-F` pairs typed,
-    ///     dotted keys nesting — `gh api`'s shape. A multipart body is the file part from `--file` and the text parts from
+    ///     in command-line order, dotted keys nesting and a key ending in `[]` appending to a list — `gh api`'s shape. A multipart body is the file part from `--file` and the text parts from
     ///     `-f` and `-F`, `-F` untyped since a part is text.
     /// </summary>
     internal static class BodyInput
@@ -42,9 +42,16 @@ namespace Vion.Cli.Http
                 }
             }
 
-            if (body.RawFields.Count == 0 && body.Fields.Count == 0)
+            if (body.Pairs.Count == 0)
             {
                 return document;
+            }
+
+            var members = body.Pairs.Select(Member).ToList();
+            var both = members.GroupBy(m => m.Path).FirstOrDefault(g => g.Any(m => m.List) && g.Any(m => !m.List));
+            if (both != null)
+            {
+                throw new UsageException($"'{both.Key}' is given both as a list, with [], and as one value; pass one of them.");
             }
 
             if (document == null)
@@ -57,16 +64,11 @@ namespace Vion.Cli.Http
                 throw new UsageException("-f and -F set members of an object, and --input gave something else.");
             }
 
-            foreach (var pair in body.RawFields)
+            var started = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var member in members)
             {
-                var (key, value) = SplitPair(pair);
-                Set(target, key, JsonValue.Create(value));
-            }
-
-            foreach (var pair in body.Fields)
-            {
-                var (key, value) = SplitPair(pair);
-                Set(target, key, Typed(value, services));
+                var value = member.Pair.Typed ? Typed(member.Value, services) : JsonValue.Create(member.Value);
+                Set(target, member, value, started);
             }
 
             return target;
@@ -177,10 +179,35 @@ namespace Vion.Cli.Http
             }
         }
 
-        /// <summary>A dotted key creates the objects on the way; an existing member of another shape is replaced.</summary>
-        private static void Set(JsonObject target, string dottedKey, JsonNode? value)
+        /// <summary>
+        ///     A pair of a JSON body read: the dotted path it sets, and whether its key ends in `[]`, appending to the list
+        ///     there. `[]` anywhere else is refused: a list of objects is a document.
+        /// </summary>
+        private static JsonMember Member(BodyPair pair)
         {
-            var segments = dottedKey.Split('.');
+            var (key, value) = SplitPair(pair.Text);
+            var list = key.EndsWith("[]", StringComparison.Ordinal);
+            var path = list ? key[..^2] : key;
+            if (path.Length == 0)
+            {
+                throw new UsageException($"'{pair.Text}' is not key=value.");
+            }
+
+            if (path.Contains("[]", StringComparison.Ordinal))
+            {
+                throw new UsageException($"'{pair.Text}': [] appends to a list only at the end of a key; give a list of objects as a document with --input.");
+            }
+
+            return new JsonMember(pair, path, list, value);
+        }
+
+        /// <summary>
+        ///     A dotted key creates the objects on the way; an existing member of another shape is replaced. A list key's
+        ///     first pair replaces the member with a new list, and each next one appends to it.
+        /// </summary>
+        private static void Set(JsonObject target, JsonMember member, JsonNode? value, HashSet<string> started)
+        {
+            var segments = member.Path.Split('.');
             var current = target;
             foreach (var segment in segments.Take(segments.Length - 1))
             {
@@ -193,7 +220,21 @@ namespace Vion.Cli.Http
                 current = next;
             }
 
-            current[segments[^1]] = value;
+            if (!member.List)
+            {
+                current[segments[^1]] = value;
+                return;
+            }
+
+            if (!started.Add(member.Path) && current[segments[^1]] is JsonArray list)
+            {
+                list.Add(value);
+                return;
+            }
+
+            current[segments[^1]] = new JsonArray(value);
         }
+
+        private sealed record JsonMember(BodyPair Pair, string Path, bool List, string Value);
     }
 }

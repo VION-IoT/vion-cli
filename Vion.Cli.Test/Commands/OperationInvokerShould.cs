@@ -125,6 +125,7 @@ namespace Vion.Cli.Test.Commands
 
         [TestMethod]
         [TestProperty("spec", "AC-CLI-002.1")]
+        [TestProperty("spec", "AC-CLI-002.9")]
         public async Task SendJsonBodyFromPairsAndDocument()
         {
             // Arrange
@@ -155,6 +156,148 @@ namespace Vion.Cli.Test.Commands
             Assert.AreEqual("POST", request.Method);
             StringAssert.StartsWith(request.ContentType, "application/json");
             Assert.AreEqual("""{"name":"vion-cli-smoke","layout":{"rows":1,"columns":3},"shared":true}""", request.Body);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-002.9")]
+        public async Task SendDottedPairAsMemberOfObjectsItCreates()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, "{}");
+
+            // Act
+            var run = await Tool.RunAsync(handler, Tool.OnTest("tenant", "dashboard", "create", "--tenant", Tool.Tenant, "-f", "layout.grid.columns=wide"), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            Assert.AreEqual("""{"layout":{"grid":{"columns":"wide"}}}""", handler.Requests[0].Body);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-002.10")]
+        public async Task SendListFromRepeatedListPairs()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, "{}");
+
+            // Act
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("tenant",
+                                                      "dashboard",
+                                                      "create",
+                                                      "--tenant",
+                                                      Tool.Tenant,
+                                                      "-f",
+                                                      "edgeGatewayIds[]=g-1",
+                                                      "-f",
+                                                      "edgeGatewayIds[]=g-2",
+                                                      "-f",
+                                                      "filter.tags[]=north"),
+                                          Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            Assert.AreEqual("""{"edgeGatewayIds":["g-1","g-2"],"filter":{"tags":["north"]}}""", handler.Requests[0].Body);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-002.10")]
+        public async Task SendListInCommandLineOrderAcrossRawAndTypedPairs()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, "{}");
+
+            // Act
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("tenant",
+                                                      "dashboard",
+                                                      "create",
+                                                      "--tenant",
+                                                      Tool.Tenant,
+                                                      "-F",
+                                                      "values[]=1",
+                                                      "-f",
+                                                      "values[]=2",
+                                                      "-F",
+                                                      "values[]=true"),
+                                          Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            Assert.AreEqual("""{"values":[1,"2",true]}""", handler.Requests[0].Body);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-002.10")]
+        public async Task ReplaceListOfInputDocumentWithListPairs()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, "{}");
+            using var home = new TemporaryHome();
+            var input = home.Write("body.json", """{ "edgeGatewayIds": ["g-0"], "filter": { "tags": ["south"], "limit": 5 } }""");
+
+            // Act
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("tenant",
+                                                      "dashboard",
+                                                      "create",
+                                                      "--tenant",
+                                                      Tool.Tenant,
+                                                      "--input",
+                                                      input,
+                                                      "-f",
+                                                      "edgeGatewayIds[]=g-1",
+                                                      "-f",
+                                                      "filter.tags[]=north"),
+                                          Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            Assert.AreEqual("""{"edgeGatewayIds":["g-1"],"filter":{"tags":["north"],"limit":5}}""", handler.Requests[0].Body);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-002.11")]
+        [DataRow("items[].name=north")]
+        [DataRow("items[]x=north")]
+        public async Task RefuseListMarkerInsideKey(string pair)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, "{}");
+
+            // Act
+            var run = await Tool.RunAsync(handler, Tool.OnTest("tenant", "dashboard", "create", "--tenant", Tool.Tenant, "-f", pair), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode);
+            StringAssert.Contains(run.Error, $"'{pair}'");
+            Assert.IsEmpty(handler.Requests);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-002.11")]
+        public async Task RefuseKeyGivenAsListAndAsValue()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, "{}");
+
+            // Act
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("tenant",
+                                                      "dashboard",
+                                                      "create",
+                                                      "--tenant",
+                                                      Tool.Tenant,
+                                                      "-f",
+                                                      "filter.tags[]=north",
+                                                      "-F",
+                                                      "filter.tags=null"),
+                                          Tool.Token);
+
+            // Assert
+            Assert.AreEqual(2, run.ExitCode);
+            StringAssert.Contains(run.Error, "'filter.tags'");
+            Assert.IsEmpty(handler.Requests);
         }
 
         [TestMethod]
@@ -453,6 +596,34 @@ namespace Vion.Cli.Test.Commands
             // Assert
             Assert.AreEqual(0, run.ExitCode, run.Error);
             StringAssert.Contains(handler.Requests[0].Body, "name=releaseNotes" + CrLf + CrLf + "1.50" + CrLf);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-002.7")]
+        public async Task SendListKeyAsGivenInMultipartTextPart()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, "{}");
+            using var home = new TemporaryHome();
+            var package = home.Write("Library.1.2.0.nupkg", "not really a package");
+
+            // Act
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("integrator",
+                                                      "logic-block-library-version",
+                                                      "upload",
+                                                      "--integrator",
+                                                      Tool.Tenant,
+                                                      "--file",
+                                                      package,
+                                                      "-f",
+                                                      "releaseNotes[]=first",
+                                                      "--yes"),
+                                          Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            StringAssert.Contains(handler.Requests[0].Body, "name=\"releaseNotes[]\"" + CrLf + CrLf + "first" + CrLf);
         }
 
         [TestMethod]

@@ -57,6 +57,44 @@ namespace Vion.Cli.Test.Commands
 
         [TestMethod]
         [TestProperty("spec", "AC-CLI-006.5")]
+        public async Task SendListPairsAsGivenInQueryOnGet()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, """{ "items": [] }""");
+
+            // Act
+            var run = await Tool.RunAsync(handler, Tool.OnTest("api", "GET", $"/tenant/{Tool.Tenant}/edgeGateways", "-f", "tags[]=north", "-f", "tags[]=south"), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            Assert.AreEqual($"https://api.test.vion.swiss/tenant/{Tool.Tenant}/edgeGateways?tags%5B%5D=north&tags%5B%5D=south", handler.Requests[0].Uri.ToString());
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-006.5")]
+        public async Task SendListPairsAsJsonBodyListOnPost()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(201, """{ "id": "new" }""");
+
+            // Act
+            var run = await Tool.RunAsync(handler,
+                                          Tool.OnTest("api",
+                                                      "POST",
+                                                      $"/tenant/{Tool.Tenant}/dashboards",
+                                                      "-f",
+                                                      "tags[]=north",
+                                                      "-F",
+                                                      "tags[]=2"),
+                                          Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            Assert.AreEqual("""{"tags":["north",2]}""", handler.Requests[0].Body);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-006.5")]
         [TestProperty("spec", "AC-CLI-003.7")]
         public async Task WriteBinaryAnswerByteForByte()
         {
