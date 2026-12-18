@@ -183,8 +183,8 @@
         }
       },
       "messages": {
-        "DeploymentStatusUpdate": {
-          "$ref": "#/components/messages/DeploymentStatusUpdate"
+        "SoftwareDeploymentUpdate": {
+          "$ref": "#/components/messages/SoftwareDeploymentUpdate"
         }
       },
       "x-vion-handedOutBy": [
@@ -908,7 +908,7 @@
       },
       "messages": [
         {
-          "$ref": "#/channels/integrator.softwareDeployment.state/messages/DeploymentStatusUpdate"
+          "$ref": "#/channels/integrator.softwareDeployment.state/messages/SoftwareDeploymentUpdate"
         }
       ]
     },
@@ -1347,56 +1347,6 @@
           "Online"
         ]
       },
-      "DeploymentStatusUpdate": {
-        "type": "object",
-        "properties": {
-          "integratorId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "edgeGatewayId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "deviceIdentifier": {
-            "type": "string"
-          },
-          "deploymentId": {
-            "type": "string"
-          },
-          "artifactName": {
-            "type": "string"
-          },
-          "deviceStatus": {
-            "type": "string"
-          },
-          "deploymentStatusValue": {
-            "type": "string"
-          },
-          "finished": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "occurredAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "integratorId",
-          "edgeGatewayId",
-          "deviceIdentifier",
-          "deploymentId",
-          "artifactName",
-          "deviceStatus",
-          "deploymentStatusValue",
-          "finished",
-          "occurredAt"
-        ]
-      },
       "EdgeGatewayBridgeStatesUpdate": {
         "type": "object",
         "properties": {
@@ -1789,6 +1739,165 @@
           "High",
           "Medium",
           "Low"
+        ]
+      },
+      "SoftwareDeploymentCode": {
+        "enum": [
+          "Refused",
+          "Failed",
+          "TimedOut",
+          "RollbackFailed",
+          "NotRolledBack",
+          "Engine"
+        ]
+      },
+      "SoftwareDeploymentState": {
+        "enum": [
+          "Queued",
+          "Sent",
+          "Downloading",
+          "Installing",
+          "Succeeded",
+          "Failed",
+          "Cancelled",
+          "Superseded"
+        ]
+      },
+      "SoftwareDeploymentStep": {
+        "enum": [
+          "Check",
+          "Install",
+          "Verify",
+          "Rollback",
+          "Platform"
+        ]
+      },
+      "SoftwareDeploymentUpdate": {
+        "type": "object",
+        "properties": {
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "edgeGatewayId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "softwarePackageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "softwarePackageBuildId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "package": {
+            "type": "string"
+          },
+          "packageVersion": {
+            "type": "string"
+          },
+          "variant": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "variantLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/SoftwareDeploymentState"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SoftwareDeploymentStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SoftwareDeploymentCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelRequestedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "occurredAt",
+          "id",
+          "edgeGatewayId",
+          "softwarePackageId",
+          "softwarePackageBuildId",
+          "package",
+          "packageVersion",
+          "variant",
+          "variantLabel",
+          "state",
+          "step",
+          "code",
+          "reason",
+          "cancelRequestedAt",
+          "createdBy",
+          "createdByName",
+          "createdAt",
+          "updatedAt",
+          "finishedAt"
         ]
       },
       "SupportAccessElevation": {
@@ -2256,26 +2365,6 @@
           "$ref": "#/components/schemas/CommissioningStatusUpdate"
         }
       },
-      "DeploymentStatusUpdate": {
-        "name": "DeploymentStatusUpdate",
-        "contentType": "application/json",
-        "headers": {
-          "type": "object",
-          "required": [
-            "schema"
-          ],
-          "properties": {
-            "schema": {
-              "type": "string",
-              "const": "DeploymentStatusUpdate",
-              "description": "The MQTT user property naming the payload's schema."
-            }
-          }
-        },
-        "payload": {
-          "$ref": "#/components/schemas/DeploymentStatusUpdate"
-        }
-      },
       "EdgeGatewayBridgeStatesUpdate": {
         "name": "EdgeGatewayBridgeStatesUpdate",
         "contentType": "application/json",
@@ -2379,6 +2468,26 @@
         },
         "payload": {
           "$ref": "#/components/schemas/RemoteAccessSessionStatusUpdate"
+        }
+      },
+      "SoftwareDeploymentUpdate": {
+        "name": "SoftwareDeploymentUpdate",
+        "contentType": "application/json",
+        "headers": {
+          "type": "object",
+          "required": [
+            "schema"
+          ],
+          "properties": {
+            "schema": {
+              "type": "string",
+              "const": "SoftwareDeploymentUpdate",
+              "description": "The MQTT user property naming the payload's schema."
+            }
+          }
+        },
+        "payload": {
+          "$ref": "#/components/schemas/SoftwareDeploymentUpdate"
         }
       },
       "SupportAccessGrantStatusUpdate": {

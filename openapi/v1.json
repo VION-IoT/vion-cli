@@ -9069,7 +9069,7 @@
         "tags": [
           "Tenant"
         ],
-        "description": "Lists the edge gateways of a tenant the caller reads.\n\nA platform-managed gateway's software is read from Mender, and any other gateway's is empty.",
+        "description": "Lists the edge gateways of a tenant the caller reads.",
         "operationId": "tenant.edgeGateway.list",
         "parameters": [
           {
@@ -27723,237 +27723,12 @@
         "x-stability-level": "beta"
       }
     },
-    "/integrator/{integratorId}/softwareDeployments": {
-      "post": {
-        "tags": [
-          "Integrator"
-        ],
-        "description": "Deploy Software Release to Edge Gateways",
-        "operationId": "integrator.softwareRelease.deploy",
-        "parameters": [
-          {
-            "name": "integratorId",
-            "in": "path",
-            "description": "The integrator's id.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
-            "schema": {
-              "maxLength": 255,
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "name": "dryRun",
-            "in": "query",
-            "description": "true previews the call: it is authorized and validated as the real call, answers the same status and output, and writes nothing and calls out to nothing. Fields only the skipped write would produce are left empty.",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "The software release to deploy.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DeployInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "headers": {
-              "Idempotency-Replayed": {
-                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeployOutput"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request was malformed or failed input validation.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
-            "headers": {
-              "WWW-Authenticate": {
-                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          }
-        },
-        "x-vion-authorization": {
-          "mode": "Root",
-          "permissions": [
-            "Integrator.ManageEdgeGateways"
-          ],
-          "scopeType": "Integrator",
-          "scopeFrom": "integratorId"
-        },
-        "x-vion-capability": {
-          "effect": "Irreversible",
-          "idempotent": true,
-          "versioned": false,
-          "dryRun": true,
-          "completion": "Response"
-        },
-        "x-stability-level": "beta"
-      },
-      "get": {
-        "tags": [
-          "Integrator"
-        ],
-        "description": "Get all deployments for an integrator, grouped by software release. This will return the latest deployment for each\nsoftware release and the edge gateways it is deployed to.",
-        "operationId": "integrator.softwareDeployment.list",
-        "parameters": [
-          {
-            "name": "integratorId",
-            "in": "path",
-            "description": "The ID of the integrator.",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "List of deployment outputs.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ListOutputOfDeploymentOutput"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The request was malformed or failed input validation.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiExceptionDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
-            "headers": {
-              "WWW-Authenticate": {
-                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        },
-        "x-vion-authorization": {
-          "mode": "Root",
-          "permissions": [
-            "Integrator.Read"
-          ],
-          "scopeType": "Integrator",
-          "scopeFrom": "integratorId"
-        },
-        "x-vion-capability": {
-          "effect": "Read",
-          "idempotent": false,
-          "versioned": false,
-          "dryRun": false,
-          "completion": "Response"
-        },
-        "x-stability-level": "beta"
-      }
-    },
     "/integrator/{integratorId}/softwareReleases": {
       "get": {
         "tags": [
           "Integrator"
         ],
-        "description": "Available software releases (the gateway-independent release catalog). Each entry is a single\nactive Mender release enriched with its parsed software name and version, an `IsLatest` flag\n(newest version for its software name), and the device types it is compatible with. The list is\nnot filtered by the integrator's existing gateways so that software profiles can pin and upgrade\nreleases for hardware that has not been onboarded yet; callers filter by device type client-side.",
+        "description": "Available software releases (the gateway-independent release catalog). Each entry is a single\nactive Mender release the software package catalogue has taken in, enriched with its parsed software name and\nversion, an `IsLatest` flag\n(newest version for its software name), and the device types it is compatible with. The list is\nnot filtered by the integrator's existing gateways so that software profiles can pin and upgrade\nreleases for hardware that has not been onboarded yet; callers filter by device type client-side.",
         "operationId": "integrator.softwareRelease.list",
         "parameters": [
           {
@@ -28550,6 +28325,1437 @@
           "mode": "Root",
           "permissions": [
             "Integrator.ManageSoftwareProfiles"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Irreversible",
+          "idempotent": true,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/integrator/{integratorId}/softwarePackageBuilds": {
+      "get": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Lists the builds of the software packages an integrator may deploy, in every state, newest first.",
+        "operationId": "integrator.softwarePackageBuild.list",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator that may see the builds.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "package",
+            "in": "query",
+            "description": "Lists only the builds of this package, written with its owner's slug, for example `ecocoach/hal-twincat`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "packageVersion",
+            "in": "query",
+            "description": "Lists only the builds of this version.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "description": "Lists only the builds of the variant with this key, which needs package.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceType",
+            "in": "query",
+            "description": "Lists only the builds for this device type.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The largest number of builds on the page, 50 when omitted. A value above the maximum of 200 returns 200 and is not\nan error, and a value below 1 is.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `nextCursor` of the previous page, or none for the first page. It is not bound to the filters it was read\nwith.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of builds and the cursor of the next page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOutputOfSoftwarePackageBuildOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.Read"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      },
+      "post": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Uploads a package file, which becomes a build of a software package that gateways can be given.\n\nThe file is a gzip-compressed tar archive with `manifest.json`, `payload/` and `hooks/`. Its\nmanifest names\nthe package without its owner, which is the integrator it is uploaded to. The package, the release and the variant\nare\ncreated where they are new. The same file again answers the build that has it, and prepares that build anew if its\npreparation failed. Other content for a version, variant and device type that already has a build answers 409.",
+        "operationId": "integrator.softwarePackageBuild.upload",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator that owns the package.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "true previews the call: it is authorized and validated as the real call, answers the same status and output, and writes nothing and calls out to nothing. Fields only the skipped write would produce are left empty.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The software package build to upload.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "packageFile": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "IntegratorId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "PackageFile": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      },
+                      "ReleaseNotes": {
+                        "type": "string"
+                      },
+                      "VariantLabel": {
+                        "type": "string"
+                      },
+                      "DryRun": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "The work is queued and the long-running operation to poll is answered; its result, once Succeeded, is the body the operation names in x-vion-longRunningOperationResult.",
+            "headers": {
+              "Retry-After": {
+                "description": "The seconds to wait before polling the long-running operation again; absent once it is Succeeded or Failed.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Operation-Location": {
+                "description": "The long-running operation's own GET path, to be followed as given until the long-running operation is Succeeded or Failed.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LongRunningOperationOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.ManageSoftwarePackages"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Irreversible",
+          "idempotent": true,
+          "versioned": false,
+          "dryRun": true,
+          "completion": "LongRunningOperation"
+        },
+        "x-stability-level": "beta",
+        "x-vion-longRunningOperationResult": {
+          "$ref": "#/components/schemas/SoftwarePackageBuildOutput"
+        }
+      }
+    },
+    "/integrator/{integratorId}/softwarePackageReleases": {
+      "get": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Lists the releases of the software packages an integrator may deploy, newest first.",
+        "operationId": "integrator.softwarePackageRelease.list",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator that may see the releases.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "package",
+            "in": "query",
+            "description": "Lists only the releases of this package, written with its owner's slug, for example `ecocoach/hal-twincat`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The largest number of releases on the page, 50 when omitted. A value above the maximum of 200 returns 200 and is\nnot\nan error, and a value below 1 is.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `nextCursor` of the previous page, or none for the first page. It is not bound to the filters it was read\nwith.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of releases and the cursor of the next page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOutputOfSoftwarePackageReleaseOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.Read"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/integrator/{integratorId}/softwarePackageReleases/{id}": {
+      "put": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Replaces the notes of a release of one of the integrator's own packages.",
+        "operationId": "integrator.softwarePackageRelease.update",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator that owns the package.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The release to update.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change was made on, as the ETag header or meta.version in double quotes, or *; the write is refused with 412 when the row has moved on.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The software package release to update.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSoftwarePackageReleaseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The release as updated.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "ETag": {
+                "description": "The row's version after the write, as a strong tag.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoftwarePackageReleaseOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The If-Match header names a version the row has moved on from; the body's currentVersion and the ETag header name the current one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.ManageSoftwarePackages"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Reversible",
+          "idempotent": true,
+          "versioned": true,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/integrator/{integratorId}/softwarePackages": {
+      "get": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Lists the software packages an integrator may deploy, its own and the public ones, by name.",
+        "operationId": "integrator.softwarePackage.list",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator whose packages are listed.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "deviceType",
+            "in": "query",
+            "description": "Lists only the packages with a ready build for this device type, in any version.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The packages, each with its latest version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListOutputOfSoftwarePackageOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.Read"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/integrator/{integratorId}/softwarePackageVariants": {
+      "get": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Lists the variants of the software packages an integrator may deploy, by their keys.",
+        "operationId": "integrator.softwarePackageVariant.list",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator that may see the variants.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "package",
+            "in": "query",
+            "description": "Lists only the variants of this package, written with its owner's slug, for example `ecocoach/hal-twincat`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceType",
+            "in": "query",
+            "description": "Lists only the variants with a ready build for this device type.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Lists only the variants whose label or key, or a version with a ready build of theirs, contains this text, whatever\nits case.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The largest number of variants on the page, 50 when omitted. A value above the maximum of 200 returns 200 and is\nnot\nan error, and a value below 1 is.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `nextCursor` of the previous page, or none for the first page. It is not bound to the filters it was read\nwith.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of variants and the cursor of the next page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOutputOfSoftwarePackageVariantOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.Read"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/integrator/{integratorId}/softwarePackageVariants/{id}": {
+      "put": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Replaces the label of a variant of one of the integrator's own packages.",
+        "operationId": "integrator.softwarePackageVariant.update",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator that owns the package.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The variant to update.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The version the change was made on, as the ETag header or meta.version in double quotes, or *; the write is refused with 412 when the row has moved on.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The software package variant to update.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSoftwarePackageVariantInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The variant as updated.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              },
+              "ETag": {
+                "description": "The row's version after the write, as a strong tag.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoftwarePackageVariantOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The If-Match header names a version the row has moved on from; the body's currentVersion and the ETag header name the current one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.ManageSoftwarePackages"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Reversible",
+          "idempotent": true,
+          "versioned": true,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/integrator/{integratorId}/softwareDeployments": {
+      "get": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Lists the software deployments to an integrator's gateways, open and ended ones, newest first.",
+        "operationId": "integrator.softwareDeployment.list",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator whose gateways the deployments are to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "edgeGatewayId",
+            "in": "query",
+            "description": "Lists only the deployments to this gateway.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "package",
+            "in": "query",
+            "description": "Lists only the deployments of this package, written with its owner's slug, for example `ecocoach/hal-twincat`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Lists only the deployments in this state.",
+            "schema": {
+              "$ref": "#/components/schemas/SoftwareDeploymentState"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The largest number of deployments on the page, 50 when omitted. A value above the maximum of 200 returns 200 and is\nnot an error, and a value below 1 is.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `nextCursor` of the previous page, or none for the first page. It is not bound to the filters it was read\nwith.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of deployments and the cursor of the next page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOutputOfSoftwareDeploymentOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.Read"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      },
+      "post": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Deploys a version of a software package to gateways, to all of them or to none.\n\nThe answer says what was queued, one deployment per gateway, and not how any of them ends: the outcome is in the\nlist and on the channel `integrator.softwareDeployment.state`. If one gateway cannot take the version, nothing\nis queued and `problems` names each such gateway as `targetId`. An open deployment of the same package to\na gateway is replaced and ends as `Superseded`, one that was started in Mender apart, which the gateway runs\nfirst. A gateway in the middle of an installation finishes the hook it is in and rolls back before it takes the new\none.",
+        "operationId": "integrator.softwareDeployment.create",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator the gateways belong to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "description": "true previews the call: it is authorized and validated as the real call, answers the same status and output, and writes nothing and calls out to nothing. Fields only the skipped write would produce are left empty.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The software deployment to create.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSoftwareDeploymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "One queued deployment per gateway, in the order of the request.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListOutputOfSoftwareDeploymentOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.ManageEdgeGateways"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Irreversible",
+          "idempotent": true,
+          "versioned": false,
+          "dryRun": true,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/integrator/{integratorId}/softwareDeployments/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Cancels an open software deployment.\n\nOne not yet handed to Mender ends at once. Any other is answered with `cancelRequestedAt` and ends as\n`Cancelled` shortly after. A gateway in the middle of an installation then still finishes the hook it is in\nand\nrolls back, which nothing reports. A deployment that has ended, or that was started in Mender, answers 409.",
+        "operationId": "integrator.softwareDeployment.cancel",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator the gateway belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The deployment to cancel.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "An opaque key of 1 to 255 characters naming this request; a repeat under the same key answers the first successful response with Idempotency-Replayed: true, for at least a day, whatever If-Match it carries, though an operation requiring If-Match refuses a repeat without it with 428 first. The body is compared as sent, so a repeat sends the same correlationId or none; another body under the key is a 400.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The deployment as the cancel left it.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this answer replays the first response to a request under the same Idempotency-Key; absent from a first answer, never false.",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SoftwareDeploymentOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running, or the target's state forbids the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.ManageEdgeGateways"
           ],
           "scopeType": "Integrator",
           "scopeFrom": "integratorId"
@@ -31708,11 +32914,27 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "package",
+            "in": "query",
+            "description": "Lists only the gateways that report this package or were asked to run it, written with its owner's slug, for\nexample\n`ecocoach/hal-twincat`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "description": "Lists only the gateways assigned the variant of `package` with this key; it needs\n`package`.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Every edge gateway of the integrator.",
+            "description": "The edge gateways of the integrator.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32833,6 +34055,116 @@
         "x-vion-capability": {
           "effect": "Reversible",
           "idempotent": true,
+          "versioned": false,
+          "dryRun": false,
+          "completion": "Response"
+        },
+        "x-stability-level": "beta"
+      }
+    },
+    "/integrator/{integratorId}/edgeGateways/{edgeGatewayId}/software": {
+      "get": {
+        "tags": [
+          "Integrator"
+        ],
+        "description": "Lists a gateway's software, one entry per package it reports, was asked to run or was sent, and the versions\nit can take.",
+        "operationId": "integrator.edgeGatewaySoftware.list",
+        "parameters": [
+          {
+            "name": "integratorId",
+            "in": "path",
+            "description": "The integrator the gateway belongs to.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "edgeGatewayId",
+            "in": "path",
+            "description": "The gateway.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The software by package.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListOutputOfEdgeGatewayAvailableSoftwareOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request was malformed or failed input validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An unexpected server-side error. The exceptionId correlates the response with the server logs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated, but the caller lacks the required permission at the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. The response has no body by design; the WWW-Authenticate header carries the reason.",
+            "headers": {
+              "WWW-Authenticate": {
+                "description": "Bearer challenge naming the error and, when the token was rejected rather than missing, why.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A route parameter names a target that does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiExceptionDto"
+                }
+              }
+            }
+          }
+        },
+        "x-vion-authorization": {
+          "mode": "Root",
+          "permissions": [
+            "Integrator.Read"
+          ],
+          "scopeType": "Integrator",
+          "scopeFrom": "integratorId"
+        },
+        "x-vion-capability": {
+          "effect": "Read",
+          "idempotent": false,
           "versioned": false,
           "dryRun": false,
           "completion": "Response"
@@ -36308,6 +37640,14 @@
                 "message": {
                   "type": "string",
                   "description": "Its message."
+                },
+                "targetId": {
+                  "type": [
+                    "null",
+                    "string"
+                  ],
+                  "description": "The record the problem is about, left out where it is about none.",
+                  "format": "uuid"
                 }
               },
               "description": "One problem a validation found, named by the exception its check throws when it is the only one."
@@ -36329,6 +37669,14 @@
           "message": {
             "type": "string",
             "description": "Its message."
+          },
+          "targetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The record the problem is about, left out where it is about none.",
+            "format": "uuid"
           }
         },
         "description": "One problem a validation found, named by the exception its check throws when it is the only one."
@@ -37075,13 +38423,9 @@
           "AcceptedInMender",
           "Ready",
           "TimedOut",
-          "Failed",
-          null
+          "Failed"
         ],
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": "string"
       },
       "Completion": {
         "enum": [
@@ -37567,14 +38911,16 @@
           "software": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SoftwareInfo"
-            }
+              "$ref": "#/components/schemas/IntegratorEdgeGatewaySoftwareOutput"
+            },
+            "description": "One entry per software package the gateway reports, was asked to run or was sent, ordered by package."
           },
           "deviceType": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "The device type the gateway reports, absent until it reports one."
           },
           "managementType": {
             "$ref": "#/components/schemas/EdgeGatewayManagementType"
@@ -39091,6 +40437,37 @@
           }
         }
       },
+      "CreateSoftwareDeploymentInput": {
+        "required": [
+          "package",
+          "packageVersion",
+          "edgeGatewayIds"
+        ],
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "string",
+            "description": "The package with its owner's slug, for example `ecocoach/hal-twincat`."
+          },
+          "packageVersion": {
+            "type": "string"
+          },
+          "variant": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The key of the variant to assign. Without it each gateway keeps the one it is assigned."
+          },
+          "edgeGatewayIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
       "CreateSoftwareProfileInput": {
         "required": [
           "name",
@@ -40286,73 +41663,42 @@
         "type": "object",
         "additionalProperties": false
       },
-      "DeployInput": {
+      "DeploymentInfo": {
         "required": [
-          "edgeGatewayIds",
-          "softwareReleaseName",
-          "softwareReleaseVersion"
+          "artifactName",
+          "deploymentId"
         ],
         "type": "object",
         "properties": {
-          "edgeGatewayIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          "softwareReleaseName": {
+          "artifactName": {
             "type": "string"
           },
-          "softwareReleaseVersion": {
+          "deploymentId": {
             "type": "string"
           }
         }
       },
-      "DeploymentOutput": {
+      "EdgeGatewayAvailableSoftwareOutput": {
         "required": [
-          "createdAt",
-          "softwareReleaseName",
-          "softwareReleaseVersion",
-          "edgeGatewayIds",
-          "edgeGateways",
-          "status"
+          "availableVersions",
+          "softwarePackageId",
+          "package",
+          "installedVersion",
+          "installedVariant",
+          "installedVariantLabel",
+          "assignedVersion",
+          "assignedVariant",
+          "assignedVariantLabel",
+          "lastDeployment"
         ],
         "type": "object",
         "properties": {
-          "createdAt": {
-            "type": "string"
-          },
-          "softwareReleaseName": {
-            "type": "string"
-          },
-          "softwareReleaseVersion": {
-            "type": "string"
-          },
-          "edgeGatewayIds": {
+          "availableVersions": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
-            "deprecated": true,
-            "x-sunset": "2027-02-01"
-          },
-          "edgeGateways": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EdgeGatewayInfoOutput"
-            }
-          },
-          "status": {
-            "type": "string"
-          },
-          "finished": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Date and time when the deployment finished, null if not finished yet,"
+            "description": "The versions the gateway can be given without a variant being named, newest first."
           },
           "meta": {
             "oneOf": [
@@ -40363,34 +41709,64 @@
                 "$ref": "#/components/schemas/OutputMeta"
               }
             ]
-          }
-        }
-      },
-      "DeployOutput": {
-        "required": [
-          "createdAt",
-          "softwareReleaseName",
-          "softwareReleaseVersion",
-          "edgeGatewayIds"
-        ],
-        "type": "object",
-        "properties": {
-          "createdAt": {
+          },
+          "softwarePackageId": {
             "type": "string",
-            "format": "date-time"
+            "format": "uuid"
           },
-          "softwareReleaseName": {
-            "type": "string"
+          "package": {
+            "type": "string",
+            "description": "The package with its owner's slug, for example `ecocoach/hal-twincat`, as a filter takes it."
           },
-          "softwareReleaseVersion": {
-            "type": "string"
+          "installedVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version the gateway last reported, null where it reports none."
           },
-          "edgeGatewayIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
+          "installedVariant": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The key of the variant the gateway last reported, null where it reports none."
+          },
+          "installedVariantLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assignedVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version the gateway was last asked to run, null where nobody asked here."
+          },
+          "assignedVariant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assignedVariantLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastDeployment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The newest deployment of the package to the gateway, null where there is none.",
+                "$ref": "#/components/schemas/LastDeploymentInfo"
+              }
+            ]
           }
         }
       },
@@ -40420,24 +41796,6 @@
               {
                 "$ref": "#/components/schemas/OutputMeta"
               }
-            ]
-          }
-        }
-      },
-      "EdgeGatewayInfoOutput": {
-        "required": [
-          "id"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "type": [
-              "null",
-              "string"
             ]
           }
         }
@@ -40663,13 +42021,9 @@
           "Unknown",
           "Online",
           "Offline",
-          "Limited",
-          null
+          "Limited"
         ],
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": "string"
       },
       "GetLogicConfigurationOutput": {
         "required": [
@@ -41117,14 +42471,16 @@
           "software": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SoftwareInfo"
-            }
+              "$ref": "#/components/schemas/IntegratorEdgeGatewaySoftwareOutput"
+            },
+            "description": "One entry per software package the gateway reports, was asked to run or was sent, ordered by package."
           },
           "deviceType": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "The device type the gateway reports, absent until it reports one."
           },
           "managementType": {
             "$ref": "#/components/schemas/EdgeGatewayManagementType"
@@ -41181,6 +42537,81 @@
             ]
           }
         }
+      },
+      "IntegratorEdgeGatewaySoftwareOutput": {
+        "required": [
+          "softwarePackageId",
+          "package",
+          "installedVersion",
+          "installedVariant",
+          "installedVariantLabel",
+          "assignedVersion",
+          "assignedVariant",
+          "assignedVariantLabel",
+          "lastDeployment"
+        ],
+        "type": "object",
+        "properties": {
+          "softwarePackageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "package": {
+            "type": "string",
+            "description": "The package with its owner's slug, for example `ecocoach/hal-twincat`, as a filter takes it."
+          },
+          "installedVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version the gateway last reported, null where it reports none."
+          },
+          "installedVariant": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The key of the variant the gateway last reported, null where it reports none."
+          },
+          "installedVariantLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assignedVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version the gateway was last asked to run, null where nobody asked here."
+          },
+          "assignedVariant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "assignedVariantLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastDeployment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The newest deployment of the package to the gateway, null where there is none.",
+                "$ref": "#/components/schemas/LastDeploymentInfo"
+              }
+            ]
+          }
+        },
+        "description": "What a gateway has to do with one software package: what it reports, what it was last asked to run and its\nlast deployment."
       },
       "IntegratorEffectivePermissionsOutput": {
         "required": [
@@ -41690,14 +43121,16 @@
           "software": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SoftwareInfo"
-            }
+              "$ref": "#/components/schemas/IntegratorEdgeGatewaySoftwareOutput"
+            },
+            "description": "One entry per software package the gateway reports, was asked to run or was sent, ordered by package."
           },
           "deviceType": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "The device type the gateway reports, absent until it reports one."
           },
           "managementType": {
             "$ref": "#/components/schemas/EdgeGatewayManagementType"
@@ -42549,6 +43982,88 @@
           }
         }
       },
+      "LastDeploymentInfo": {
+        "required": [
+          "id",
+          "packageVersion",
+          "variant",
+          "state",
+          "step",
+          "code",
+          "reason",
+          "cancelRequestedAt",
+          "createdAt",
+          "updatedAt",
+          "finishedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "packageVersion": {
+            "type": "string"
+          },
+          "variant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/SoftwareDeploymentState"
+          },
+          "step": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SoftwareDeploymentStep"
+              }
+            ]
+          },
+          "code": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SoftwareDeploymentCode"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cancelRequestedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "LibraryVisibility": {
         "enum": [
           "Private",
@@ -42616,7 +44131,7 @@
           }
         }
       },
-      "ListOutputOfDeploymentOutput": {
+      "ListOutputOfEdgeGatewayAvailableSoftwareOutput": {
         "required": [
           "items"
         ],
@@ -42625,7 +44140,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DeploymentOutput"
+              "$ref": "#/components/schemas/EdgeGatewayAvailableSoftwareOutput"
             },
             "description": "The items of this list."
           }
@@ -43181,6 +44696,36 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ServiceProviderSetupOutput"
+            },
+            "description": "The items of this list."
+          }
+        }
+      },
+      "ListOutputOfSoftwareDeploymentOutput": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoftwareDeploymentOutput"
+            },
+            "description": "The items of this list."
+          }
+        }
+      },
+      "ListOutputOfSoftwarePackageOutput": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoftwarePackageOutput"
             },
             "description": "The items of this list."
           }
@@ -44457,13 +46002,9 @@
       "LogicConfigurationLayoutFlowDirection": {
         "enum": [
           "Across",
-          "Down",
-          null
+          "Down"
         ],
-        "type": [
-          "null",
-          "string"
-        ]
+        "type": "string"
       },
       "LogicConfigurationLayoutMeta": {
         "type": "object",
@@ -45299,7 +46840,10 @@
           "tenantUserId",
           "tenantId",
           "tenantSlug",
-          "tenantName"
+          "tenantName",
+          "integratorId",
+          "integratorSlug",
+          "integratorName"
         ],
         "type": "object",
         "properties": {
@@ -45320,6 +46864,19 @@
           "tenantName": {
             "type": "string",
             "description": "Display name of the tenant."
+          },
+          "integratorId": {
+            "type": "string",
+            "description": "The ID of the integrator the tenant belongs to.",
+            "format": "uuid"
+          },
+          "integratorSlug": {
+            "type": "string",
+            "description": "Human-readable, globally unique, URL-compatible identifier of the integrator the tenant belongs to."
+          },
+          "integratorName": {
+            "type": "string",
+            "description": "Display name of the integrator the tenant belongs to."
           }
         },
         "description": "Represents the user's membership in a tenant."
@@ -46109,6 +47666,98 @@
           }
         }
       },
+      "PageOutputOfSoftwareDeploymentOutput": {
+        "required": [
+          "nextCursor",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The cursor of the next page, or null on the last page."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoftwareDeploymentOutput"
+            },
+            "description": "The items of this list."
+          }
+        }
+      },
+      "PageOutputOfSoftwarePackageBuildOutput": {
+        "required": [
+          "nextCursor",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The cursor of the next page, or null on the last page."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoftwarePackageBuildOutput"
+            },
+            "description": "The items of this list."
+          }
+        }
+      },
+      "PageOutputOfSoftwarePackageReleaseOutput": {
+        "required": [
+          "nextCursor",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The cursor of the next page, or null on the last page."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoftwarePackageReleaseOutput"
+            },
+            "description": "The items of this list."
+          }
+        }
+      },
+      "PageOutputOfSoftwarePackageVariantOutput": {
+        "required": [
+          "nextCursor",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The cursor of the next page, or null on the last page."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoftwarePackageVariantOutput"
+            },
+            "description": "The items of this list."
+          }
+        }
+      },
       "PageOutputOfSystemEventOutput": {
         "required": [
           "nextCursor",
@@ -46340,6 +47989,7 @@
           "Integrator.ManageEdgeGateways",
           "Integrator.ManageLogicConfigurationTemplates",
           "Integrator.ManageSoftwareProfiles",
+          "Integrator.ManageSoftwarePackages",
           "Integrator.ManageWidgetDefinitions",
           "Integrator.ManageWhiteLabel",
           "Integrator.ManageTenantDashboardTemplates",
@@ -47012,7 +48662,7 @@
           "deployments": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ProvisionOutputDeploymentInfo"
+              "$ref": "#/components/schemas/DeploymentInfo"
             }
           },
           "logicConfigurationTemplateId": {
@@ -47028,21 +48678,6 @@
               "string"
             ],
             "format": "uuid"
-          }
-        }
-      },
-      "ProvisionOutputDeploymentInfo": {
-        "required": [
-          "artifactName",
-          "deploymentId"
-        ],
-        "type": "object",
-        "properties": {
-          "artifactName": {
-            "type": "string"
-          },
-          "deploymentId": {
-            "type": "string"
           }
         }
       },
@@ -49241,30 +50876,526 @@
         ],
         "type": "string"
       },
-      "SoftwareInfo": {
+      "SoftwareDeploymentCode": {
+        "enum": [
+          "Refused",
+          "Failed",
+          "TimedOut",
+          "RollbackFailed",
+          "NotRolledBack",
+          "Engine"
+        ],
+        "type": "string"
+      },
+      "SoftwareDeploymentOutput": {
         "required": [
-          "name",
-          "version",
-          "deploymentStatus"
+          "log",
+          "id",
+          "edgeGatewayId",
+          "softwarePackageId",
+          "softwarePackageBuildId",
+          "package",
+          "packageVersion",
+          "variant",
+          "variantLabel",
+          "state",
+          "step",
+          "code",
+          "reason",
+          "cancelRequestedAt",
+          "createdBy",
+          "createdByName",
+          "createdAt",
+          "updatedAt",
+          "finishedAt"
         ],
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string"
-          },
-          "version": {
-            "type": "string"
-          },
-          "deploymentStatus": {
-            "type": "string"
-          },
-          "status": {
+          "log": {
             "type": [
               "null",
               "string"
+            ],
+            "description": "The end of what the failed hook wrote, else of the gateway's log of the deployment, at most 6 KiB."
+          },
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutputMeta"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "edgeGatewayId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "softwarePackageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "softwarePackageBuildId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "package": {
+            "type": "string",
+            "description": "The package with its owner's slug, for example `ecocoach/hal-twincat`, as a filter takes it."
+          },
+          "packageVersion": {
+            "type": "string"
+          },
+          "variant": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The variant's key, null where the package uses no variants."
+          },
+          "variantLabel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The variant's label, null where the package uses no variants."
+          },
+          "state": {
+            "$ref": "#/components/schemas/SoftwareDeploymentState"
+          },
+          "step": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Where a failed deployment failed, null in every other state.",
+                "$ref": "#/components/schemas/SoftwareDeploymentStep"
+              }
+            ]
+          },
+          "code": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "How a failed deployment failed, null in every other state.",
+                "$ref": "#/components/schemas/SoftwareDeploymentCode"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why a failed deployment failed, in one line, null in every other state."
+          },
+          "cancelRequestedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the cancel was asked for, null where none was. It stays once the deployment has ended.",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The principal id of who asked for the deployment.",
+            "format": "uuid"
+          },
+          "createdByName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The display name of Guid? SoftwareDeploymentRow.CreatedBy."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the state last changed.",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the deployment ended, null while it is open.",
+            "format": "date-time"
+          }
+        }
+      },
+      "SoftwareDeploymentState": {
+        "enum": [
+          "Queued",
+          "Sent",
+          "Downloading",
+          "Installing",
+          "Succeeded",
+          "Failed",
+          "Cancelled",
+          "Superseded"
+        ],
+        "type": "string"
+      },
+      "SoftwareDeploymentStep": {
+        "enum": [
+          "Check",
+          "Install",
+          "Verify",
+          "Rollback",
+          "Platform"
+        ],
+        "type": "string"
+      },
+      "SoftwarePackageBuildOutput": {
+        "required": [
+          "id",
+          "softwarePackageId",
+          "package",
+          "packageVersion",
+          "variant",
+          "variantLabel",
+          "deviceTypes",
+          "kind",
+          "digest",
+          "sizeInBytes",
+          "state",
+          "failureReason",
+          "createdBy",
+          "createdByName",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "softwarePackageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "package": {
+            "type": "string",
+            "description": "The package with its owner's slug, for example `ecocoach/hal-twincat`, as a filter takes it."
+          },
+          "packageVersion": {
+            "type": "string"
+          },
+          "variant": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The variant's key, null where the package uses no variants."
+          },
+          "variantLabel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The variant's label, null where the package uses no variants."
+          },
+          "deviceTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The device types of the gateways that take the build."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SoftwarePackageKind"
+          },
+          "digest": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The SHA-256 of the package file, null for a build that was not uploaded."
+          },
+          "sizeInBytes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The size of the package file, null for a build that was not uploaded.",
+            "format": "int64"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SoftwarePackageBuildState"
+          },
+          "failureReason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the preparation failed, null in every other state."
+          },
+          "createdBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The principal id of the uploader.",
+            "format": "uuid"
+          },
+          "createdByName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The display name of Guid? SoftwarePackageBuildOutput.CreatedBy."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutputMeta"
+              }
             ]
           }
         }
+      },
+      "SoftwarePackageBuildState": {
+        "enum": [
+          "Preparing",
+          "Ready",
+          "Failed",
+          "Withdrawn"
+        ],
+        "type": "string",
+        "description": "Where a build stands: being prepared for the gateways, ready to deploy, failed in its preparation, or, for a\nrelease\nMender holds, no longer offered."
+      },
+      "SoftwarePackageKind": {
+        "enum": [
+          "Script",
+          "External"
+        ],
+        "type": "string",
+        "description": "What a build is: a package file whose hooks the gateway runs, or a release Mender holds that was not uploaded here."
+      },
+      "SoftwarePackageOutput": {
+        "required": [
+          "id",
+          "integratorId",
+          "ownerIntegratorName",
+          "ownerIntegratorSlug",
+          "name",
+          "package",
+          "visibility",
+          "usesVariants",
+          "latestVersion",
+          "kind",
+          "deviceTypes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "integratorId": {
+            "type": "string",
+            "description": "The integrator that owns the package, which is another one for a public package of another's.",
+            "format": "uuid"
+          },
+          "ownerIntegratorName": {
+            "type": "string"
+          },
+          "ownerIntegratorSlug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "package": {
+            "type": "string",
+            "description": "The package with its owner's slug, for example `ecocoach/hal-twincat`, as a filter takes it."
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/SoftwarePackageVisibility"
+          },
+          "usesVariants": {
+            "type": "boolean",
+            "description": "Whether each of the package's builds is for one variant, as its first one decided."
+          },
+          "latestVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The newest version with a ready build, null where there is none."
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The kind of the latest version's builds, null where there is no latest version.",
+                "$ref": "#/components/schemas/SoftwarePackageKind"
+              }
+            ]
+          },
+          "deviceTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The device types the latest version has a ready build for."
+          },
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutputMeta"
+              }
+            ]
+          }
+        }
+      },
+      "SoftwarePackageReleaseOutput": {
+        "required": [
+          "id",
+          "softwarePackageId",
+          "package",
+          "packageVersion",
+          "releaseNotes",
+          "deviceTypes",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "softwarePackageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "package": {
+            "type": "string",
+            "description": "The package with its owner's slug, for example `ecocoach/hal-twincat`, as a filter takes it."
+          },
+          "packageVersion": {
+            "type": "string"
+          },
+          "releaseNotes": {
+            "type": "string",
+            "description": "The notes in GitHub Flavored Markdown, empty where none were given."
+          },
+          "deviceTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The device types the release has a ready build for."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutputMeta"
+              }
+            ]
+          }
+        }
+      },
+      "SoftwarePackageVariantOutput": {
+        "required": [
+          "id",
+          "softwarePackageId",
+          "package",
+          "variant",
+          "variantLabel",
+          "deviceTypes",
+          "versions"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "softwarePackageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "package": {
+            "type": "string",
+            "description": "The package with its owner's slug, for example `ecocoach/hal-twincat`, as a filter takes it."
+          },
+          "variant": {
+            "type": "string",
+            "description": "The variant's key, as a filter takes it."
+          },
+          "variantLabel": {
+            "type": "string",
+            "description": "The label, empty where none was given."
+          },
+          "deviceTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The device types the variant has a ready build for."
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The versions with a ready build of the variant, newest first."
+          },
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OutputMeta"
+              }
+            ]
+          }
+        }
+      },
+      "SoftwarePackageVisibility": {
+        "enum": [
+          "Private",
+          "Public"
+        ],
+        "type": "string",
+        "description": "Who sees a package: its owner alone, or every integrator."
       },
       "SoftwareProfileItem": {
         "required": [
@@ -49274,7 +51405,7 @@
         "properties": {
           "releaseName": {
             "type": "string",
-            "description": "The pinned Mender release to deploy, e.g. `vion-gateway-suite-2.0.1`. The release line and\nversion are derived from this name via <see cref=\"!:Helpers.ReleaseNameParser\" />."
+            "description": "The pinned Mender release to deploy, e.g. `vion-gateway-suite-2.0.1`. The release line and\nversion are derived from this name via ReleaseName? ReleaseName.Parse(string releaseName)."
           }
         }
       },
@@ -50371,8 +52502,9 @@
           "software": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SoftwareInfo"
-            }
+              "$ref": "#/components/schemas/TenantEdgeGatewaySoftwareOutput"
+            },
+            "description": "One entry per software package the gateway reports, was asked to run or was sent, ordered by package."
           },
           "dale": {
             "oneOf": [
@@ -50412,6 +52544,43 @@
               },
               {
                 "$ref": "#/components/schemas/OutputMeta"
+              }
+            ]
+          }
+        }
+      },
+      "TenantEdgeGatewaySoftwareOutput": {
+        "required": [
+          "softwarePackageId",
+          "package",
+          "installedVersion",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "softwarePackageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "package": {
+            "type": "string",
+            "description": "The package with its owner's slug, for example `vion/vion-gateway-suite`."
+          },
+          "installedVersion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The version the gateway last reported, null where it reports none."
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The state of the newest deployment of the package to the gateway, null where there is none.",
+                "$ref": "#/components/schemas/SoftwareDeploymentState"
               }
             ]
           }
@@ -51162,8 +53331,9 @@
           "software": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SoftwareInfo"
-            }
+              "$ref": "#/components/schemas/TenantEdgeGatewaySoftwareOutput"
+            },
+            "description": "One entry per software package the gateway reports, was asked to run or was sent, ordered by package."
           },
           "dale": {
             "oneOf": [
@@ -52723,6 +54893,30 @@
             "items": {
               "$ref": "#/components/schemas/AutomationAction"
             }
+          }
+        }
+      },
+      "UpdateSoftwarePackageReleaseInput": {
+        "required": [
+          "releaseNotes"
+        ],
+        "type": "object",
+        "properties": {
+          "releaseNotes": {
+            "type": "string",
+            "description": "The release's notes in GitHub Flavored Markdown, at most 10000 characters. An empty text removes them."
+          }
+        }
+      },
+      "UpdateSoftwarePackageVariantInput": {
+        "required": [
+          "variantLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "variantLabel": {
+            "type": "string",
+            "description": "The variant's label, at most 1000 characters. An empty text removes it."
           }
         }
       },
