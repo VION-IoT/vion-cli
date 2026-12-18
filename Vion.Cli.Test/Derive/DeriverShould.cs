@@ -204,6 +204,7 @@ namespace Vion.Cli.Test.Derive
                                                "me.onboarding.provision",
                                                "integrator.edgeGateway.create",
                                                "integrator.edgeGatewaySimulation.update",
+                                               "integrator.softwarePackageBuild.upload",
                                                "me.longRunningOperation.get",
                                                "integrator.longRunningOperation.get",
                                            },

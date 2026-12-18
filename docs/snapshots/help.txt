@@ -1934,8 +1934,7 @@ Options:
 
 Commands:
   restart  Restarts a single component on one of the tenant's edge gateways.
-  list     Lists the edge gateways of a tenant the caller reads. A platform-managed gateway's software is 
-           read from Mender, and any other gateway's is empty.
+  list     Lists the edge gateways of a tenant the caller reads.
   update   Renames an edge gateway and rewrites its description. A project given in the body moves the 
            gateway to that project of the tenant; none leaves it where it is.
 
@@ -1976,8 +1975,7 @@ Options:
 ---
 ## vion tenant edge-gateway list
 Description:
-  Lists the edge gateways of a tenant the caller reads. A platform-managed gateway's software is read from 
-  Mender, and any other gateway's is empty.
+  Lists the edge gateways of a tenant the caller reads.
 
 Usage:
   vion tenant edge-gateway list [options]
@@ -7274,8 +7272,12 @@ Commands:
   vpn-connection                     The vpn connection operations.
   twincat-connection                 The twincat connection operations.
   software-release                   The software release operations.
-  software-deployment                The software deployment operations.
   software-profile                   The software profile operations.
+  software-package-build             The software package build operations.
+  software-package-release           The software package release operations.
+  software-package                   The software package operations.
+  software-package-variant           The software package variant operations.
+  software-deployment                The software deployment operations.
   edge-gateway                       The edge gateway operations.
   long-running-operation             The long running operation operations.
   logic-configuration-template       The logic configuration template operations.
@@ -7288,6 +7290,7 @@ Commands:
   certificate-request                The certificate request operations.
   edge-gateway-simulation            The edge gateway simulation operations.
   edge-gateway-follow                The edge gateway follow operations.
+  edge-gateway-software              The edge gateway software operations.
   scope-access                       The scope access operations.
   principal-access                   The principal access operations.
   my-access                          The my access operations.
@@ -9485,58 +9488,21 @@ Options:
                             then exits 3.
 
 Commands:
-  deploy  Deploy Software Release to Edge Gateways
-  list    Available software releases (the gateway-independent release catalog). Each entry is a single 
-          active Mender release enriched with its parsed software name and version, an `IsLatest` flag 
-          (newest version for its software name), and the device types it is compatible with. The list is not 
-          filtered by the integrator's existing gateways so that software profiles can pin and upgrade 
-          releases for hardware that has not been onboarded yet; callers filter by device type client-side.
-
----
-## vion integrator software-release deploy
-Description:
-  Deploy Software Release to Edge Gateways
-
-Usage:
-  vion integrator software-release deploy [options]
-
-Options:
-  --input <file|->             The JSON body from a file, or `-` for standard input.
-  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
-                               key ending in [] appends to a list.
-  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
-                               content, else a string; in a JSON body a key ending in [] appends to a list.
-  -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
-                               of standard output; `-` for standard output, its default.
-  -?, -h, --help               Show help and usage information
-  --env <name>                 The environment: production, test, or one defined with `context use`.
-  --integrator <id>            The integrator id, filling {integratorId} for this call.
-  --tenant <id>                The tenant id, filling {tenantId} for this call.
-  --project <id>               The project id, filling projectId for this call.
-  --platform <id>              The platform id, filling {platformId} for this call.
-  --json                       Write the response as JSON, and nothing else, to standard output.
-  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
-  --yes                        Confirm an irreversible operation without asking.
-  --dry-run                    Check the request without applying it, on an operation that offers it.
-  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
-  --if-match <version>         The version to send as If-Match on a versioned update.
-  --token <->                  Read the bearer token from standard input: `--token -`.
-  --client-id <id>             A service account's client id, with --client-secret.
-  --client-secret <secret>     A service account's client secret, with --client-id.
-  --verbose                    Show the request and the response headers on standard error.
-  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
-                               whose answer is already the outcome ignores it.
-  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
-                               then exits 3.
+  list  Available software releases (the gateway-independent release catalog). Each entry is a single active 
+        Mender release the software package catalogue has taken in, enriched with its parsed software name 
+        and version, an `IsLatest` flag (newest version for its software name), and the device types it is 
+        compatible with. The list is not filtered by the integrator's existing gateways so that software 
+        profiles can pin and upgrade releases for hardware that has not been onboarded yet; callers filter by 
+        device type client-side.
 
 ---
 ## vion integrator software-release list
 Description:
   Available software releases (the gateway-independent release catalog). Each entry is a single active Mender 
-  release enriched with its parsed software name and version, an `IsLatest` flag (newest version for its 
-  software name), and the device types it is compatible with. The list is not filtered by the integrator's 
-  existing gateways so that software profiles can pin and upgrade releases for hardware that has not been 
-  onboarded yet; callers filter by device type client-side.
+  release the software package catalogue has taken in, enriched with its parsed software name and version, an 
+  `IsLatest` flag (newest version for its software name), and the device types it is compatible with. The 
+  list is not filtered by the integrator's existing gateways so that software profiles can pin and upgrade 
+  releases for hardware that has not been onboarded yet; callers filter by device type client-side.
 
 Usage:
   vion integrator software-release list [options]
@@ -9564,105 +9530,6 @@ Options:
                             answer is already the outcome ignores it.
   --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
                             then exits 3.
-
----
-## vion integrator software-deployment
-Description:
-  The software deployment operations.
-
-Usage:
-  vion integrator software-deployment [command] [options]
-
-Options:
-  -?, -h, --help            Show help and usage information
-  --env <name>              The environment: production, test, or one defined with `context use`.
-  --integrator <id>         The integrator id, filling {integratorId} for this call.
-  --tenant <id>             The tenant id, filling {tenantId} for this call.
-  --project <id>            The project id, filling projectId for this call.
-  --platform <id>           The platform id, filling {platformId} for this call.
-  --json                    Write the response as JSON, and nothing else, to standard output.
-  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
-  --yes                     Confirm an irreversible operation without asking.
-  --dry-run                 Check the request without applying it, on an operation that offers it.
-  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
-  --if-match <version>      The version to send as If-Match on a versioned update.
-  --token <->               Read the bearer token from standard input: `--token -`.
-  --client-id <id>          A service account's client id, with --client-secret.
-  --client-secret <secret>  A service account's client secret, with --client-id.
-  --verbose                 Show the request and the response headers on standard error.
-  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
-                            answer is already the outcome ignores it.
-  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
-                            then exits 3.
-
-Commands:
-  list   Get all deployments for an integrator, grouped by software release. This will return the latest 
-         deployment for each software release and the edge gateways it is deployed to.
-  watch  A software deployment to a gateway, published each time its status changes.
-
----
-## vion integrator software-deployment list
-Description:
-  Get all deployments for an integrator, grouped by software release. This will return the latest deployment 
-  for each software release and the edge gateways it is deployed to.
-
-Usage:
-  vion integrator software-deployment list [options]
-
-Options:
-  -o, --output <file|->     Write a successful answer to this file as it arrived, byte for byte, in place of 
-                            standard output; `-` for standard output, its default.
-  -?, -h, --help            Show help and usage information
-  --env <name>              The environment: production, test, or one defined with `context use`.
-  --integrator <id>         The integrator id, filling {integratorId} for this call.
-  --tenant <id>             The tenant id, filling {tenantId} for this call.
-  --project <id>            The project id, filling projectId for this call.
-  --platform <id>           The platform id, filling {platformId} for this call.
-  --json                    Write the response as JSON, and nothing else, to standard output.
-  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
-  --yes                     Confirm an irreversible operation without asking.
-  --dry-run                 Check the request without applying it, on an operation that offers it.
-  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
-  --if-match <version>      The version to send as If-Match on a versioned update.
-  --token <->               Read the bearer token from standard input: `--token -`.
-  --client-id <id>          A service account's client id, with --client-secret.
-  --client-secret <secret>  A service account's client secret, with --client-id.
-  --verbose                 Show the request and the response headers on standard error.
-  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
-                            answer is already the outcome ignores it.
-  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
-                            then exits 3.
-
----
-## vion integrator software-deployment watch
-Description:
-  A software deployment to a gateway, published each time its status changes.
-
-Usage:
-  vion integrator software-deployment watch [options]
-
-Options:
-  --edge-gateway-id <value>  The edge gateway's id.
-  -?, -h, --help             Show help and usage information
-  --env <name>               The environment: production, test, or one defined with `context use`.
-  --integrator <id>          The integrator id, filling {integratorId} for this call.
-  --tenant <id>              The tenant id, filling {tenantId} for this call.
-  --project <id>             The project id, filling projectId for this call.
-  --platform <id>            The platform id, filling {platformId} for this call.
-  --json                     Write the response as JSON, and nothing else, to standard output.
-  --fields <a,b.c>           Keep only these members, comma-separated, dotted for a nested one.
-  --yes                      Confirm an irreversible operation without asking.
-  --dry-run                  Check the request without applying it, on an operation that offers it.
-  --idempotency-key <key>    The Idempotency-Key to send on a write; a fresh one when absent.
-  --if-match <version>       The version to send as If-Match on a versioned update.
-  --token <->                Read the bearer token from standard input: `--token -`.
-  --client-id <id>           A service account's client id, with --client-secret.
-  --client-secret <secret>   A service account's client secret, with --client-id.
-  --verbose                  Show the request and the response headers on standard error.
-  --wait                     Wait for a long-running operation to end and exit by its outcome; a command 
-                             whose answer is already the outcome ignores it.
-  --timeout <duration>       How long to watch once subscribed: 90s, 15m, 1h or seconds; until interrupted 
-                             when absent. Exits 0 then, 1 if never subscribed.
 
 ---
 ## vion integrator software-profile
@@ -9841,6 +9708,611 @@ Options:
                             then exits 3.
 
 ---
+## vion integrator software-package-build
+Description:
+  The software package build operations.
+
+Usage:
+  vion integrator software-package-build [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  list    Lists the builds of the software packages an integrator may deploy, in every state, newest first.
+  upload  Uploads a package file, which becomes a build of a software package that gateways can be given. The 
+          file is a gzip-compressed tar archive with `manifest.json`, `payload/` and `hooks/`. Its manifest 
+          names the package without its owner, which is the integrator it is uploaded to. The package, the 
+          release and the variant are created where they are new. The same file again answers the build that 
+          has it, and prepares that build anew if its preparation failed. Other content for a version, 
+          variant and device type that already has a build answers 409.
+
+---
+## vion integrator software-package-build list
+Description:
+  Lists the builds of the software packages an integrator may deploy, in every state, newest first.
+
+Usage:
+  vion integrator software-package-build list [options]
+
+Options:
+  --package <value>          Lists only the builds of this package, written with its owner's slug, for 
+                             example `ecocoach/hal-twincat`.
+  --package-version <value>  Lists only the builds of this version.
+  --variant <value>          Lists only the builds of the variant with this key, which needs package.
+  --device-type <value>      Lists only the builds for this device type.
+  --limit <n>                The largest number of builds on the page, 50 when omitted. A value above the 
+                             maximum of 200 returns 200 and is not an error, and a value below 1 is.
+  --cursor <value>           The `nextCursor` of the previous page, or none for the first page. It is not 
+                             bound to the filters it was read with.
+  -o, --output <file|->      Write a successful answer to this file as it arrived, byte for byte, in place of 
+                             standard output; `-` for standard output, its default.
+  -?, -h, --help             Show help and usage information
+  --env <name>               The environment: production, test, or one defined with `context use`.
+  --integrator <id>          The integrator id, filling {integratorId} for this call.
+  --tenant <id>              The tenant id, filling {tenantId} for this call.
+  --project <id>             The project id, filling projectId for this call.
+  --platform <id>            The platform id, filling {platformId} for this call.
+  --json                     Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>           Keep only these members, comma-separated, dotted for a nested one.
+  --yes                      Confirm an irreversible operation without asking.
+  --dry-run                  Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>    The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>       The version to send as If-Match on a versioned update.
+  --token <->                Read the bearer token from standard input: `--token -`.
+  --client-id <id>           A service account's client id, with --client-secret.
+  --client-secret <secret>   A service account's client secret, with --client-id.
+  --verbose                  Show the request and the response headers on standard error.
+  --wait                     Wait for a long-running operation to end and exit by its outcome; a command 
+                             whose answer is already the outcome ignores it.
+  --timeout <duration>       How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                             then exits 3.
+
+---
+## vion integrator software-package-build upload
+Description:
+  Uploads a package file, which becomes a build of a software package that gateways can be given. The file is 
+  a gzip-compressed tar archive with `manifest.json`, `payload/` and `hooks/`. Its manifest names the package 
+  without its owner, which is the integrator it is uploaded to. The package, the release and the variant are 
+  created where they are new. The same file again answers the build that has it, and prepares that build anew 
+  if its preparation failed. Other content for a version, variant and device type that already has a build 
+  answers 409.
+
+Usage:
+  vion integrator software-package-build upload [options]
+
+Options:
+  --file <path>                The file to upload as the multipart body's file part.
+  -f, --raw-field <key=value>  A text part: key=value, the key as given.
+  -F, --field <key=value>      A text part, untyped: key=value; @file for a file, @- for standard input.
+  -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
+                               of standard output; `-` for standard output, its default.
+  -?, -h, --help               Show help and usage information
+  --env <name>                 The environment: production, test, or one defined with `context use`.
+  --integrator <id>            The integrator id, filling {integratorId} for this call.
+  --tenant <id>                The tenant id, filling {tenantId} for this call.
+  --project <id>               The project id, filling projectId for this call.
+  --platform <id>              The platform id, filling {platformId} for this call.
+  --json                       Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
+  --yes                        Confirm an irreversible operation without asking.
+  --dry-run                    Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>         The version to send as If-Match on a versioned update.
+  --token <->                  Read the bearer token from standard input: `--token -`.
+  --client-id <id>             A service account's client id, with --client-secret.
+  --client-secret <secret>     A service account's client secret, with --client-id.
+  --verbose                    Show the request and the response headers on standard error.
+  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
+                               whose answer is already the outcome ignores it.
+  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                               then exits 3.
+
+---
+## vion integrator software-package-release
+Description:
+  The software package release operations.
+
+Usage:
+  vion integrator software-package-release [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  list    Lists the releases of the software packages an integrator may deploy, newest first.
+  update  Replaces the notes of a release of one of the integrator's own packages.
+
+---
+## vion integrator software-package-release list
+Description:
+  Lists the releases of the software packages an integrator may deploy, newest first.
+
+Usage:
+  vion integrator software-package-release list [options]
+
+Options:
+  --package <value>         Lists only the releases of this package, written with its owner's slug, for 
+                            example `ecocoach/hal-twincat`.
+  --limit <n>               The largest number of releases on the page, 50 when omitted. A value above the 
+                            maximum of 200 returns 200 and is not an error, and a value below 1 is.
+  --cursor <value>          The `nextCursor` of the previous page, or none for the first page. It is not 
+                            bound to the filters it was read with.
+  -o, --output <file|->     Write a successful answer to this file as it arrived, byte for byte, in place of 
+                            standard output; `-` for standard output, its default.
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+---
+## vion integrator software-package-release update
+Description:
+  Replaces the notes of a release of one of the integrator's own packages.
+
+Usage:
+  vion integrator software-package-release update [options]
+
+Options:
+  --id <uuid>                  The release to update.
+  --input <file|->             The JSON body from a file, or `-` for standard input.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
+  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
+  -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
+                               of standard output; `-` for standard output, its default.
+  -?, -h, --help               Show help and usage information
+  --env <name>                 The environment: production, test, or one defined with `context use`.
+  --integrator <id>            The integrator id, filling {integratorId} for this call.
+  --tenant <id>                The tenant id, filling {tenantId} for this call.
+  --project <id>               The project id, filling projectId for this call.
+  --platform <id>              The platform id, filling {platformId} for this call.
+  --json                       Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
+  --yes                        Confirm an irreversible operation without asking.
+  --dry-run                    Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>         The version to send as If-Match on a versioned update.
+  --token <->                  Read the bearer token from standard input: `--token -`.
+  --client-id <id>             A service account's client id, with --client-secret.
+  --client-secret <secret>     A service account's client secret, with --client-id.
+  --verbose                    Show the request and the response headers on standard error.
+  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
+                               whose answer is already the outcome ignores it.
+  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                               then exits 3.
+
+---
+## vion integrator software-package
+Description:
+  The software package operations.
+
+Usage:
+  vion integrator software-package [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  list  Lists the software packages an integrator may deploy, its own and the public ones, by name.
+
+---
+## vion integrator software-package list
+Description:
+  Lists the software packages an integrator may deploy, its own and the public ones, by name.
+
+Usage:
+  vion integrator software-package list [options]
+
+Options:
+  --device-type <value>     Lists only the packages with a ready build for this device type, in any version.
+  -o, --output <file|->     Write a successful answer to this file as it arrived, byte for byte, in place of 
+                            standard output; `-` for standard output, its default.
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+---
+## vion integrator software-package-variant
+Description:
+  The software package variant operations.
+
+Usage:
+  vion integrator software-package-variant [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  list    Lists the variants of the software packages an integrator may deploy, by their keys.
+  update  Replaces the label of a variant of one of the integrator's own packages.
+
+---
+## vion integrator software-package-variant list
+Description:
+  Lists the variants of the software packages an integrator may deploy, by their keys.
+
+Usage:
+  vion integrator software-package-variant list [options]
+
+Options:
+  --package <value>         Lists only the variants of this package, written with its owner's slug, for 
+                            example `ecocoach/hal-twincat`.
+  --device-type <value>     Lists only the variants with a ready build for this device type.
+  --search <value>          Lists only the variants whose label or key, or a version with a ready build of 
+                            theirs, contains this text, whatever its case.
+  --limit <n>               The largest number of variants on the page, 50 when omitted. A value above the 
+                            maximum of 200 returns 200 and is not an error, and a value below 1 is.
+  --cursor <value>          The `nextCursor` of the previous page, or none for the first page. It is not 
+                            bound to the filters it was read with.
+  -o, --output <file|->     Write a successful answer to this file as it arrived, byte for byte, in place of 
+                            standard output; `-` for standard output, its default.
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+---
+## vion integrator software-package-variant update
+Description:
+  Replaces the label of a variant of one of the integrator's own packages.
+
+Usage:
+  vion integrator software-package-variant update [options]
+
+Options:
+  --id <uuid>                  The variant to update.
+  --input <file|->             The JSON body from a file, or `-` for standard input.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
+  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
+  -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
+                               of standard output; `-` for standard output, its default.
+  -?, -h, --help               Show help and usage information
+  --env <name>                 The environment: production, test, or one defined with `context use`.
+  --integrator <id>            The integrator id, filling {integratorId} for this call.
+  --tenant <id>                The tenant id, filling {tenantId} for this call.
+  --project <id>               The project id, filling projectId for this call.
+  --platform <id>              The platform id, filling {platformId} for this call.
+  --json                       Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
+  --yes                        Confirm an irreversible operation without asking.
+  --dry-run                    Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>         The version to send as If-Match on a versioned update.
+  --token <->                  Read the bearer token from standard input: `--token -`.
+  --client-id <id>             A service account's client id, with --client-secret.
+  --client-secret <secret>     A service account's client secret, with --client-id.
+  --verbose                    Show the request and the response headers on standard error.
+  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
+                               whose answer is already the outcome ignores it.
+  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                               then exits 3.
+
+---
+## vion integrator software-deployment
+Description:
+  The software deployment operations.
+
+Usage:
+  vion integrator software-deployment [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  list    Lists the software deployments to an integrator's gateways, open and ended ones, newest first.
+  create  Deploys a version of a software package to gateways, to all of them or to none. The answer says 
+          what was queued, one deployment per gateway, and not how any of them ends: the outcome is in the 
+          list and on the channel `integrator.softwareDeployment.state`. If one gateway cannot take the 
+          version, nothing is queued and `problems` names each such gateway as `targetId`. An open deployment 
+          of the same package to a gateway is replaced and ends as `Superseded`, one that was started in 
+          Mender apart, which the gateway runs first. A gateway in the middle of an installation finishes the 
+          hook it is in and rolls back before it takes the new one.
+  cancel  Cancels an open software deployment. One not yet handed to Mender ends at once. Any other is 
+          answered with `cancelRequestedAt` and ends as `Cancelled` shortly after. A gateway in the middle of 
+          an installation then still finishes the hook it is in and rolls back, which nothing reports. A 
+          deployment that has ended, or that was started in Mender, answers 409.
+  watch   A software deployment to a gateway, published each time its status changes.
+
+---
+## vion integrator software-deployment list
+Description:
+  Lists the software deployments to an integrator's gateways, open and ended ones, newest first.
+
+Usage:
+  vion integrator software-deployment list [options]
+
+Options:
+  --edge-gateway-id <uuid>  Lists only the deployments to this gateway.
+  --package <value>         Lists only the deployments of this package, written with its owner's slug, for 
+                            example `ecocoach/hal-twincat`.
+  --state <value>           Lists only the deployments in this state. One of: Queued, Sent, Downloading, 
+                            Installing, Succeeded, Failed, Cancelled, Superseded.
+  --limit <n>               The largest number of deployments on the page, 50 when omitted. A value above the 
+                            maximum of 200 returns 200 and is not an error, and a value below 1 is.
+  --cursor <value>          The `nextCursor` of the previous page, or none for the first page. It is not 
+                            bound to the filters it was read with.
+  -o, --output <file|->     Write a successful answer to this file as it arrived, byte for byte, in place of 
+                            standard output; `-` for standard output, its default.
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+---
+## vion integrator software-deployment create
+Description:
+  Deploys a version of a software package to gateways, to all of them or to none. The answer says what was 
+  queued, one deployment per gateway, and not how any of them ends: the outcome is in the list and on the 
+  channel `integrator.softwareDeployment.state`. If one gateway cannot take the version, nothing is queued 
+  and `problems` names each such gateway as `targetId`. An open deployment of the same package to a gateway 
+  is replaced and ends as `Superseded`, one that was started in Mender apart, which the gateway runs first. A 
+  gateway in the middle of an installation finishes the hook it is in and rolls back before it takes the new 
+  one.
+
+Usage:
+  vion integrator software-deployment create [options]
+
+Options:
+  --input <file|->             The JSON body from a file, or `-` for standard input.
+  -f, --raw-field <key=value>  A body member as a string: key=value; in a JSON body a dotted key nests, and a 
+                               key ending in [] appends to a list.
+  -F, --field <key=value>      A body member typed as JSON: true, false, null, a number, @file for a file's 
+                               content, else a string; in a JSON body a key ending in [] appends to a list.
+  -o, --output <file|->        Write a successful answer to this file as it arrived, byte for byte, in place 
+                               of standard output; `-` for standard output, its default.
+  -?, -h, --help               Show help and usage information
+  --env <name>                 The environment: production, test, or one defined with `context use`.
+  --integrator <id>            The integrator id, filling {integratorId} for this call.
+  --tenant <id>                The tenant id, filling {tenantId} for this call.
+  --project <id>               The project id, filling projectId for this call.
+  --platform <id>              The platform id, filling {platformId} for this call.
+  --json                       Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>             Keep only these members, comma-separated, dotted for a nested one.
+  --yes                        Confirm an irreversible operation without asking.
+  --dry-run                    Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>      The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>         The version to send as If-Match on a versioned update.
+  --token <->                  Read the bearer token from standard input: `--token -`.
+  --client-id <id>             A service account's client id, with --client-secret.
+  --client-secret <secret>     A service account's client secret, with --client-id.
+  --verbose                    Show the request and the response headers on standard error.
+  --wait                       Wait for a long-running operation to end and exit by its outcome; a command 
+                               whose answer is already the outcome ignores it.
+  --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                               then exits 3.
+
+---
+## vion integrator software-deployment cancel
+Description:
+  Cancels an open software deployment. One not yet handed to Mender ends at once. Any other is answered with 
+  `cancelRequestedAt` and ends as `Cancelled` shortly after. A gateway in the middle of an installation then 
+  still finishes the hook it is in and rolls back, which nothing reports. A deployment that has ended, or 
+  that was started in Mender, answers 409.
+
+Usage:
+  vion integrator software-deployment cancel [options]
+
+Options:
+  --id <uuid>               The deployment to cancel.
+  -o, --output <file|->     Write a successful answer to this file as it arrived, byte for byte, in place of 
+                            standard output; `-` for standard output, its default.
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+---
+## vion integrator software-deployment watch
+Description:
+  A software deployment to a gateway, published each time its status changes.
+
+Usage:
+  vion integrator software-deployment watch [options]
+
+Options:
+  --edge-gateway-id <value>  The edge gateway's id.
+  -?, -h, --help             Show help and usage information
+  --env <name>               The environment: production, test, or one defined with `context use`.
+  --integrator <id>          The integrator id, filling {integratorId} for this call.
+  --tenant <id>              The tenant id, filling {tenantId} for this call.
+  --project <id>             The project id, filling projectId for this call.
+  --platform <id>            The platform id, filling {platformId} for this call.
+  --json                     Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>           Keep only these members, comma-separated, dotted for a nested one.
+  --yes                      Confirm an irreversible operation without asking.
+  --dry-run                  Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>    The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>       The version to send as If-Match on a versioned update.
+  --token <->                Read the bearer token from standard input: `--token -`.
+  --client-id <id>           A service account's client id, with --client-secret.
+  --client-secret <secret>   A service account's client secret, with --client-id.
+  --verbose                  Show the request and the response headers on standard error.
+  --wait                     Wait for a long-running operation to end and exit by its outcome; a command 
+                             whose answer is already the outcome ignores it.
+  --timeout <duration>       How long to watch once subscribed: 90s, 15m, 1h or seconds; until interrupted 
+                             when absent. Exits 0 then, 1 if never subscribed.
+
+---
 ## vion integrator edge-gateway
 Description:
   The edge gateway operations.
@@ -9930,6 +10402,10 @@ Usage:
   vion integrator edge-gateway list [options]
 
 Options:
+  --package <value>         Lists only the gateways that report this package or were asked to run it, written 
+                            with its owner's slug, for example `ecocoach/hal-twincat`.
+  --variant <value>         Lists only the gateways assigned the variant of `package` with this key; it needs 
+                            `package`.
   -o, --output <file|->     Write a successful answer to this file as it arrived, byte for byte, in place of 
                             standard output; `-` for standard output, its default.
   -?, -h, --help            Show help and usage information
@@ -11503,6 +11979,74 @@ Options:
                                whose answer is already the outcome ignores it.
   --timeout <duration>         How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
                                then exits 3.
+
+---
+## vion integrator edge-gateway-software
+Description:
+  The edge gateway software operations.
+
+Usage:
+  vion integrator edge-gateway-software [command] [options]
+
+Options:
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
+
+Commands:
+  list  Lists a gateway's software, one entry per package it reports, was asked to run or was sent, and the 
+        versions it can take.
+
+---
+## vion integrator edge-gateway-software list
+Description:
+  Lists a gateway's software, one entry per package it reports, was asked to run or was sent, and the 
+  versions it can take.
+
+Usage:
+  vion integrator edge-gateway-software list [options]
+
+Options:
+  --edge-gateway-id <uuid>  The gateway.
+  -o, --output <file|->     Write a successful answer to this file as it arrived, byte for byte, in place of 
+                            standard output; `-` for standard output, its default.
+  -?, -h, --help            Show help and usage information
+  --env <name>              The environment: production, test, or one defined with `context use`.
+  --integrator <id>         The integrator id, filling {integratorId} for this call.
+  --tenant <id>             The tenant id, filling {tenantId} for this call.
+  --project <id>            The project id, filling projectId for this call.
+  --platform <id>           The platform id, filling {platformId} for this call.
+  --json                    Write the response as JSON, and nothing else, to standard output.
+  --fields <a,b.c>          Keep only these members, comma-separated, dotted for a nested one.
+  --yes                     Confirm an irreversible operation without asking.
+  --dry-run                 Check the request without applying it, on an operation that offers it.
+  --idempotency-key <key>   The Idempotency-Key to send on a write; a fresh one when absent.
+  --if-match <version>      The version to send as If-Match on a versioned update.
+  --token <->               Read the bearer token from standard input: `--token -`.
+  --client-id <id>          A service account's client id, with --client-secret.
+  --client-secret <secret>  A service account's client secret, with --client-id.
+  --verbose                 Show the request and the response headers on standard error.
+  --wait                    Wait for a long-running operation to end and exit by its outcome; a command whose 
+                            answer is already the outcome ignores it.
+  --timeout <duration>      How long --wait waits: 90s, 15m, 1h or seconds; 15m when absent. Still running 
+                            then exits 3.
 
 ---
 ## vion integrator scope-access
