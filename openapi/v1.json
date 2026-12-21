@@ -17735,27 +17735,48 @@
         "tags": [
           "Platform"
         ],
-        "description": "Returns all onboarding sessions",
+        "description": "Lists the onboarding sessions, newest first, a deleted one too.",
         "operationId": "platform.onboardingSession.list",
         "parameters": [
           {
             "name": "platformId",
             "in": "path",
-            "description": "The platform's id.",
+            "description": "The platform.",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The largest number of sessions on the page, 50 when omitted. A value above the maximum of 200 returns 200\nsessions and is not an error, and a value below 1 is.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `nextCursor` of the previous page, or none for the first page.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "One page of sessions and the cursor of the next page.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListOutputOfOnboardingSessionOutput"
+                  "$ref": "#/components/schemas/PageOutputOfOnboardingSessionOutput"
                 }
               }
             }
@@ -27728,7 +27749,7 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Available software releases (the gateway-independent release catalog). Each entry is a single\nactive Mender release the software package catalogue has taken in, enriched with its parsed software name and\nversion, an `IsLatest` flag\n(newest version for its software name), and the device types it is compatible with. The list is\nnot filtered by the integrator's existing gateways so that software profiles can pin and upgrade\nreleases for hardware that has not been onboarded yet; callers filter by device type client-side.",
+        "description": "Available software releases (the gateway-independent release catalog). Each entry is a single\npublished release with a ready build, of a public package without variants of the integrator that owns VION's\nsoftware, named `&lt;package&gt;-&lt;version&gt;` and enriched with its parsed software name and\nversion, an `IsLatest` flag\n(newest version for its software name), and the device types it is compatible with. The list is\nnot filtered by the integrator's existing gateways so that software profiles can pin and upgrade\nreleases for hardware that has not been onboarded yet; callers filter by device type client-side.",
         "operationId": "integrator.softwareRelease.list",
         "parameters": [
           {
@@ -28535,21 +28556,16 @@
                   {
                     "type": "object",
                     "properties": {
-                      "IntegratorId": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "PackageFile": {
-                        "$ref": "#/components/schemas/IFormFile"
-                      },
-                      "ReleaseNotes": {
+                      "releaseNotes": {
                         "type": "string"
-                      },
-                      "VariantLabel": {
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "variantLabel": {
                         "type": "string"
-                      },
-                      "DryRun": {
-                        "type": "boolean"
                       }
                     }
                   }
@@ -28787,7 +28803,7 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Replaces the notes of a release of one of the integrator's own packages.",
+        "description": "Updates the notes and the state of a release of one of the integrator's own packages. A member the body leaves out\nstays as it is.",
         "operationId": "integrator.softwarePackageRelease.update",
         "parameters": [
           {
@@ -28976,7 +28992,7 @@
           {
             "name": "deviceType",
             "in": "query",
-            "description": "Lists only the packages with a ready build for this device type, in any version.",
+            "description": "Lists only the packages with a ready build of a published release for this device type, in any version.",
             "schema": {
               "type": "string"
             }
@@ -29082,7 +29098,7 @@
           {
             "name": "deviceType",
             "in": "query",
-            "description": "Lists only the variants with a ready build for this device type.",
+            "description": "Lists only the variants with a ready build of a published release for this device type.",
             "schema": {
               "type": "string"
             }
@@ -29090,7 +29106,7 @@
           {
             "name": "search",
             "in": "query",
-            "description": "Lists only the variants whose label or key, or a version with a ready build of theirs, contains this text, whatever\nits case.",
+            "description": "Lists only the variants whose label or key, or a published version with a ready build of theirs, contains\nthis text, whatever its case.",
             "schema": {
               "type": "string"
             }
@@ -33467,7 +33483,7 @@
         "tags": [
           "Integrator"
         ],
-        "description": "Updates the status of a pending certificate request",
+        "description": "Approves a pending or denied certificate renewal request, or denies a pending one",
         "operationId": "integrator.certificateRequest.update",
         "parameters": [
           {
@@ -41686,6 +41702,7 @@
           "installedVersion",
           "installedVariant",
           "installedVariantLabel",
+          "installedReleaseState",
           "assignedVersion",
           "assignedVariant",
           "assignedVariantLabel",
@@ -41698,7 +41715,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The versions the gateway can be given without a variant being named, newest first."
+            "description": "The published versions the gateway can be given without a variant being named, newest first."
           },
           "meta": {
             "oneOf": [
@@ -41736,6 +41753,17 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "installedReleaseState": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The state of the release of the installed version, null where the gateway reports no version or one the package\nhas no release of.",
+                "$ref": "#/components/schemas/SoftwarePackageReleaseState"
+              }
             ]
           },
           "assignedVersion": {
@@ -42545,6 +42573,7 @@
           "installedVersion",
           "installedVariant",
           "installedVariantLabel",
+          "installedReleaseState",
           "assignedVersion",
           "assignedVariant",
           "assignedVariantLabel",
@@ -42578,6 +42607,17 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "installedReleaseState": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The state of the release of the installed version, null where the gateway reports no version or one the package\nhas no release of.",
+                "$ref": "#/components/schemas/SoftwarePackageReleaseState"
+              }
             ]
           },
           "assignedVersion": {
@@ -44441,21 +44481,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/NodeOutput"
-            },
-            "description": "The items of this list."
-          }
-        }
-      },
-      "ListOutputOfOnboardingSessionOutput": {
-        "required": [
-          "items"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OnboardingSessionOutput"
             },
             "description": "The items of this list."
           }
@@ -47661,6 +47686,29 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/NotificationFollowOutput"
+            },
+            "description": "The items of this list."
+          }
+        }
+      },
+      "PageOutputOfOnboardingSessionOutput": {
+        "required": [
+          "nextCursor",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The cursor of the next page, or null on the last page."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingSessionOutput"
             },
             "description": "The items of this list."
           }
@@ -51075,6 +51123,7 @@
           "digest",
           "sizeInBytes",
           "state",
+          "releaseState",
           "failureReason",
           "createdBy",
           "createdByName",
@@ -51139,6 +51188,10 @@
           "state": {
             "$ref": "#/components/schemas/SoftwarePackageBuildState"
           },
+          "releaseState": {
+            "description": "The state of the build's release: a ready build is offered only where this is `Published`.",
+            "$ref": "#/components/schemas/SoftwarePackageReleaseState"
+          },
           "failureReason": {
             "type": [
               "null",
@@ -51181,11 +51234,10 @@
         "enum": [
           "Preparing",
           "Ready",
-          "Failed",
-          "Withdrawn"
+          "Failed"
         ],
         "type": "string",
-        "description": "Where a build stands: being prepared for the gateways, ready to deploy, failed in its preparation, or, for a\nrelease\nMender holds, no longer offered."
+        "description": "Where a build stands: being prepared for the gateways, ready to deploy, or failed in its preparation."
       },
       "SoftwarePackageKind": {
         "enum": [
@@ -51245,7 +51297,7 @@
               "null",
               "string"
             ],
-            "description": "The newest version with a ready build, null where there is none."
+            "description": "The newest published version with a ready build, null where there is none."
           },
           "kind": {
             "oneOf": [
@@ -51284,6 +51336,7 @@
           "package",
           "packageVersion",
           "releaseNotes",
+          "state",
           "deviceTypes",
           "createdAt"
         ],
@@ -51308,6 +51361,10 @@
             "type": "string",
             "description": "The notes in GitHub Flavored Markdown, empty where none were given."
           },
+          "state": {
+            "description": "Whether the release is offered: only a published one is in a list that offers a version.",
+            "$ref": "#/components/schemas/SoftwarePackageReleaseState"
+          },
           "deviceTypes": {
             "type": "array",
             "items": {
@@ -51330,6 +51387,15 @@
             ]
           }
         }
+      },
+      "SoftwarePackageReleaseState": {
+        "enum": [
+          "Published",
+          "Deprecated",
+          "Withdrawn"
+        ],
+        "type": "string",
+        "description": "Whether a release is offered: published and in every list that offers a version, deprecated and deployed\nonly by who names it, or withdrawn and deployed by no one."
       },
       "SoftwarePackageVariantOutput": {
         "required": [
@@ -51368,14 +51434,14 @@
             "items": {
               "type": "string"
             },
-            "description": "The device types the variant has a ready build for."
+            "description": "The device types the variant has a ready build of a published release for."
           },
           "versions": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "The versions with a ready build of the variant, newest first."
+            "description": "The published versions with a ready build of the variant, newest first."
           },
           "meta": {
             "oneOf": [
@@ -54897,14 +54963,25 @@
         }
       },
       "UpdateSoftwarePackageReleaseInput": {
-        "required": [
-          "releaseNotes"
-        ],
         "type": "object",
         "properties": {
           "releaseNotes": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The release's notes in GitHub Flavored Markdown, at most 10000 characters. An empty text removes them."
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Whether the release is offered. It cannot be set while Mender holds the release's package.",
+                "$ref": "#/components/schemas/SoftwarePackageReleaseState"
+              }
+            ]
           }
         }
       },

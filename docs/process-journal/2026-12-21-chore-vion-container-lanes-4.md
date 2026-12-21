@@ -1,0 +1,1 @@
+2026-12-21 · brief · cloud-api · The served OpenAPI document HTML-escapes the description of `integrator.softwareRelease.list`, so `vion --help` prints `&lt;package&gt;-&lt;version&gt;`; wanted the plain characters. (self)
