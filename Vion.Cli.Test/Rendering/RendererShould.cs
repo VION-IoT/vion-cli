@@ -15,6 +15,9 @@ namespace Vion.Cli.Test.Rendering
         private const string List =
             """{ "items": [ { "id": "a", "name": "one", "meta": { "permissions": [] } }, { "id": "b", "name": "two", "meta": { "permissions": [] } } ], "nextCursor": "abc" }""";
 
+        private const string RefusedForSeveralRecords =
+            """{ "statusCode": "Conflict", "message": "Not deployed.", "problems": [ { "code": "Offline", "message": "The gateway is offline.", "targetId": "11111111-1111-1111-1111-111111111111" }, { "code": "Outdated", "message": "The gateway is outdated.", "targetId": "22222222-2222-2222-2222-222222222222" }, { "code": "Empty", "message": "Nothing to deploy." } ] }""";
+
         [TestMethod]
         [TestProperty("spec", "AC-CLI-003.1")]
         public async Task WriteResponseBodyAloneToStandardOutputInJsonMode()
@@ -193,6 +196,46 @@ namespace Vion.Cli.Test.Rendering
             StringAssert.Contains(run.Error, "current version: 4");
             StringAssert.Contains(run.Error, "exception id: 9d3a");
             Assert.AreEqual("", run.Out);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.4")]
+        public async Task ReportTargetOfEachProblemOnStandardError()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(409, RefusedForSeveralRecords);
+
+            // Act
+            var run = await Tool.RunAsync(handler, ListArgs(), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(1, run.ExitCode);
+            CollectionAssert.AreEqual(new[]
+                                      {
+                                          "error 409 Conflict: Not deployed.",
+                                          "  - Offline: The gateway is offline. (target id: 11111111-1111-1111-1111-111111111111)",
+                                          "  - Outdated: The gateway is outdated. (target id: 22222222-2222-2222-2222-222222222222)",
+                                          "  - Empty: Nothing to deploy.",
+                                      },
+                                      run.Error.TrimEnd().ReplaceLineEndings("\n").Split('\n'),
+                                      run.Error);
+            Assert.AreEqual("", run.Out);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.4")]
+        public async Task WriteTargetOfEachProblemInErrorObjectInJsonMode()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(409, RefusedForSeveralRecords);
+
+            // Act
+            var run = await Tool.RunAsync(handler, ListArgs("--json"), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(1, run.ExitCode);
+            Assert.AreEqual("""[{"code":"Offline","message":"The gateway is offline.","targetId":"11111111-1111-1111-1111-111111111111"},{"code":"Outdated","message":"The gateway is outdated.","targetId":"22222222-2222-2222-2222-222222222222"},{"code":"Empty","message":"Nothing to deploy."}]""",
+                            JsonNode.Parse(run.Out)!["error"]!["problems"]!.ToJsonString());
         }
 
         [TestMethod]

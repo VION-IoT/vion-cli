@@ -16,7 +16,7 @@ namespace Vion.Cli.Rendering
         int Status,
         string? StatusCode,
         string Message,
-        IReadOnlyList<(string? Code, string? Message)> Problems,
+        IReadOnlyList<(string? Code, string? Message, string? TargetId)> Problems,
         IReadOnlyList<string> RequiredPermissions,
         string? CurrentVersion,
         string? ExceptionId,
@@ -42,10 +42,10 @@ namespace Vion.Cli.Rendering
                     break;
             }
 
-            var problems = new List<(string?, string?)>();
+            var problems = new List<(string?, string?, string?)>();
             if (body?["problems"] is JsonArray problemArray)
             {
-                problems.AddRange(problemArray.OfType<JsonObject>().Select(problem => (Text(problem, "code"), Text(problem, "message"))));
+                problems.AddRange(problemArray.OfType<JsonObject>().Select(problem => (Text(problem, "code"), Text(problem, "message"), Text(problem, "targetId"))));
             }
 
             var permissions = body?["requiredPermissions"] is JsonArray permissionArray ? permissionArray.Select(p => p?.ToString() ?? "").ToList() : [];
@@ -63,9 +63,9 @@ namespace Vion.Cli.Rendering
         {
             yield return $"error {Status}{(StatusCode != null ? " " + StatusCode : "")}: {Message}";
 
-            foreach (var (code, text) in Problems)
+            foreach (var (code, text, targetId) in Problems)
             {
-                yield return $"  - {code}: {text}";
+                yield return $"  - {code}: {text}{(targetId != null ? $" (target id: {targetId})" : "")}";
             }
 
             if (RequiredPermissions.Count > 0)
@@ -99,7 +99,7 @@ namespace Vion.Cli.Rendering
                        };
             if (Problems.Count > 0)
             {
-                json["problems"] = new JsonArray(Problems.Select(p => (JsonNode)new JsonObject { ["code"] = p.Code, ["message"] = p.Message }).ToArray());
+                json["problems"] = new JsonArray(Problems.Select(p => ProblemJson(p.Code, p.Message, p.TargetId)).ToArray());
             }
 
             if (RequiredPermissions.Count > 0)
@@ -120,6 +120,17 @@ namespace Vion.Cli.Rendering
             if (Hint != null)
             {
                 json["hint"] = Hint;
+            }
+
+            return json;
+        }
+
+        private static JsonNode ProblemJson(string? code, string? message, string? targetId)
+        {
+            var json = new JsonObject { ["code"] = code, ["message"] = message };
+            if (targetId != null)
+            {
+                json["targetId"] = targetId;
             }
 
             return json;
