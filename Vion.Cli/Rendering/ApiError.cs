@@ -99,7 +99,7 @@ namespace Vion.Cli.Rendering
                        };
             if (Problems.Count > 0)
             {
-                json["problems"] = new JsonArray(Problems.Select(p => ProblemJson(p.Code, p.Message, p.TargetId)).ToArray());
+                json["problems"] = new JsonArray(Problems.Select(p => (JsonNode)ProblemJson(p.Code, p.Message, p.TargetId)).ToArray());
             }
 
             if (RequiredPermissions.Count > 0)
@@ -125,7 +125,7 @@ namespace Vion.Cli.Rendering
             return json;
         }
 
-        private static JsonNode ProblemJson(string? code, string? message, string? targetId)
+        private static JsonObject ProblemJson(string? code, string? message, string? targetId)
         {
             var json = new JsonObject { ["code"] = code, ["message"] = message };
             if (targetId != null)
