@@ -9488,19 +9488,21 @@ Options:
                             then exits 3.
 
 Commands:
-  list  Available software releases (the gateway-independent release catalog). Each entry is a single active 
-        Mender release the software package catalogue has taken in, enriched with its parsed software name 
-        and version, an `IsLatest` flag (newest version for its software name), and the device types it is 
-        compatible with. The list is not filtered by the integrator's existing gateways so that software 
+  list  Available software releases (the gateway-independent release catalog). Each entry is a single 
+        published release with a ready build, of a public package without variants of the integrator that 
+        owns VION's software, named `&lt;package&gt;-&lt;version&gt;` and enriched with its parsed software 
+        name and version, an `IsLatest` flag (newest version for its software name), and the device types it 
+        is compatible with. The list is not filtered by the integrator's existing gateways so that software 
         profiles can pin and upgrade releases for hardware that has not been onboarded yet; callers filter by 
         device type client-side.
 
 ---
 ## vion integrator software-release list
 Description:
-  Available software releases (the gateway-independent release catalog). Each entry is a single active Mender 
-  release the software package catalogue has taken in, enriched with its parsed software name and version, an 
-  `IsLatest` flag (newest version for its software name), and the device types it is compatible with. The 
+  Available software releases (the gateway-independent release catalog). Each entry is a single published 
+  release with a ready build, of a public package without variants of the integrator that owns VION's 
+  software, named `&lt;package&gt;-&lt;version&gt;` and enriched with its parsed software name and version, 
+  an `IsLatest` flag (newest version for its software name), and the device types it is compatible with. The 
   list is not filtered by the integrator's existing gateways so that software profiles can pin and upgrade 
   releases for hardware that has not been onboarded yet; callers filter by device type client-side.
 
@@ -9859,7 +9861,8 @@ Options:
 
 Commands:
   list    Lists the releases of the software packages an integrator may deploy, newest first.
-  update  Replaces the notes of a release of one of the integrator's own packages.
+  update  Updates the notes and the state of a release of one of the integrator's own packages. A member the 
+          body leaves out stays as it is.
 
 ---
 ## vion integrator software-package-release list
@@ -9902,7 +9905,8 @@ Options:
 ---
 ## vion integrator software-package-release update
 Description:
-  Replaces the notes of a release of one of the integrator's own packages.
+  Updates the notes and the state of a release of one of the integrator's own packages. A member the body 
+  leaves out stays as it is.
 
 Usage:
   vion integrator software-package-release update [options]
@@ -9979,7 +9983,8 @@ Usage:
   vion integrator software-package list [options]
 
 Options:
-  --device-type <value>     Lists only the packages with a ready build for this device type, in any version.
+  --device-type <value>     Lists only the packages with a ready build of a published release for this device 
+                            type, in any version.
   -o, --output <file|->     Write a successful answer to this file as it arrived, byte for byte, in place of 
                             standard output; `-` for standard output, its default.
   -?, -h, --help            Show help and usage information
@@ -10048,9 +10053,10 @@ Usage:
 Options:
   --package <value>         Lists only the variants of this package, written with its owner's slug, for 
                             example `ecocoach/hal-twincat`.
-  --device-type <value>     Lists only the variants with a ready build for this device type.
-  --search <value>          Lists only the variants whose label or key, or a version with a ready build of 
-                            theirs, contains this text, whatever its case.
+  --device-type <value>     Lists only the variants with a ready build of a published release for this device 
+                            type.
+  --search <value>          Lists only the variants whose label or key, or a published version with a ready 
+                            build of theirs, contains this text, whatever its case.
   --limit <n>               The largest number of variants on the page, 50 when omitted. A value above the 
                             maximum of 200 returns 200 and is not an error, and a value below 1 is.
   --cursor <value>          The `nextCursor` of the previous page, or none for the first page. It is not 
@@ -11762,13 +11768,13 @@ Options:
                             then exits 3.
 
 Commands:
-  update  Updates the status of a pending certificate request
+  update  Approves a pending or denied certificate renewal request, or denies a pending one
   watch   A gateway's certificate renewal request, published each time its status changes.
 
 ---
 ## vion integrator certificate-request update
 Description:
-  Updates the status of a pending certificate request
+  Approves a pending or denied certificate renewal request, or denies a pending one
 
 Usage:
   vion integrator certificate-request update [options]
@@ -14185,19 +14191,22 @@ Options:
                             then exits 3.
 
 Commands:
-  list    Returns all onboarding sessions
+  list    Lists the onboarding sessions, newest first, a deleted one too.
   delete  Deletes an onboarding session and all its associated resources (integrator, tenant, project, edge 
           gateway, users)
 
 ---
 ## vion platform onboarding-session list
 Description:
-  Returns all onboarding sessions
+  Lists the onboarding sessions, newest first, a deleted one too.
 
 Usage:
   vion platform onboarding-session list [options]
 
 Options:
+  --limit <n>               The largest number of sessions on the page, 50 when omitted. A value above the 
+                            maximum of 200 returns 200 sessions and is not an error, and a value below 1 is.
+  --cursor <value>          The `nextCursor` of the previous page, or none for the first page.
   -o, --output <file|->     Write a successful answer to this file as it arrived, byte for byte, in place of 
                             standard output; `-` for standard output, its default.
   -?, -h, --help            Show help and usage information
