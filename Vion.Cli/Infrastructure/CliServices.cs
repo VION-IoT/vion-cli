@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using MQTTnet;
 using Vion.Cli.Bus;
 
 namespace Vion.Cli.Infrastructure
@@ -87,7 +88,7 @@ namespace Vion.Cli.Infrastructure
                                    new RealConsoleShape(),
                                    OpenBrowserWithShell,
                                    version,
-                                   new MqttBroker(),
+                                   new MqttBroker(new MqttClientFactory().CreateMqttClient),
                                    System.Environment.ProcessPath,
                                    ReleasePlatform());
 #pragma warning restore CA2000
