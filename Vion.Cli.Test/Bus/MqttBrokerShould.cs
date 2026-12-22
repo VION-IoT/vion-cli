@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using MQTTnet.Protocol;
 using Vion.Cli.Bus;
 using Vion.Cli.Test.TestHelpers;
 
@@ -53,6 +54,7 @@ namespace Vion.Cli.Test.Bus
             // Assert
             Assert.IsNotNull(client.Options);
             Assert.AreEqual("will/topic", client.Options.WillTopic);
+            Assert.AreEqual(MqttQualityOfServiceLevel.AtLeastOnce, client.Options.WillQualityOfServiceLevel);
             AssertIsCorrelationId(client.Options.WillCorrelationData);
         }
 
@@ -71,6 +73,7 @@ namespace Vion.Cli.Test.Bus
             // Assert
             CollectionAssert.AreEqual(new[] { "CONNECT", "PUBLISH will/topic", "DISCONNECT" }, client.Log);
             Assert.IsTrue(client.Published[0].Payload.IsEmpty);
+            Assert.AreEqual(MqttQualityOfServiceLevel.AtLeastOnce, client.Published[0].QualityOfServiceLevel);
             AssertIsCorrelationId(client.Published[0].CorrelationData);
         }
 
