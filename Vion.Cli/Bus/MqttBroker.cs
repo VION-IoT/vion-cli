@@ -1,6 +1,7 @@
 using System;
 using System.Buffers;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
@@ -16,6 +17,13 @@ namespace Vion.Cli.Bus
     /// <summary>The broker over MQTT on WebSockets.</summary>
     internal sealed class MqttBroker : IBroker
     {
+        private readonly Func<IMqttClient> _createClient;
+
+        public MqttBroker(Func<IMqttClient> createClient)
+        {
+            _createClient = createClient;
+        }
+
         public async Task<IBrokerConnection> ConnectAsync(BrokerSession session, string token, CancellationToken cancellationToken)
         {
             // The token is the connection's password, so it goes out only under TLS: an address of any other
@@ -27,7 +35,7 @@ namespace Vion.Cli.Bus
                     BrokerRefusedException($"The broker's address must be a wss:// address without credentials; the one answered names the scheme {session.BrokerUrl.Scheme} and the host {session.BrokerUrl.Host}.");
             }
 
-            var client = new MqttClientFactory().CreateMqttClient();
+            var client = _createClient();
             var connection = new Connection(client, session);
             try
             {
@@ -38,6 +46,7 @@ namespace Vion.Cli.Bus
                                                             .WithCredentials(string.Empty, token)
                                                             .WithWillTopic(session.WillTopic)
                                                             .WithWillQualityOfServiceLevel((MqttQualityOfServiceLevel)session.WillQos)
+                                                            .WithWillCorrelationData(WillCorrelationIdOf(session))
                                                             .Build();
                 await client.ConnectAsync(options, cancellationToken);
                 return connection;
@@ -67,6 +76,16 @@ namespace Vion.Cli.Bus
                 4 => MqttProtocolVersion.V311,
                 _ => throw new BrokerRefusedException($"The broker asks for MQTT protocol version {version}, which this tool does not speak."),
             };
+        }
+
+        /// <summary>
+        ///     A fresh correlation id for a last will, as the text of a UUID: a gateway drops a message without one before any
+        ///     handler sees it, and the subscriber's registrations then stay. Null at protocol version 4, which has no field
+        ///     for it: the MQTT client throws on a message that carries one there.
+        /// </summary>
+        private static byte[]? WillCorrelationIdOf(BrokerSession session)
+        {
+            return ProtocolVersionOf(session.ProtocolVersion) == MqttProtocolVersion.V500 ? Encoding.UTF8.GetBytes(Guid.NewGuid().ToString("D")) : null;
         }
 
         private sealed class Connection : IBrokerConnection
@@ -126,7 +145,10 @@ namespace Vion.Cli.Bus
 
                 // A clean disconnect makes the broker discard the will, so the registrations the will would have
                 // ended are ended by publishing it here first.
-                var will = new MqttApplicationMessageBuilder().WithTopic(_session.WillTopic).WithQualityOfServiceLevel((MqttQualityOfServiceLevel)_session.WillQos).Build();
+                var will = new MqttApplicationMessageBuilder().WithTopic(_session.WillTopic)
+                                                              .WithQualityOfServiceLevel((MqttQualityOfServiceLevel)_session.WillQos)
+                                                              .WithCorrelationData(WillCorrelationIdOf(_session))
+                                                              .Build();
                 await _client.PublishAsync(will, cancellationToken);
                 await _client.DisconnectAsync(new MqttClientDisconnectOptionsBuilder().Build(), cancellationToken);
                 _messages.Writer.TryComplete();
