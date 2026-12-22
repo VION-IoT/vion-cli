@@ -256,6 +256,23 @@ namespace Vion.Cli.Test.Commands
         }
 
         [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.2")]
+        public async Task ShowOnlyNamedFieldsInTableMode()
+        {
+            // Arrange
+            using var handler = RecordingHandler.Empty(500);
+            using var home = new TemporaryHome();
+            home.Write("config.json", """{ "current": "work", "contexts": { "work": { "env": "test" } } }""");
+
+            // Act
+            var run = await Tool.RunAsync(handler, ["context", "show", "--fields", "env"], home: home.Root);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            CollectionAssert.AreEqual(new[] { "env", "test" }, run.Out.Split((char[]?)null, System.StringSplitOptions.RemoveEmptyEntries), run.Out);
+        }
+
+        [TestMethod]
         [TestProperty("spec", "AC-CLI-005.4")]
         public async Task ShowNoContextNameWhenAnotherEnvironmentIsSelected()
         {
