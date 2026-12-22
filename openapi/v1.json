@@ -51110,6 +51110,28 @@
         ],
         "type": "string"
       },
+      "SoftwarePackageBuildImageOutput": {
+        "required": [
+          "service",
+          "image",
+          "digest"
+        ],
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "The service's name in the compose file."
+          },
+          "image": {
+            "type": "string",
+            "description": "The image as the compose file writes it, with its tag where it has one."
+          },
+          "digest": {
+            "type": "string",
+            "description": "The SHA-256 the registry gave for the image when the build was prepared, in lower-case hex."
+          }
+        }
+      },
       "SoftwarePackageBuildOutput": {
         "required": [
           "id",
@@ -51120,6 +51142,8 @@
           "variantLabel",
           "deviceTypes",
           "kind",
+          "images",
+          "requires",
           "digest",
           "sizeInBytes",
           "state",
@@ -51169,6 +51193,26 @@
           },
           "kind": {
             "$ref": "#/components/schemas/SoftwarePackageKind"
+          },
+          "images": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SoftwarePackageBuildImageOutput"
+            },
+            "description": "The image of each service of a build of kind `Compose`, with the digest a gateway runs it by."
+          },
+          "requires": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SoftwarePackageBuildRequirementOutput"
+            },
+            "description": "The packages a gateway must have before it takes the build, each with the versions that do."
           },
           "digest": {
             "type": [
@@ -51230,6 +51274,31 @@
           }
         }
       },
+      "SoftwarePackageBuildRequirementOutput": {
+        "required": [
+          "package",
+          "softwarePackageId",
+          "versionRange"
+        ],
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The required package with its owner's slug, for example `vion/suite`."
+          },
+          "softwarePackageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionRange": {
+            "type": "string",
+            "description": "The versions that meet the requirement, as a range in npm's notation, for example `&gt;=8.13.0 &lt;9.0.0`\n."
+          }
+        }
+      },
       "SoftwarePackageBuildState": {
         "enum": [
           "Preparing",
@@ -51242,10 +51311,11 @@
       "SoftwarePackageKind": {
         "enum": [
           "Script",
-          "External"
+          "External",
+          "Compose"
         ],
         "type": "string",
-        "description": "What a build is: a package file whose hooks the gateway runs, or a release Mender holds that was not uploaded here."
+        "description": "What a build is: a package file whose hooks the gateway runs, one whose compose file the gateway starts,\nor a release Mender holds that was not uploaded here."
       },
       "SoftwarePackageOutput": {
         "required": [
