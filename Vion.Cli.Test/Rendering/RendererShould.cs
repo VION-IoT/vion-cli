@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -114,6 +115,24 @@ namespace Vion.Cli.Test.Rendering
             StringAssert.Contains(run.Out, "name");
             StringAssert.Contains(run.Out, "one");
             Assert.IsFalse(run.Out.Contains("state", System.StringComparison.Ordinal), run.Out);
+        }
+
+        [TestMethod]
+        [TestProperty("spec", "AC-CLI-003.2")]
+        [DataRow("""{ "items": [ { "name": "one", "meta": { "version": 7 } } ] }""", DisplayName = "items in an envelope")]
+        [DataRow("""[ { "name": "one", "meta": { "version": 7 } } ]""", DisplayName = "a bare array")]
+        public async Task FillColumnOfDottedFieldInTableMode(string answer)
+        {
+            // Arrange
+            using var handler = RecordingHandler.Json(200, answer);
+
+            // Act
+            var run = await Tool.RunAsync(handler, ListArgs("--fields", "name,meta.version"), Tool.Token);
+
+            // Assert
+            Assert.AreEqual(0, run.ExitCode, run.Error);
+            var row = run.Out.ReplaceLineEndings("\n").Split('\n').Single(line => line.Contains("one", System.StringComparison.Ordinal));
+            CollectionAssert.AreEqual(new[] { "one", "7" }, row.Split(' ', System.StringSplitOptions.RemoveEmptyEntries), run.Out);
         }
 
         [TestMethod]

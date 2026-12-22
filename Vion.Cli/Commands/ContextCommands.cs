@@ -229,7 +229,7 @@ namespace Vion.Cli.Commands
                                                             }
                                                             else
                                                             {
-                                                                Renderer.WriteTable(document, globals, services);
+                                                                Renderer.WriteTable(Fields.Project(document, globals.Fields), globals, services);
                                                             }
 
                                                             return Task.FromResult(ExitCodes.Ok);

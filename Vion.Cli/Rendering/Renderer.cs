@@ -282,7 +282,7 @@ namespace Vion.Cli.Rendering
 
             foreach (var item in items)
             {
-                table.AddRow(columns.Select(column => (IRenderable)new Text(Fields.TryGet(item, column, out var value) ? Scalar(value) : "")));
+                table.AddRow(columns.Select(column => (IRenderable)new Text(Scalar(Cell(item, column)))));
             }
 
             if (columns.Count == 0)
@@ -291,6 +291,20 @@ namespace Vion.Cli.Rendering
             }
 
             return table;
+        }
+
+        /// <summary>
+        ///     A projected row holds a dotted field under its whole name, as JSON mode prints it; a row that was not projected
+        ///     holds it nested. The whole name is looked up first, then the path.
+        /// </summary>
+        private static JsonNode? Cell(JsonNode? item, string column)
+        {
+            if (item is JsonObject row && row.TryGetPropertyValue(column, out var projected))
+            {
+                return projected;
+            }
+
+            return Fields.TryGet(item, column, out var nested) ? nested : null;
         }
 
         private static Table KeyValueTable(JsonObject obj)
